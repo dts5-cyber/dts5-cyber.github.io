@@ -8,6 +8,8 @@ class Component extends PageLogic {
   componentDidMount() {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     this.fxInit();
+    this.bnInit();
+    this.impInit();
     this.frInit();
     this.hxInit();
     this.hxDragInit();
@@ -73,6 +75,8 @@ class Component extends PageLogic {
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.autoRaf) cancelAnimationFrame(this.autoRaf);
     if (this.fxRaf) cancelAnimationFrame(this.fxRaf);
+    if (this.bnRaf) cancelAnimationFrame(this.bnRaf);
+    if (this.impRaf) cancelAnimationFrame(this.impRaf);
     if (this.frRaf) cancelAnimationFrame(this.frRaf);
     if (this.hxRaf) cancelAnimationFrame(this.hxRaf);
     if (this.hxMove) { window.removeEventListener('pointermove', this.hxMove); window.removeEventListener('pointerup', this.hxUp); window.removeEventListener('pointercancel', this.hxUp); }
@@ -273,7 +277,7 @@ class Component extends PageLogic {
       var cx = ox / (camZ * TAN * asp), cy = oy / (camZ * TAN), rad = 1.15 * scale / (camZ * TAN);
       var hov = active && Math.hypot((m.x - cx) * asp, m.y - cy) < rad;
       var idle = (now - m.last) > 6000;
-      var target = hp > 0.06 ? 0 : (hov ? 1 : (idle ? (Math.floor((t + 3) / 5) % 2) : 0));
+      var target = 0; // всегда шар: превращение в X отключено
       if (reduced) target = 0;
       st.morph += (target - st.morph) * 0.035;
       st.ry += ((active ? m.m1[0] : 0) * 0.35 - st.ry) * 0.04; st.rx += ((active ? m.m1[1] : 0) * 0.2 - st.rx) * 0.04;
@@ -448,7 +452,7 @@ class Component extends PageLogic {
     if (!gl) { var lp = function () { self.frRaf = requestAnimationFrame(lp); prog(); }; this.frRaf = requestAnimationFrame(lp); return; }
     var VS = [
       'attribute vec4 aP; attribute vec4 aR; attribute vec4 aQ;',
-      'uniform float uT, uRot, uTan, uAsp, uH, uDpr, uCamZ, uX, uFade; uniform vec3 uW;',
+      'uniform float uT, uRot, uTan, uAsp, uH, uDpr, uCamZ, uX, uFade, uCX; uniform vec3 uW;',
       'varying vec3 vC; varying float vA;',
       'void main(){',
       '  float rnd = aR.x, ph = rnd * 6.2831; vec3 p;',
@@ -459,15 +463,15 @@ class Component extends PageLogic {
       '    H.y = mod(H.y + 7.0, 14.0) - 7.0; H.x += uX;',
       '    vec3 S = vec3(aQ.x * 9.0, aQ.y * 5.5, mod(aQ.z * 9.0 + uT * 0.8 * (0.5 + aQ.w), 9.0) - 6.0);',
       '    float fy = fract(aQ.y * 0.5 + 0.5 + uT * (0.12 + 0.18 * aQ.w));',
-      '    float ca = ph + uT * 0.6, rc = (0.03 + 0.34 * aQ.w * aQ.w * aQ.w) * (1.35 - fy * 0.95);',
-      '    vec3 C = vec3(cos(ca) * rc, -2.7 + fy * 3.3, sin(ca) * rc);',
-      '    float ra = ph + uT * (0.25 + 0.35 * aQ.w), rg = 1.5 + aQ.x * 0.11;',
+      '    float ca = ph + uT * 0.6, rc = (0.03 + 0.34 * aQ.w * aQ.w * aQ.w) * (1.3 - fy * 0.8);',
+      '    vec3 C = vec3(uCX + cos(ca) * rc, -2.75 + fy * 5.5, sin(ca) * rc);',
+      '    float ra = ph + uT * (0.25 + 0.35 * aQ.w), rg = 1.35 + aQ.x * 0.1;',
       '    vec3 R = vec3(cos(ra) * rg, -0.55 + aQ.y * 0.05 + sin(ra * 3.0 + ph) * 0.04, sin(ra) * rg);',
-      '    R = vec3(R.x, R.y * 0.94 - R.z * 0.34, R.y * 0.34 + R.z * 0.94);',
+      '    R = vec3(R.x + uCX, R.y * 0.94 - R.z * 0.34, R.y * 0.34 + R.z * 0.94);',
       '    float st = rnd * 0.35;',
       '    float a1 = smoothstep(st, st + 0.65, uW.x), a2 = aQ.w < 0.28 ? 0.0 : smoothstep(st, st + 0.65, uW.y), a3 = smoothstep(st, st + 0.65, uW.z);',
       '    p = mix(mix(mix(S, C, a1), R, a2), H, a3);',
-      '    vec3 dr = normalize(vec3(-p.z, 0.0, p.x) + 0.0001);',
+      '    vec3 dr = normalize(vec3(-p.z, 0.0, p.x - uCX) + 0.0001);',
       '    p += dr * (sin(a1 * 3.14159) + sin(a2 * 3.14159) + sin(a3 * 3.14159)) * 0.35 * (rnd - 0.5);',
       '  } else { p = vec3(aP.x + uX, aP.y, aP.z); }',
       '  vec3 v = vec3(p.x, p.y, p.z - uCamZ); float z = -v.z;',
@@ -503,7 +507,7 @@ class Component extends PageLogic {
     }
     function attr(name, arr) { var loc = gl.getAttribLocation(pr, name), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); }
     attr('aP', Pa); attr('aR', Ra); attr('aQ', Qa);
-    var U = {}; ['uT', 'uRot', 'uTan', 'uAsp', 'uH', 'uDpr', 'uCamZ', 'uX', 'uW', 'uFade'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var U = {}; ['uT', 'uRot', 'uTan', 'uAsp', 'uH', 'uDpr', 'uCamZ', 'uX', 'uW', 'uFade', 'uCX'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
     var TAN = Math.tan(19 * Math.PI / 180);
     function frame(now) {
@@ -519,11 +523,217 @@ class Component extends PageLogic {
       gl.uniform1f(U.uT, t); gl.uniform1f(U.uRot, t * 0.18);
       gl.uniform1f(U.uTan, TAN); gl.uniform1f(U.uAsp, W / H); gl.uniform1f(U.uH, H); gl.uniform1f(U.uDpr, dpr);
       gl.uniform1f(U.uCamZ, mob ? 9.5 : 7.2); gl.uniform1f(U.uFade, cl(p / 0.04));
+      var camZ = mob ? 9.5 : 7.2, cxw = mob ? 0 : 0.36 * camZ * TAN * (W / H);
+      gl.uniform1f(U.uCX, cxw);
       gl.uniform1f(U.uX, (mob ? 0 : 0.55) * cl((p - 0.8) / 0.15));
       gl.uniform3f(U.uW, cl((p - 0.08) / 0.16), cl((p - 0.36) / 0.14), cl((p - 0.8) / 0.15));
       gl.drawArrays(gl.POINTS, 0, N);
     }
     this.frRaf = requestAnimationFrame(frame);
+  }
+
+  // ===== «Как внедряем»: звёздная пыль и медный поток частиц по линии шагов =====
+  impInit() {
+    var cv = document.getElementById('impCv'); if (!cv || !cv.getContext) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ctx = cv.getContext('2d'); if (!ctx) return;
+    var self = this, seed = 9;
+    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var STARS = []; for (var i = 0; i < 260; i++) STARS.push({ x: rand(), y: rand(), s: 0.5 + rand() * 1.3, a: 0.15 + rand() * 0.45, ph: rand() * 6.28, v: 0.002 + rand() * 0.006 });
+    var FLOW = []; for (var j = 0; j < 320; j++) FLOW.push({ u: rand(), off: (rand() + rand() + rand() - 1.5) * 9, s: 0.7 + rand() * 1.6, v: 0.04 + rand() * 0.1, c: rand() });
+    var spr = document.createElement('canvas'); spr.width = spr.height = 64;
+    var sg = spr.getContext('2d'), gr = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,241,226,1)'); gr.addColorStop(0.2, 'rgba(255,209,144,.8)'); gr.addColorStop(0.5, 'rgba(241,158,101,.25)'); gr.addColorStop(1, 'rgba(241,158,101,0)');
+    sg.fillStyle = gr; sg.fillRect(0, 0, 64, 64);
+    var COL = ['#FFF1E2', '#FFD190', '#F19E65', '#F19E65', '#B05A33'];
+    var prev = performance.now();
+    function frame(now) {
+      self.impRaf = requestAnimationFrame(frame);
+      var sec = document.getElementById('imp'); if (!sec) return;
+      var rs = sec.getBoundingClientRect(), vh = window.innerHeight || 900;
+      var dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      if (rs.top > vh || rs.bottom < 0) return;
+      var W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      var cr = cv.getBoundingClientRect(), t = now / 1000;
+      // звёздная пыль
+      STARS.forEach(function (s) {
+        s.y -= s.v * dt; if (s.y < 0) s.y += 1;
+        ctx.globalAlpha = s.a * (0.7 + 0.3 * Math.sin(t * 1.6 + s.ph));
+        ctx.fillStyle = s.ph > 4.5 ? '#FFD190' : '#F4F3EF';
+        ctx.fillRect(s.x * W, s.y * H, s.s, s.s);
+      });
+      // поток вдоль линии шагов: ярко в пройденной части, тускло — в остальной
+      var ln = document.querySelector('#imp .vLine'), fill = document.querySelector('#imp .vLine i');
+      if (ln) {
+        var lr = ln.getBoundingClientRect(), fr = fill ? fill.getBoundingClientRect() : null;
+        var x = lr.left + lr.width / 2 - cr.left, y0 = lr.top - cr.top, y1 = lr.bottom - cr.top;
+        var yf = fr && fr.height > 0 ? fr.bottom - cr.top : y0;
+        ctx.globalCompositeOperation = 'lighter';
+        FLOW.forEach(function (f) {
+          f.u += f.v * dt; if (f.u > 1) f.u -= 1;
+          var y = y0 + (y1 - y0) * f.u; if (y < -10 || y > H + 10) return;
+          var lit = y <= yf, ox = f.off * (lit ? 1 : 0.6) + Math.sin(t * 1.2 + f.c * 9) * 1.5;
+          ctx.globalAlpha = lit ? 0.85 : 0.16;
+          ctx.fillStyle = COL[Math.floor(f.c * COL.length)];
+          var s = f.s * (lit ? 1.15 : 0.9);
+          ctx.beginPath(); ctx.arc(x + ox, y, s, 0, 6.2832); ctx.fill();
+        });
+        // светящаяся «голова» потока
+        if (yf > y0 + 2 && yf > -40 && yf < H + 40) {
+          var g = 90 + 14 * Math.sin(t * 3);
+          ctx.globalAlpha = 0.85; ctx.drawImage(spr, x - g / 2, yf - g / 2, g, g);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      ctx.globalAlpha = 1;
+    }
+    this.impRaf = requestAnimationFrame(frame);
+  }
+
+  bnVals() {
+    var self = this, k = this.state.bnOpen, out = {};
+    var D = [
+      { ind: 'Щербинская типография · Полиграфия', title: 'Запустили ИИ-платформу в типографии',
+        task: 'Данные о качестве и производстве собирались вручную в таблицах, сводка для руководства готовилась несколько дней.',
+        sol: 'Подключили платформу ТехИкс: единые формы ввода с проверкой, автоматическая сводка и дашборды для руководства.',
+        res: 'Отклонения видны в одном окне сразу после ввода данных. [подтвердить]', m1: '[N] дней', m1t: 'экономия на подготовке сводки', m2: '2026', m2t: 'запуск платформы' },
+      { ind: 'АО «РТ-Техприёмка» · Система премирования', title: 'Перевели премирование сотрудников в цифру',
+        task: 'Показатели для расчёта премий собирались из разных подразделений вручную, расчёт занимал время и вызывал вопросы.',
+        sol: 'Внедрили корпоративную цифровую систему премирования на базе платформы ТехИкс.',
+        res: 'Расчёт по единым показателям, прозрачный для руководителей и сотрудников. [подтвердить]', m1: '[N]', m1t: 'сотрудников в системе', m2: '2026', m2t: 'запуск системы' },
+      { ind: 'АО «РТ-Техприёмка» · Управление качеством', title: 'Собственная ИИ-платформа для управления качеством',
+        task: 'Нужна единая картина качества по предприятиям группы — от участка до руководства компании.',
+        sol: 'Платформа собирает данные по всей структуре, считает отклонения, а ИИ-агенты готовят отчёты по запросу на естественном языке.',
+        res: 'Руководство получает сводку по качеству без ручного свода. [подтвердить]', m1: '[N]', m1t: 'подразделений подключено', m2: '2026', m2t: 'представлена платформа' }
+    ];
+    for (var i = 0; i < 3; i++) out['bnOpen' + i] = (function (ii) { return function () { self.setState({ bnOpen: ii }); }; })(i);
+    out.bnClose = function () { self.setState({ bnOpen: null }); };
+    var c = (k == null) ? null : D[k];
+    out.bnModalS = c ? 'display: flex;' : 'display: none;';
+    out.bnMInd = c ? c.ind : ''; out.bnMTitle = c ? c.title : ''; out.bnMTask = c ? c.task : ''; out.bnMSol = c ? c.sol : ''; out.bnMRes = c ? c.res : '';
+    out.bnMm1 = c ? c.m1 : ''; out.bnMm1t = c ? c.m1t : ''; out.bnMm2 = c ? c.m2 : ''; out.bnMm2t = c ? c.m2t : '';
+    return out;
+  }
+  // ===== Кейсы: анимации плиток, наклон за курсором, появление на скролле =====
+  bnInit() {
+    var cards = [].slice.call(document.querySelectorAll('#cases .bnCard')); if (!cards.length) return;
+    var self = this, reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+    if ('IntersectionObserver' in window && !reduced) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var i = cards.indexOf(e.target); setTimeout(function () { e.target.classList.add('in'); }, (i % 3) * 120); io.unobserve(e.target); } }); }, { threshold: 0.2 });
+      cards.forEach(function (c) { io.observe(c); });
+    } else cards.forEach(function (c) { c.classList.add('in'); });
+    var T = cards.map(function (c) { return { el: c, cv: c.querySelector('.bnCv'), kind: c.getAttribute('data-bn'), sp: 1, hov: false, ph: 0 }; });
+    if (!touch && !reduced) T.forEach(function (o) {
+      o.el.addEventListener('pointermove', function (e) {
+        var r = o.el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        o.el.style.setProperty('--ry', ((x - 0.5) * 7).toFixed(2) + 'deg'); o.el.style.setProperty('--rx', ((0.5 - y) * 6).toFixed(2) + 'deg');
+        o.el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); o.el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); o.hov = true;
+      });
+      o.el.addEventListener('pointerleave', function () { o.el.style.setProperty('--ry', '0deg'); o.el.style.setProperty('--rx', '0deg'); o.hov = false; });
+    });
+    var spr = document.createElement('canvas'); spr.width = spr.height = 64;
+    var sg = spr.getContext('2d'), gr = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,241,226,1)'); gr.addColorStop(0.2, 'rgba(255,209,144,.8)'); gr.addColorStop(0.5, 'rgba(241,158,101,.25)'); gr.addColorStop(1, 'rgba(241,158,101,0)');
+    sg.fillStyle = gr; sg.fillRect(0, 0, 64, 64);
+    var seed = 21; function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var R = []; for (var i = 0; i < 400; i++) R.push([rand(), rand(), rand(), rand()]);
+    function fr(x) { return x - Math.floor(x); }
+    function dot(ctx, x, y, s, a, col) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, s, 0, 6.2832); ctx.fill(); }
+    function glow(ctx, x, y, g, a) { ctx.globalAlpha = a; ctx.drawImage(spr, x - g / 2, y - g / 2, g, g); }
+    function dRect(ctx, x, y, w, h, a, col) { ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.setLineDash([2, 4]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]); }
+    var DRAW = {
+      // листы отчётов → частицы → общая сводка
+      report: function (ctx, W, H, t) {
+        var sx = W * 0.8, sy = H * 0.36, sw = Math.min(150, W * 0.2), sh = sw * 1.25;
+        var pages = []; for (var i = 0; i < 4; i++) pages.push([W * (0.36 + 0.075 * i), H * (0.16 + 0.07 * i) + Math.sin(t * 0.8 + i) * 4]);
+        ctx.lineWidth = 1;
+        pages.forEach(function (p, i) {
+          dRect(ctx, p[0], p[1], 54, 70, 0.55, '#F19E65');
+          for (var l = 0; l < 5; l++) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#F4F3EF'; ctx.fillRect(p[0] + 8, p[1] + 12 + l * 11, 38 - (l % 3) * 9, 2); }
+        });
+        ctx.globalCompositeOperation = 'lighter';
+        for (var k = 0; k < 90; k++) {
+          var r = R[k], pg = pages[Math.floor(r[0] * 4)], u = fr(t * 0.22 + r[1]);
+          var x0 = pg[0] + 54, y0 = pg[1] + 35, x1 = sx - sw / 2, y1 = sy + 20 + r[2] * (sh - 40), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 40 - r[3] * 50;
+          var x = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * cy + u * u * y1;
+          dot(ctx, x, y, 1.1 + r[3] * 1.2, Math.sin(u * 3.1416) * 0.9, r[2] < 0.3 ? '#FFF1E2' : (r[2] < 0.7 ? '#FFD190' : '#F19E65'));
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(241,158,101,.8)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(sx - sw / 2, sy, sw, sh, 10); else ctx.rect(sx - sw / 2, sy, sw, sh); ctx.stroke();
+        for (var b = 0; b < 6; b++) {
+          var w = (sw - 28) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.9 + b * 1.3)));
+          ctx.globalAlpha = 0.85; ctx.fillStyle = b === 0 ? '#FFD190' : '#F19E65'; ctx.fillRect(sx - sw / 2 + 14, sy + 18 + b * (sh - 36) / 6, w, 4);
+        }
+        ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx - sw / 2, sy + sh / 2, 120, 0.35 + 0.15 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over';
+      },
+      // столбики показателей из точек, растут и перестраиваются
+      bars: function (ctx, W, H, t) {
+        var n = 7, x0 = W * 0.18, x1 = W * 0.92, base = H * 0.56, step = (x1 - x0) / n, top = H * 0.12;
+        var hs = []; for (var i = 0; i < n; i++) hs.push(0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.55 + i * 1.7)));
+        var mx = Math.max.apply(null, hs);
+        ctx.globalAlpha = 0.18; ctx.strokeStyle = '#F4F3EF'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 - 10, base + 6); ctx.lineTo(x1, base + 6); ctx.stroke();
+        for (var i2 = 0; i2 < n; i2++) {
+          var h = hs[i2] * (base - top), cx = x0 + step * (i2 + 0.5), best = hs[i2] === mx;
+          for (var yy = 0; yy < h; yy += 7) for (var c = -1; c <= 1; c++) dot(ctx, cx + c * 6, base - yy, 1.4, 0.35 + 0.6 * (yy / h), best ? '#FFD190' : '#F19E65');
+          if (best) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, cx, base - h, 70, 0.8); ctx.globalCompositeOperation = 'source-over'; }
+        }
+      },
+      // скан детали: рамка с уголками, медная линия, отметки отклонений
+      scan: function (ctx, W, H, t) {
+        var cx = W * 0.5, cy = H * 0.3, Rr = Math.min(W * 0.26, H * 0.2), u = fr(t * 0.25), sxl = cx - Rr * 1.35 + u * Rr * 2.7;
+        var pts = [];
+        for (var i = 0; i < 260; i++) { var a = i / 260 * 6.2832, rr = Rr * (1 + 0.13 * (Math.sin(a * 8) > 0 ? 1 : -1)); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+        for (var j = 0; j < 90; j++) { var a2 = j / 90 * 6.2832; pts.push([cx + Math.cos(a2) * Rr * 0.42, cy + Math.sin(a2) * Rr * 0.42]); }
+        pts.forEach(function (p) { var sc = p[0] < sxl; dot(ctx, p[0], p[1], sc ? 1.4 : 1, sc ? 0.9 : 0.25, sc ? '#FFD190' : '#F4F3EF'); });
+        var defects = [[0.62, 0.2], [2.4, 0.9], [4.3, 1.0]];
+        defects.forEach(function (d) {
+          var px = cx + Math.cos(d[0]) * Rr * d[1] * 1.08, py = cy + Math.sin(d[0]) * Rr * d[1] * 1.08;
+          if (px < sxl) { ctx.globalAlpha = 0.9; ctx.strokeStyle = '#F19E65'; ctx.lineWidth = 1.2; ctx.strokeRect(px - 7, py - 7, 14, 14); ctx.globalCompositeOperation = 'lighter'; glow(ctx, px, py, 36, 0.7); ctx.globalCompositeOperation = 'source-over'; }
+        });
+        var fx = cx - Rr * 1.45, fy = cy - Rr * 1.45, fw = Rr * 2.9, L = 16;
+        ctx.globalAlpha = 0.7; ctx.strokeStyle = '#F4F3EF'; ctx.lineWidth = 1.2; ctx.beginPath();
+        [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fw, 1, -1], [fx + fw, fy + fw, -1, -1]].forEach(function (q) { ctx.moveTo(q[0] + q[2] * L, q[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + q[3] * L); });
+        ctx.stroke();
+        var lg = ctx.createLinearGradient(sxl - 40, 0, sxl, 0); lg.addColorStop(0, 'rgba(241,158,101,0)'); lg.addColorStop(1, 'rgba(241,158,101,.22)');
+        ctx.globalAlpha = 1; ctx.fillStyle = lg; ctx.fillRect(sxl - 40, fy, 40, fw);
+        ctx.globalAlpha = 0.95; ctx.fillStyle = '#FFD190'; ctx.fillRect(sxl - 1, fy, 2, fw);
+      },
+      // частицы поднимаются по лучу под пилюлей
+      beam: function (ctx, W, H, t) {
+        var cx = W / 2, y0 = H * 0.2 + 30, y1 = H * 0.62;
+        ctx.globalCompositeOperation = 'lighter';
+        for (var k = 0; k < 120; k++) { var r = R[k], u = fr(r[0] - t * (0.08 + r[1] * 0.1)), y = y0 + (y1 - y0) * u, spread = (r[2] - 0.5) * W * 0.3 * u; dot(ctx, cx + spread, y, 0.8 + r[3] * 1.2, (1 - u) * 0.8, r[3] < 0.4 ? '#FFF1E2' : '#FFD190'); }
+        ctx.globalCompositeOperation = 'source-over';
+      },
+      // медленная орбита точек за призывом
+      orbit: function (ctx, W, H, t) {
+        var cx = W * 0.72, cy = H * 0.28, rr = Math.min(W, H) * 0.24;
+        for (var k = 0; k < 140; k++) { var r = R[k + 150], a = r[0] * 6.2832 + t * (0.12 + r[1] * 0.1), rad = rr * (0.85 + r[2] * 0.3); dot(ctx, cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.42, 0.7 + r[3], 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(a)), '#F19E65'); }
+        ctx.globalCompositeOperation = 'lighter'; glow(ctx, cx, cy, 70, 0.5); ctx.globalCompositeOperation = 'source-over';
+      }
+    };
+    var prev = performance.now();
+    function frame(now) {
+      self.bnRaf = reduced ? 0 : requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      var vh = window.innerHeight || 900, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      T.forEach(function (o) {
+        if (!o.cv) return;
+        var r = o.el.getBoundingClientRect(); if (!reduced && (r.bottom < 0 || r.top > vh)) return;
+        var W = o.cv.clientWidth, H = o.cv.clientHeight; if (!W || !H) return;
+        if (o.cv.width !== Math.round(W * dpr) || o.cv.height !== Math.round(H * dpr)) { o.cv.width = Math.round(W * dpr); o.cv.height = Math.round(H * dpr); }
+        o.sp += ((o.hov ? 2.2 : 1) - o.sp) * 0.06; o.ph += dt * o.sp;
+        var ctx = o.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        if (DRAW[o.kind]) DRAW[o.kind](ctx, W, H, reduced ? 2 : o.ph);
+        ctx.globalAlpha = 1;
+      });
+    }
+    this.bnRaf = requestAnimationFrame(frame);
   }
 
   frVals() {
@@ -535,12 +745,12 @@ class Component extends PageLogic {
     var k = sm(0, 0.07, p) * (1 - sm(0.85, 0.96, p));
     var top = (mob ? 70 : 90) * k, side = (mob ? 8 : 1.5 * window.innerWidth / 100) * k, bot = (mob ? 8 : 1.5 * window.innerHeight / 100) * k;
     out.frCard = 'inset: ' + top.toFixed(1) + 'px ' + side.toFixed(1) + 'px ' + bot.toFixed(1) + 'px; border-radius: ' + (20 * k).toFixed(1) + 'px; border-color: rgba(244,243,239,' + (0.14 * k).toFixed(3) + ');';
-    var W = [[0.10, 0.16, 0.30, 0.34], [0.38, 0.44, 0.58, 0.62], [0.64, 0.70, 0.80, 0.84]], act = 0;
-    for (var m = 0; m < 3; m++) {
-      var w = sm(W[m][0], W[m][1], p) * (1 - sm(W[m][2], W[m][3], p));
-      if (p >= W[m][0]) act = m;
-      out['frM' + m] = 'opacity: ' + w.toFixed(3) + '; transform: translateX(-50%) translateY(' + ((1 - w) * 22).toFixed(1) + 'px); pointer-events: ' + (w > 0.5 ? 'auto' : 'none') + ';';
-      out['frS' + m] = 'frSt';
+    var ST = [0.10, 0.38, 0.64], act = 0, gone = 1 - sm(0.82, 0.9, p);
+    for (var m = 0; m < 3; m++) if (p >= ST[m]) act = m;
+    for (var m2 = 0; m2 < 3; m2++) {
+      var w = sm(ST[m2], ST[m2] + 0.06, p), op = w * (m2 === act ? 1 : 0.42) * gone;
+      out['frM' + m2] = 'opacity: ' + op.toFixed(3) + '; --fy: ' + ((1 - w) * 18).toFixed(1) + 'px; --ph: ' + (m2 < act ? 0 : 1) + '; pointer-events: ' + (op > 0.3 ? 'auto' : 'none') + ';';
+      out['frS' + m2] = 'frSt';
     }
     out['frS' + act] = 'frSt on';
     out.frNo = String(act + 1);
@@ -860,7 +1070,7 @@ class Component extends PageLogic {
       svv['mdKey' + i] = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selfM.setState({ md: i, mdSent: false, mdErr: {} }); } };
     });
     if (!this.mdEsc && typeof window !== 'undefined') { this.mdEsc = function (e) { if (e.key === 'Escape' && selfM.state.md != null) selfM.setState({ md: null }); }; window.addEventListener('keydown', this.mdEsc); }
-    Object.assign(svv, this.hxVals()); svv.mdShow = md != null; svv.mdDir = md != null ? MDN[md] : '';
+    Object.assign(svv, this.hxVals(), this.bnVals()); svv.mdShow = md != null; svv.mdDir = md != null ? MDN[md] : '';
     svv.mdForm = md != null && !this.state.mdSent; svv.mdDone = md != null && !!this.state.mdSent;
     svv.mdClose = function () { selfM.setState({ md: null }); };
     svv.mdErrN = mdErr.n || ''; svv.mdErrP = mdErr.p || ''; svv.mdErrM = mdErr.m || '';
