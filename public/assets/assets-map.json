@@ -127,16 +127,124 @@
     "file": "assets/quality_svc4.webp",
     "role": "Кволити+: Обучение"
   },
-  "c9059dab8ad2ed6d8c97335a6f7876bb": {
-    "file": "assets/metrology_hero.mp4",
-    "role": "Метрология: hero-видео КИМ, скраб"
+  "2942258d88187a4cf2629bfc801d15d9": {
+    "file": "assets/etalon_scan_tpp2101.webp",
+    "role": "Эталон: сканер — ТПП 2101 (вместо WIKA TC84)"
   },
-  "d26c3f4984a47ce880a170996142d7ed": {
-    "file": "assets/metrology_hero_poster.webp",
-    "role": "Метрология: постер hero"
+  "e17cdac7d1833575c00960f84a1a6339": {
+    "file": "assets/etalon_scan_tpr2821.webp",
+    "role": "Эталон: сканер — ТПР 2.821.005 (вместо JUMO 901110)"
   },
-  "acbae56b92e57b88258e6e44bc9f981a": {
-    "file": "assets/metrology_about.webp",
-    "role": "Метрология: «О службе», последний кадр hero"
+  "c42021f2a73fbd901c0a01ac49ab54b6": {
+    "file": "assets/etalon_scan_tsp9307.webp",
+    "role": "Эталон: сканер — ТСП 9307 (вместо JUMO 902004/10)"
+  },
+  "d97b0f7ac2e8a2b1e63d3aa69c864fa8": {
+    "file": "assets/etalon_svc2_equipment.webp",
+    "role": "Эталон: карточка «Оборудование»"
+  },
+  "d1d6c8d33712bf0d20c7819b4f7982b9": {
+    "file": "assets/etalon_case_chem.webp",
+    "role": "Эталон: кейс — нефтехимия"
+  },
+  "7f5d9c471e557d34f43acee30fba5432": {
+    "file": "assets/etalon_case_ship.webp",
+    "role": "Эталон: кейс — судостроение"
+  },
+  "967eea45a7a8cf94c9146f4129ef61b7": {
+    "file": "assets/etalon_case_bakery.webp",
+    "role": "Эталон: кейс — пищевая отрасль"
+  },
+  "0aa207034af5bc56d32d0fb7659e1308": {
+    "file": "assets/supply_0aa20703.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "1425dbbc2812ab5d3341d7d395a289fb": {
+    "file": "assets/supply_1425dbbc.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "2be231b504ec6816c9ac58fe1c393a1e": {
+    "file": "assets/supply_2be231b5.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "4129535350ffff84b08b4f75066c41c8": {
+    "file": "assets/supply_41295353.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "50e661664444949ff231e11cece518f4": {
+    "file": "assets/supply_50e66166.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "6ac8288b3afeb00e8a0be3381767ad48": {
+    "file": "assets/supply_6ac8288b.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "8315e2f0362bda8029172fb41c216f55": {
+    "file": "assets/supply_8315e2f0.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "98a887c19dde4f2d384971418fb89429": {
+    "file": "assets/supply_98a887c1.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "b5b6ad2ebd47dd28ed976e41da55dfaf": {
+    "file": "assets/supply_b5b6ad2e.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "be458512615176ef5bdb17bf27cb53d7": {
+    "file": "assets/supply_be458512.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "d44443b69ff8afa7500ea7d8762eb388": {
+    "file": "assets/supply_d44443b6.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "da802266170230ed043d31c874134f8a": {
+    "file": "assets/supply_da802266.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "e8778ed33d2f3a3fda38df41f9afbded": {
+    "file": "assets/supply_e8778ed3.webp",
+    "role": "Страница «Снабжение» (РТ-Техпоставка)"
+  },
+  "supply_hero/*": {
+    "file": "assets/supply_hero/f00–f80.webp",
+    "role": "Снабжение: кадры scroll-пролёта по складу (hero), 81 шт."
+  },
+  "da8087f165ec005bf64644020ee6b251": {
+    "file": "assets/digital_hero.webp",
+    "role": "Цифровизация и ИИ: digital_hero.webp"
+  },
+  "3adeb64612b0e6a8a7c7a9ae92f34447": {
+    "file": "assets/digital_monitor.webp",
+    "role": "Цифровизация и ИИ: digital_monitor.webp"
+  },
+  "eb55e701953df7b50f82268ab28f163c": {
+    "file": "assets/digital_core.webp",
+    "role": "Цифровизация и ИИ: digital_core.webp"
+  },
+  "02ff027494fd190c49c2a6c2e1a162ff": {
+    "file": "assets/digital_asuk.webp",
+    "role": "Цифровизация и ИИ: digital_asuk.webp"
+  },
+  "582ebad32d0aa5fb076c2f484944616f": {
+    "file": "assets/digital_rms.webp",
+    "role": "Цифровизация и ИИ: digital_rms.webp"
+  },
+  "4c39261ef8110383a1add8bb9c2d5507": {
+    "file": "assets/digital_case_printing.webp",
+    "role": "Цифровизация и ИИ: digital_case_printing.webp"
+  },
+  "c84cb1b6d644ff7e706278e29375738e": {
+    "file": "assets/digital_case_bonus.webp",
+    "role": "Цифровизация и ИИ: digital_case_bonus.webp"
+  },
+  "0a26c446202d3e410fb7865791710974": {
+    "file": "assets/digital_case_quality.webp",
+    "role": "Цифровизация и ИИ: digital_case_quality.webp"
+  },
+  "2ee7326c3fa4b79897c466a90238a885": {
+    "file": "assets/supply_hero/f80.webp",
+    "role": "Кросс-продажи: Снабжение"
   }
 }

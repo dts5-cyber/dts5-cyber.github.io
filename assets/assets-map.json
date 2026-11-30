@@ -210,5 +210,41 @@
   "supply_hero/*": {
     "file": "assets/supply_hero/f00–f80.webp",
     "role": "Снабжение: кадры scroll-пролёта по складу (hero), 81 шт."
+  },
+  "da8087f165ec005bf64644020ee6b251": {
+    "file": "assets/digital_hero.webp",
+    "role": "Цифровизация и ИИ: digital_hero.webp"
+  },
+  "3adeb64612b0e6a8a7c7a9ae92f34447": {
+    "file": "assets/digital_monitor.webp",
+    "role": "Цифровизация и ИИ: digital_monitor.webp"
+  },
+  "eb55e701953df7b50f82268ab28f163c": {
+    "file": "assets/digital_core.webp",
+    "role": "Цифровизация и ИИ: digital_core.webp"
+  },
+  "02ff027494fd190c49c2a6c2e1a162ff": {
+    "file": "assets/digital_asuk.webp",
+    "role": "Цифровизация и ИИ: digital_asuk.webp"
+  },
+  "582ebad32d0aa5fb076c2f484944616f": {
+    "file": "assets/digital_rms.webp",
+    "role": "Цифровизация и ИИ: digital_rms.webp"
+  },
+  "4c39261ef8110383a1add8bb9c2d5507": {
+    "file": "assets/digital_case_printing.webp",
+    "role": "Цифровизация и ИИ: digital_case_printing.webp"
+  },
+  "c84cb1b6d644ff7e706278e29375738e": {
+    "file": "assets/digital_case_bonus.webp",
+    "role": "Цифровизация и ИИ: digital_case_bonus.webp"
+  },
+  "0a26c446202d3e410fb7865791710974": {
+    "file": "assets/digital_case_quality.webp",
+    "role": "Цифровизация и ИИ: digital_case_quality.webp"
+  },
+  "2ee7326c3fa4b79897c466a90238a885": {
+    "file": "assets/supply_hero/f80.webp",
+    "role": "Кросс-продажи: Снабжение"
   }
 }
