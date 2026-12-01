@@ -1,0 +1,28 @@
+/* Анимации появления для страниц направлений (по образцу страницы «Карьера»).
+   Работают только при html.motion; при prefers-reduced-motion и без JS страница статична. */
+@keyframes pm-rise{from{opacity:0;transform:translateY(32px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes pm-word{from{opacity:0;transform:translateY(.42em);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes pm-card{from{opacity:0;transform:perspective(1200px) translateY(110px) rotateX(24deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pm-dot{0%{scale:0}60%{scale:1.25}100%{scale:1}}
+
+/* Заголовки: слова проявляются из размытия */
+.pm-split .pm-w{display:inline-block}
+.motion .pm-split:not(.pm-in) .pm-w{opacity:0}
+.motion .pm-split.pm-in .pm-w{animation:pm-word 1s var(--ease-out,cubic-bezier(.2,.7,0,1)) calc(var(--i,0)*60ms + var(--d,0ms)) both}
+
+/* Одиночные элементы */
+.motion [data-pm]:not(.pm-in){opacity:0}
+.motion [data-pm].pm-in:not(.pm-done){animation:pm-rise .9s var(--ease-out,cubic-bezier(.2,.7,0,1)) calc(var(--i,0)*80ms + var(--d,0ms)) both}
+
+/* Группы: класс получает контейнер, дети идут по очереди (подходит и для элементов,
+   чей class переписывает runtime) */
+.motion [data-pm-group]:not(.pm-in)>*{opacity:0}
+.motion [data-pm-group].pm-in:not(.pm-done)>*{animation:pm-rise .9s var(--ease-out,cubic-bezier(.2,.7,0,1)) calc(var(--i,0)*var(--step,90ms)) both}
+.motion [data-pm-group=card].pm-in:not(.pm-done)>*{animation-name:pm-card;animation-duration:1.3s}
+
+/* Карточка с раскрытием из рамки */
+.motion [data-pm-reveal]{clip-path:inset(8% 6% 8% 6% round 16px);opacity:.001;transition:clip-path 1.5s var(--ease-out,cubic-bezier(.2,.7,0,1)),opacity .8s}
+.motion [data-pm-reveal].pm-in{clip-path:inset(0 round 16px);opacity:1}
+
+/* Этапы: иконка «вспыхивает» */
+.motion .vList.pm-in:not(.pm-done)>.vS .vDot{animation:pm-dot .8s var(--ease-out,cubic-bezier(.2,.7,0,1)) calc(var(--i,0)*var(--step,90ms) + 150ms) both}
