@@ -303,3 +303,5 @@
 .resume-intro>.resume-kicker{margin:0 0 20px;font-size:clamp(16px,1.2vw,19px);font-weight:500;color:var(--cu)}
 .page-career .resume-intro .resume-title{margin:0;font-size:clamp(28px,2.7vw,44px);line-height:1.15;letter-spacing:-.035em;max-width:22ch}
 @media(max-width:767px){.resume-intro>.resume-kicker{font-size:15px;margin-bottom:14px}.page-career .resume-intro .resume-title{font-size:26px}}
+.resume-intro>.resume-sub{margin:20px 0 0;font-size:clamp(17px,1.35vw,22px);line-height:1.45;color:var(--fg-soft);max-width:36ch}
+@media(max-width:767px){.resume-intro>.resume-sub{font-size:16px;margin-top:16px}}
