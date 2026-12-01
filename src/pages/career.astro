@@ -2,7 +2,7 @@
 import Base from '../layouts/CareerBase.astro';
 import Header from '../components/career/CareerHeader.astro';
 import Footer from '../components/career/CareerFooter.astro';
-import { careerConfig, heroImages, directions, exampleVacancies, stories, steps, careBenefits } from '../data/career';
+import { careerConfig, heroImages, directions, exampleVacancies, stories, careBenefits } from '../data/career';
 import CareerIcon from '../components/career/CareerIcon.astro';
 import { vacancyIcon } from '../data/career-icons';
 import '../styles/career.css';
@@ -44,7 +44,7 @@ const vacancies = careerConfig.demo ? exampleVacancies.slice(0, 3) : [];
     </section>
 
     <section class="career-section opportunities" id="opportunities" aria-labelledby="opportunities-title">
-      <div class="section-heading opportunities-heading"><h2 class="h2" id="opportunities-title">Участвуй в проектах <br /><span class="cu">федерального масштаба</span></h2></div>
+      <div class="section-heading opportunities-heading"><h2 class="h2" id="opportunities-title">Влияй на проекты <br /><span class="cu">федерального масштаба</span></h2></div>
       <div class="employer-grid">
         <article class="federal-card">
           <img src="/assets/career/federal-energy-complex.webp" alt="Производственный цех с мостовыми кранами" loading="lazy" width="1536" height="1021" />
@@ -138,7 +138,6 @@ const vacancies = careerConfig.demo ? exampleVacancies.slice(0, 3) : [];
       </div>
     </section>
 
-    <section class="career-section hiring-section" id="hiring" aria-labelledby="hiring-title"><h2 class="h2" id="hiring-title">От знакомства<br /> до первого рабочего дня</h2><ol class="hiring-steps">{steps.map(([title,text],i)=><li><span class="step-number" aria-hidden="true">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol><p class="fine-print">Предварительные этапы. Точный порядок трудоустройства необходимо согласовать с HR.</p></section>
 
     <section class="career-section resume-section" id="resume" aria-labelledby="resume-title"><div class="resume-intro"><h2 class="h2" id="resume-title">Не нашёл <br />подходящую<br /><span class="cu">вакансию?</span></h2><p>Оставь резюме и расскажи, в каком направлении хотел бы работать. Если появится подходящая позиция, мы сможем рассмотреть твою кандидатуру.</p><img src="/assets/career/career-cta-daylight.webp" alt="Металлургический цех: мостовой кран переносит ковш" loading="lazy" width="1664" height="1109" /><small>Демонстрационная иллюстрация</small></div>
       <div class="resume-form-wrap"><span class="demo-label">Демонстрационная форма</span><p class="fine-print">Можно проверить заполнение. Отправка резюме не подключена, данные останутся в браузере до закрытия страницы.</p>
