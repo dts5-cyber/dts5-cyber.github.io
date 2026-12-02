@@ -305,3 +305,8 @@
 @media(max-width:767px){.resume-intro>.resume-kicker{font-size:15px;margin-bottom:14px}.page-career .resume-intro .resume-title{font-size:26px}}
 .resume-intro>.resume-sub{margin:20px 0 0;font-size:clamp(17px,1.35vw,22px);line-height:1.45;color:var(--fg-soft);max-width:36ch}
 @media(max-width:767px){.resume-intro>.resume-sub{font-size:16px;margin-top:16px}}
+
+/* 2026-12-02: служебные пометки убраны; рейтинг 4,1; перенос в заголовке формы */
+#vacancy-notice{display:none}
+.stars>span{background:linear-gradient(90deg,var(--cu) 10%,#555 10%);background-clip:text;-webkit-text-fill-color:transparent}
+@media(max-width:767px){.br-desk{display:none}}

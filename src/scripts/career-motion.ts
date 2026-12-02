@@ -51,9 +51,7 @@ if (root.classList.contains('motion')) {
   const h1 = hero.querySelector<HTMLElement>('h1')!;
   split(h1, 150);
   const cta = hero.querySelector<HTMLElement>('.hero-cta')!;
-  const demo = hero.querySelector<HTMLElement>('.hero-demo')!;
   cta.dataset.r = ''; cta.style.setProperty('--d', '650ms');
-  demo.dataset.r = ''; demo.style.setProperty('--d', '1500ms');
   hero.querySelectorAll<HTMLElement>('.hero-gallery-group').forEach(group => {
     [...group.children].forEach((li, i) => {
       const el = li as HTMLElement;
