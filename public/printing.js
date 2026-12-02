@@ -1,0 +1,278 @@
+
+class Component extends PageLogic {
+  constructor(props) {
+    super(props);
+    this.state = { agree: false, ferr: {}, sent: false, hp: 0, tp: 0, rm: 0, xp: 0, coK: 0, inks: 0, rv: {} };
+    this.onScroll = this.onScroll.bind(this);
+  }
+  componentDidMount() {
+    this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    window.addEventListener('resize', this.onScroll);
+    this.prInit();
+    this.onScroll();
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onScroll);
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.prRaf) cancelAnimationFrame(this.prRaf);
+    if (this.mdEsc) window.removeEventListener('keydown', this.mdEsc);
+  }
+
+  // ---------- Первый экран: оттиск собирается из четырёх красок (CMYK) ----------
+  prInit() {
+    var self = this, img = new Image();
+    img.decoding = 'async';
+    img.onload = function () {
+      self.prImg = img;
+      try { self.prPlates = self.prBuild(img); } catch (e) { self.prPlates = null; }
+      if (self.reduced || !self.prPlates) { self.prT = 99; self.setState({ inks: 4 }); self.prDraw(true); return; }
+      self.prT0 = performance.now();
+      var tick = function (t) {
+        self.prT = (t - self.prT0) / 1000;
+        self.prDraw(true);
+        var n = 0; for (var i = 0; i < 4; i++) if (self.prT >= 0.55 + 0.32 * i + 0.95) n = i + 1;
+        if (n !== self.state.inks) self.setState({ inks: n });
+        if (self.prT < 3.2) self.prRaf = requestAnimationFrame(tick); else { self.prT = 99; self.prDraw(true); }
+      };
+      self.prRaf = requestAnimationFrame(tick);
+    };
+    img.src = '/assets/printing_hero.webp';
+  }
+  // Разделение снимка на печатные формы C, M, Y, K: при наложении «умножением» они дают исходный снимок
+  prBuild(img) {
+    var W = img.naturalWidth, H = img.naturalHeight;
+    var src = document.createElement('canvas'); src.width = W; src.height = H;
+    var sx = src.getContext('2d'); sx.drawImage(img, 0, 0);
+    var d = sx.getImageData(0, 0, W, H).data, out = [];
+    for (var p = 0; p < 4; p++) { var c = document.createElement('canvas'); c.width = W; c.height = H; out.push({ c: c, x: c.getContext('2d'), id: null }); out[p].id = out[p].x.createImageData(W, H); }
+    for (var i = 0; i < d.length; i += 4) {
+      var R = d[i] / 255, G = d[i + 1] / 255, B = d[i + 2] / 255, mx = Math.max(R, G, B), k = 1 - mx;
+      var cc = 0, mm = 0, yy = 0;
+      if (mx > 0) { cc = (1 - R - k) / mx; mm = (1 - G - k) / mx; yy = (1 - B - k) / mx; }
+      var a = out[0].id.data, b = out[1].id.data, e = out[2].id.data, f = out[3].id.data;
+      a[i] = 255 * (1 - cc); a[i + 1] = 255; a[i + 2] = 255; a[i + 3] = 255;
+      b[i] = 255; b[i + 1] = 255 * (1 - mm); b[i + 2] = 255; b[i + 3] = 255;
+      e[i] = 255; e[i + 1] = 255; e[i + 2] = 255 * (1 - yy); e[i + 3] = 255;
+      f[i] = f[i + 1] = f[i + 2] = 255 * mx; f[i + 3] = 255;
+    }
+    out.forEach(function (o) { o.x.putImageData(o.id, 0, 0); o.id = null; });
+    return out;
+  }
+  prDraw(force) {
+    var cv = document.getElementById('prCv'), img = this.prImg; if (!cv || !img) return;
+    var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    var ctx = cv.getContext('2d'), cw = cv.width, ch = cv.height, M = window.innerWidth < 768;
+    var hp = this.state.hp || 0, t = this.prT == null ? 0 : this.prT;
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var zoom = 1.12 + 0.1 * Math.max(0, Math.min(1, hp));
+    var s = Math.max(cw / iw, ch / ih) * zoom, dw = iw * s, dh = ih * s;
+    var fx = M ? 0.62 : 0.3, dx = (cw - dw) * fx, dy = (ch - dh) * 0.5;
+    function cl(x) { return Math.max(0, Math.min(1, x)); }
+    function eo(k) { return 1 - Math.pow(1 - k, 3); }
+    var off = Math.min(cw, ch) * 0.055, DIR = [[-1, -0.55], [0.95, 0.6], [-0.5, 1], [0.75, -0.9]];
+    var e = [0, 1, 2, 3].map(function (i) { return eo(cl((t - 0.55 - 0.32 * i) / 0.95)); });
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    if (t >= 99 || !this.prPlates) {
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+      ctx.globalCompositeOperation = 'multiply';
+      for (var i = 0; i < 4; i++) {
+        var a = cl((t - 0.08 * i) / 0.5);
+        if (a <= 0) continue;
+        ctx.globalAlpha = a;
+        ctx.drawImage(this.prPlates[i].c, dx + DIR[i][0] * off * (1 - e[i]), dy + DIR[i][1] * off * (1 - e[i]), dw, dh);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      // лист «выходит из машины»: до появления красок — бумага гаснет к тёмной сцене
+      var dark = 1 - cl(t / 0.6);
+      if (dark > 0) { ctx.fillStyle = 'rgba(0,0,0,' + dark + ')'; ctx.fillRect(0, 0, cw, ch); }
+    }
+    // метки приводки: четыре цветных креста сходятся в один
+    if (!M) {
+      var INK = ['rgba(0,174,239,.95)', 'rgba(236,0,140,.95)', 'rgba(255,230,0,.95)', 'rgba(244,243,239,.95)'];
+      var marks = [[0.955, 0.17], [0.955, 0.8]], R = 16 * dpr, mo = 1 - cl(hp / 0.25);
+      ctx.lineWidth = 1.2 * dpr;
+      marks.forEach(function (m) {
+        var mx = cw * m[0], my = ch * m[1];
+        ctx.globalCompositeOperation = 'screen';
+        for (var i = 0; i < 4; i++) {
+          var a = cl((t - 0.08 * i) / 0.5) * mo; if (a <= 0) continue;
+          var ox = DIR[i][0] * off * 0.6 * (1 - (t >= 99 ? 1 : e[i])), oy = DIR[i][1] * off * 0.6 * (1 - (t >= 99 ? 1 : e[i]));
+          ctx.globalAlpha = a; ctx.strokeStyle = INK[i];
+          ctx.beginPath(); ctx.arc(mx + ox, my + oy, R * 0.55, 0, Math.PI * 2);
+          ctx.moveTo(mx + ox - R, my + oy); ctx.lineTo(mx + ox + R, my + oy);
+          ctx.moveTo(mx + ox, my + oy - R); ctx.lineTo(mx + ox, my + oy + R); ctx.stroke();
+        }
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      });
+    }
+  }
+
+  onScroll() {
+    if (this.raf) return;
+    var self = this;
+    this.raf = requestAnimationFrame(function () {
+      self.raf = 0;
+      var h = window.innerHeight || 900, MM = window.innerWidth < 768, ns = {};
+      if (MM !== !!self.state.M) { ns.M = MM; if (!MM) ns.menu = false; }
+      function pin(id, top) { var e = document.getElementById(id); if (!e) return 0; var q = e.getBoundingClientRect(); return Math.max(0, Math.min(1, ((top || 0) - q.top) / Math.max(1, q.height - h + (top || 0)))); }
+      var hp = pin('hero');
+      if (Math.abs(hp - self.state.hp) > 0.0005) ns.hp = hp;
+      var rw = document.getElementById('rmWrap');
+      if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.round(Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))) * 400) / 400; if (rm !== self.state.rm) ns.rm = rm; }
+      if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) ns.rtOn = true; }
+      var xg = document.getElementById('xsGrid'); if (xg) { var qx = xg.getBoundingClientRect(); var xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); if (Math.abs(xp - self.state.xp) > 0.002) ns.xp = xp; }
+      // появление блоков (как на странице «Карьера»): один раз, когда верх блока на 88% высоты экрана
+      var rv = self.state.rv, add = null;
+      ['tasks', 'services', 'why', 'company', 'cases', 'imp', 'faq', 'contact'].forEach(function (id) {
+        if (rv[id]) return; var e = document.getElementById(id); if (!e) return;
+        var q = e.getBoundingClientRect(); if (id === 'imp') { var vh = e.querySelector('.vHead'); if (vh) q = vh.getBoundingClientRect(); }
+        if (q.top < h * 0.88) { add = add || Object.assign({}, rv); add[id] = 1; }
+      });
+      if (add) ns.rv = add;
+      var co = document.getElementById('company');
+      if (co && !self.coStart && co.getBoundingClientRect().top < h * 0.7) {
+        self.coStart = 1;
+        if (self.reduced) ns.coK = 1; else { var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1600); self.setState({ coK: 1 - Math.pow(1 - k, 3) }); if (k < 1) requestAnimationFrame(tick); })(t0); }
+      }
+      if (Object.keys(ns).length) self.setState(ns);
+      if (ns.hp !== undefined || ns.M !== undefined) self.prDraw(true);
+    });
+  }
+
+  renderVals() {
+    var self = this, st = this.state, v = {};
+    function clamp(x) { return Math.max(0, Math.min(1, x)); }
+    function r(n) { return Math.round(n * 1000) / 1000; }
+    function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    var still = !!st.M || !!this.reduced;
+
+    // первый экран
+    var hp = st.hp || 0, out = clamp(hp / 0.22);
+    v.prTxtS = 'opacity: ' + r(1 - out) + '; transform: translateY(' + r(-out * 50) + 'px); pointer-events: ' + (hp < 0.15 ? 'auto' : 'none') + ';';
+    // по скроллу снимок становится чёрно-белым и темнеет — на нём появляются карточки задач
+    var g = this.reduced ? 1 : clamp((hp - 0.12) / 0.35);
+    v.prCvS = 'filter: grayscale(' + r(g) + ') contrast(' + r(1 + 0.1 * g) + ') brightness(' + r(1 - 0.5 * g) + ');';
+    v.prFadeS = 'opacity: ' + r(clamp((hp - 0.3) / 0.4)) + ';';
+    v.svMetaS = 'opacity: ' + r(1 - clamp((hp - 0.25) / 0.15)) + ';';
+    v.svHint = 'opacity: ' + r(1 - clamp(hp / 0.06)) + ';';
+    for (var i = 0; i < 4; i++) v['prInk' + i] = 'prInk' + ((st.inks || 0) > i ? ' on' : '');
+
+    // какие задачи решаем: перевёрнутые листы
+    var fl = st.fl || {};
+    for (var k = 0; k < 3; k++) (function (q) {
+      var on = !!fl[q];
+      v['flC' + q] = 'flC' + (on ? ' on' : '');
+      v['flExp' + q] = on ? 'true' : 'false';
+      v['flFH' + q] = on ? 'true' : 'false';
+      v['flBH' + q] = on ? 'false' : 'true';
+      v['flPick' + q] = function () { var n = Object.assign({}, self.state.fl || {}); n[q] = !n[q]; self.setState({ fl: n }); };
+    })(k);
+
+    // появление блоков
+    var rv = st.rv || {};
+    v.rvTk = 'rvS' + (rv.tasks ? ' rvIn' : ''); v.rvCs = 'rvS' + (rv.cases ? ' rvIn' : ''); v.rvSvc = 'rvS' + (rv.services ? ' rvIn' : ''); v.rvImp = 'rvS' + (rv.imp ? ' rvIn' : ''); v.rvCo = 'rvS' + (rv.company ? ' rvIn' : '');
+    v.rvWhy = 'rvS' + (rv.why ? ' rvIn' : ''); v.rvFaq = 'rvS' + (rv.faq ? ' rvIn' : ''); v.rvCt = 'rvS' + (rv.contact ? ' rvIn' : '');
+
+    // кейсы (демо)
+    var CS = [{"ind": "Госкорпорация", "name": "Материалы к отраслевому форуму", "tag": "Конференции и выставки", "title": "Комплект для стенда и участников форума — одним заказом", "task": "Подготовить к одной дате каталоги, бейджи, пакеты и сувениры для стенда и участников.", "sol": "Макеты, печать, послепечатная обработка и сувенирные наборы — на одной площадке, в едином фирменном стиле.", "res": "Все материалы отгружены к дате мероприятия одной поставкой.", "m1": "12 дней", "m1t": "от согласования макета до отгрузки", "m2": "1", "m2t": "исполнитель вместо нескольких подрядчиков"}, {"ind": "Промышленное предприятие", "name": "Новогодние наборы для партнёров", "tag": "Сувенирные наборы", "title": "Подарочные наборы с фирменной упаковкой", "task": "Поздравить партнёров и сотрудников подарком, который связан с компанией, а не взят из каталога.", "sol": "Подобрали наполнение, разработали коробку на магните, вложили фирменную открытку и бирки.", "res": "Две линейки наборов — для партнёров и для сотрудников — в одной визуальной концепции.", "m1": "650", "m1t": "наборов в тираже", "m2": "2", "m2t": "линейки наборов"}, {"ind": "Издательство", "name": "Тираж учебных изданий", "tag": "Полиграфия", "title": "Печать и переплёт учебных изданий большим тиражом", "task": "Выпустить тираж в твёрдом переплёте со стабильным качеством на всём объёме.", "sol": "Печать и переплёт на собственном оборудовании; подачу бумаги и переплётного картона к тигельному прессу выполняет робот.", "res": "Стабильный темп работы на протяжении всей смены, без влияния человеческого фактора.", "m1": "15 000", "m1t": "экземпляров в тираже", "m2": "18", "m2t": "рабочих дней"}], csA = st.cs || 0, MK = !!st.M;
+    for (var ci = 0; ci < 3; ci++) (function (i) {
+      var on = csA === i;
+      v['csSel' + i] = on ? 'true' : 'false';
+      v['csPick' + i] = function () { if ((self.state.cs || 0) !== i) self.setState({ cs: i }); };
+      v['csC' + i] = 'position: relative; min-height: ' + (MK ? '108px' : 'clamp(120px, 15vh, 170px)') + '; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: ' + (MK ? '40px 10px 14px 12px' : '22px 70px 22px 24px') + '; border: 0; border-right: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E; background: ' + (on ? 'rgba(244,243,239,.06)' : 'transparent') + '; color: #F4F3EF; font-family: inherit; text-align: left; cursor: pointer; transition: background .25s;';
+      v['csQ' + i] = 'position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background .25s, color .25s; ' + (on ? 'background: #F4F3EF; color: #0D0D0E;' : 'border: 1px solid rgba(244,243,239,.4); color: #F4F3EF;');
+      v['csL' + i] = 'position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #F4F3EF; transform-origin: left; transform: scaleX(' + (on ? 1 : 0) + '); transition: transform .35s cubic-bezier(.2,.7,0,1);';
+      v['csI' + i] = 'opacity: ' + (on ? 1 : 0) + '; transform: scale(' + (on ? 1 : 1.04) + '); transition: opacity .5s ease, transform .9s cubic-bezier(.2,.7,0,1);';
+    })(ci);
+    var cc = CS[csA];
+    v.csTag = cc.tag; v.csIndT = cc.ind; v.csTitle = cc.title; v.csTask = cc.task; v.csSol = cc.sol; v.csRes = cc.res;
+    v.csM1 = cc.m1; v.csM1t = cc.m1t; v.csM2 = cc.m2; v.csM2t = cc.m2t;
+
+    // как работаем: 4 шага
+    var rm = st.rm || 0, rfr = [0.02, 0.3, 0.58, 0.86], cur = -1;
+    v.rmFill = 'height: ' + r(rm * 100) + '%;';
+    for (var s = 0; s < 4; s++) { var on = rm >= rfr[s] - 0.01; if (on) cur = s; v['rmL' + s] = on ? 'rmOnL' : ''; }
+    if (cur >= 0) v['rmL' + cur] += ' vCur';
+    v.rtCls = st.rtOn ? 'imp-on' : '';
+
+    // цифры
+    var coK = st.coK || 0;
+    v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = coK >= 1 ? '2025' : String(2000 + Math.round(25 * coK));
+
+    // что производим: раскрывающиеся карточки + модальная форма
+    var exA = st.ex || 0;
+    for (var e = 0; e < 4; e++) (function (q) {
+      v['exC' + q] = 'exC' + (exA === q ? ' on' : '');
+      v['exHov' + q] = function () { if ((self.state.ex || 0) !== q) self.setState({ ex: q }); };
+    })(e);
+    var MDN = ['Полиграфия полного цикла', 'Сувенирные наборы', 'Корпоративный мерч', 'Упаковка: коробки и пакеты'];
+    var md = st.md, mdErr = st.mdErr || {};
+    MDN.forEach(function (n, q) { v['mdOpen' + q] = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); self.setState({ md: q, mdSent: false, mdErr: {} }); }; });
+    if (!this.mdEsc && typeof window !== 'undefined') { this.mdEsc = function (ev) { if (ev.key === 'Escape' && self.state.md != null) self.setState({ md: null }); }; window.addEventListener('keydown', this.mdEsc); }
+    v.mdShow = md != null; v.mdDir = md != null ? MDN[md] : '';
+    v.mdForm = md != null && !st.mdSent; v.mdDone = md != null && !!st.mdSent;
+    v.mdClose = function () { self.setState({ md: null }); };
+    v.mdErrN = mdErr.n || ''; v.mdErrP = mdErr.p || ''; v.mdErrM = mdErr.m || '';
+    v.mdInpN = 'inp' + (mdErr.n ? ' bad' : ''); v.mdInpP = 'inp' + (mdErr.p ? ' bad' : ''); v.mdInpM = 'inp' + (mdErr.m ? ' bad' : '');
+    v.mdSubmit = function (ev) {
+      ev.preventDefault(); var f = ev.target, er = {};
+      if (!(f.mdname.value || '').trim()) er.n = 'Укажите имя';
+      if ((f.mdphone.value || '').replace(/\D/g, '').length < 10) er.p = 'Укажите телефон — 10–11 цифр';
+      var ml = (f.mdmail.value || '').trim();
+      if (ml && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ml)) er.m = 'Проверьте адрес почты';
+      if (er.n || er.p || er.m) self.setState({ mdErr: er }); else self.setState({ mdErr: {}, mdSent: true });
+    };
+
+    // FAQ
+    var fq = st.fq === undefined ? 0 : st.fq;
+    for (var qi = 0; qi < 5; qi++) (function (q) {
+      var on = fq === q;
+      v['fqSel' + q] = on ? 'true' : 'false';
+      v['fqPick' + q] = function () { var c = self.state.fq === undefined ? 0 : self.state.fq; self.setState({ fq: c === q ? -1 : q }); };
+      v['fqIco' + q] = 'width: 44px; height: 44px; border-radius: 4px; border: 1px solid ' + (on ? '#F4F3EF' : 'rgba(244,243,239,.4)') + '; display: flex; align-items: center; justify-content: center; justify-self: end; transition: border-color .25s;';
+      v['fqIcoS' + q] = 'display: block; transform: rotate(' + (on ? 45 : 0) + 'deg); transition: transform .35s cubic-bezier(.2,.7,0,1);';
+      v['fqWrap' + q] = 'display: grid; grid-template-rows: ' + (on ? '1fr' : '0fr') + '; opacity: ' + (on ? 1 : 0) + '; transition: grid-template-rows .5s cubic-bezier(.2,.7,0,1), opacity .35s;';
+    })(qi);
+
+    // форма
+    var ferr = st.ferr;
+    v.submitForm = function (ev) {
+      ev.preventDefault(); var f = ev.currentTarget.elements;
+      var nm = f.fname.value.trim(), ph = f.fphone.value.replace(/\D/g, ''), ml = f.femail.value.trim();
+      var er = { n: !nm, p: ph.length < 10, m: ml !== '' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ml), a: !self.state.agree };
+      if (er.n || er.p || er.m || er.a) { self.setState({ ferr: er }); return; }
+      self.setState({ sent: true, ferr: {} });
+    };
+    v.formOpen = !st.sent; v.sent = st.sent;
+    v.inpName = ferr.n ? 'inp bad' : 'inp'; v.inpPhone = ferr.p ? 'inp bad' : 'inp'; v.inpMail = ferr.m ? 'inp bad' : 'inp';
+    v.errName = ferr.n ? 'Укажите имя' : ''; v.errPhone = ferr.p ? 'Укажите телефон — 10–11 цифр' : ''; v.errMail = ferr.m ? 'Проверьте адрес почты' : '';
+    v.errAgree = ferr.a ? 'Нужно согласие, чтобы отправить заявку' : '';
+    v.agree = st.agree; v.agreeAria = st.agree ? 'true' : 'false'; v.cbxCls = 'cbx' + (st.agree ? ' on' : '') + (ferr.a && !st.agree ? ' bad' : '');
+    v.toggleAgree = function () { self.setState({ agree: !self.state.agree }); };
+    v.resetForm = function () { self.setState({ sent: false, agree: false, ferr: {}, dir: null }); };
+    v.ctaA = true; v.ctaB = false; v.ctaC = false;
+    var dsel = st.dir;
+    for (var di = 0; di < 5; di++) (function (q) { var on = dsel === q; v['dirCls' + q] = 'chip' + (on ? ' on' : ''); v['dirAria' + q] = on ? 'true' : 'false'; v['dirPick' + q] = function () { self.setState({ dir: self.state.dir === q ? null : q }); }; })(di);
+
+    // кросс-продажи
+    var xp = st.xp || 0;
+    for (var xi = 0; xi < 5; xi++) { var xe = ease(clamp(xp * 1.6 - xi * 0.14)); v['xsC' + xi] = 'opacity: ' + r(xe) + '; transform: translateY(' + r((1 - xe) * 36) + 'px);'; }
+
+    // меню
+    var mOpen = !!st.M && !!st.menu;
+    v.menuOpen = mOpen; v.menuExp = mOpen ? 'true' : 'false';
+    v.burgPath = mOpen ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14';
+    v.toggleMenu = function () { self.setState({ menu: !self.state.menu }); };
+    v.closeMenu = function () { self.setState({ menu: false }); };
+    return v;
+  }
+}
+
+
+export default Component;

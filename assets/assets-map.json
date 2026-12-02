@@ -246,5 +246,37 @@
   "2ee7326c3fa4b79897c466a90238a885": {
     "file": "assets/supply_hero/f80.webp",
     "role": "Кросс-продажи: Снабжение"
+  },
+  "633eda01c9c7e0ac6073ca1008a710fd": {
+    "file": "assets/printing_hero.webp",
+    "role": "Полиграфия: hero (демо, ИИ)"
+  },
+  "c559fbc927298602b546a4d5db143edc": {
+    "file": "assets/printing_svc1.webp",
+    "role": "Полиграфия: «Что производим» (ИИ, GPT)"
+  },
+  "37e667af9c081ae9e54c48f95789b069": {
+    "file": "assets/printing_svc2.webp",
+    "role": "Полиграфия: «Что производим» (ИИ, GPT)"
+  },
+  "0797f59c7e25bfa33870958219eef2e1": {
+    "file": "assets/printing_svc3.webp",
+    "role": "Полиграфия: «Что производим» (ИИ, GPT)"
+  },
+  "9baed5c4e21f3ea6cbe0715bac562c0e": {
+    "file": "assets/printing_svc4.webp",
+    "role": "Полиграфия: «Что производим» (ИИ, GPT)"
+  },
+  "d726f1f835026c6572f99a1cdd774895": {
+    "file": "assets/printing_case1.webp",
+    "role": "Полиграфия: кейсы (ИИ, GPT, демо)"
+  },
+  "1f772feea54ff685d42808ec35ceba35": {
+    "file": "assets/printing_case2.webp",
+    "role": "Полиграфия: кейсы (ИИ, GPT, демо)"
+  },
+  "3cff81b2996b5304e7c920356d6c6a01": {
+    "file": "assets/printing_case3.webp",
+    "role": "Полиграфия: кейсы (ИИ, GPT, демо)"
   }
 }
