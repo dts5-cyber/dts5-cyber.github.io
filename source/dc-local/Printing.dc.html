@@ -842,25 +842,6 @@ class Component extends DCLogic {
       var dark = 1 - cl(t / 0.6);
       if (dark > 0) { ctx.fillStyle = 'rgba(0,0,0,' + dark + ')'; ctx.fillRect(0, 0, cw, ch); }
     }
-    // метки приводки: четыре цветных креста сходятся в один
-    if (!M) {
-      var INK = ['rgba(0,174,239,.95)', 'rgba(236,0,140,.95)', 'rgba(255,230,0,.95)', 'rgba(244,243,239,.95)'];
-      var marks = [[0.955, 0.17], [0.955, 0.8]], R = 16 * dpr, mo = 1 - cl(hp / 0.25);
-      ctx.lineWidth = 1.2 * dpr;
-      marks.forEach(function (m) {
-        var mx = cw * m[0], my = ch * m[1];
-        ctx.globalCompositeOperation = 'screen';
-        for (var i = 0; i < 4; i++) {
-          var a = cl((t - 0.08 * i) / 0.5) * mo; if (a <= 0) continue;
-          var ox = DIR[i][0] * off * 0.6 * (1 - (t >= 99 ? 1 : e[i])), oy = DIR[i][1] * off * 0.6 * (1 - (t >= 99 ? 1 : e[i]));
-          ctx.globalAlpha = a; ctx.strokeStyle = INK[i];
-          ctx.beginPath(); ctx.arc(mx + ox, my + oy, R * 0.55, 0, Math.PI * 2);
-          ctx.moveTo(mx + ox - R, my + oy); ctx.lineTo(mx + ox + R, my + oy);
-          ctx.moveTo(mx + ox, my + oy - R); ctx.lineTo(mx + ox, my + oy + R); ctx.stroke();
-        }
-        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-      });
-    }
   }
 
   onScroll() {
