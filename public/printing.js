@@ -38,7 +38,7 @@ class Component extends PageLogic {
       };
       self.prRaf = requestAnimationFrame(tick);
     };
-    img.src = '/assets/printing_hero.webp';
+    img.src = '/assets/printing_hero_v2.webp';
   }
   // Разделение снимка на печатные формы C, M, Y, K: при наложении «умножением» они дают исходный снимок
   prBuild(img) {
@@ -68,12 +68,12 @@ class Component extends PageLogic {
     var ctx = cv.getContext('2d'), cw = cv.width, ch = cv.height, M = window.innerWidth < 768;
     var hp = this.state.hp || 0, t = this.prT == null ? 0 : this.prT;
     var iw = img.naturalWidth, ih = img.naturalHeight;
-    var zoom = 1.12 + 0.1 * Math.max(0, Math.min(1, hp));
+    var zoom = 1.06 + 0.08 * Math.max(0, Math.min(1, hp));
     var s = Math.max(cw / iw, ch / ih) * zoom, dw = iw * s, dh = ih * s;
-    var fx = M ? 0.62 : 0.3, dx = (cw - dw) * fx, dy = (ch - dh) * 0.5;
+    var fx = M ? 0.7 : 0.05, dx = (cw - dw) * fx, dy = (ch - dh) * 0.5;
     function cl(x) { return Math.max(0, Math.min(1, x)); }
     function eo(k) { return 1 - Math.pow(1 - k, 3); }
-    var off = Math.min(cw, ch) * 0.055, DIR = [[-1, -0.55], [0.95, 0.6], [-0.5, 1], [0.75, -0.9]];
+    var off = Math.min(cw, ch) * 0.03, DIR = [[-1, -0.55], [0.95, 0.6], [-0.5, 1], [0.75, -0.9]];
     var e = [0, 1, 2, 3].map(function (i) { return eo(cl((t - 0.55 - 0.32 * i) / 0.95)); });
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     if (t >= 99 || !this.prPlates) {

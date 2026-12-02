@@ -247,10 +247,6 @@
     "file": "assets/supply_hero/f80.webp",
     "role": "Кросс-продажи: Снабжение"
   },
-  "633eda01c9c7e0ac6073ca1008a710fd": {
-    "file": "assets/printing_hero.webp",
-    "role": "Полиграфия: hero (демо, ИИ)"
-  },
   "c559fbc927298602b546a4d5db143edc": {
     "file": "assets/printing_svc1.webp",
     "role": "Полиграфия: «Что производим» (ИИ, GPT)"
@@ -278,5 +274,9 @@
   "3cff81b2996b5304e7c920356d6c6a01": {
     "file": "assets/printing_case3.webp",
     "role": "Полиграфия: кейсы (ИИ, GPT, демо)"
+  },
+  "0c8da8b37896881962a19e18249538ef": {
+    "file": "assets/printing_hero_v2.webp",
+    "role": "Полиграфия: hero v2 (GPT, по фото пользователя)"
   }
 }
