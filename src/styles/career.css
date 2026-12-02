@@ -310,3 +310,5 @@
 #vacancy-notice{display:none}
 .stars>span{background:linear-gradient(90deg,var(--cu) 10%,#555 10%);background-clip:text;-webkit-text-fill-color:transparent}
 @media(max-width:767px){.br-desk{display:none}}
+.resume-form-wrap .btnF{margin-top:36px}
+@media(max-width:767px){.resume-form-wrap .btnF{margin-top:28px}}
