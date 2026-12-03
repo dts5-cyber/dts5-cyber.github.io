@@ -347,10 +347,6 @@
     "file": "assets/supply_svc_equip.webp",
     "role": "Снабжение: «Что поставляем» — кадр из видео (equip)"
   },
-  "5bd0bcd2caccdcb95aff608366e8a478": {
-    "file": "assets/supply_svc_ekb.webp",
-    "role": "Снабжение: «Что поставляем» — кадр из видео (ekb)"
-  },
   "267c77468dff64b0b8133aca6a383e9d": {
     "file": "assets/supply_svc_metal.webp",
     "role": "Снабжение: «Что поставляем» — кадр из видео (metal)"
@@ -366,5 +362,9 @@
   "1f739de21929b97173fd41d716d7d873": {
     "file": "assets/supply_svc_prod.webp",
     "role": "Снабжение: «Что поставляем» — кадр из видео (prod)"
+  },
+  "c09f48e8aa3ea35338fdd5301fc0933a": {
+    "file": "assets/supply_svc_ekb2.webp",
+    "role": "Снабжение: «Что поставляем» — ЭКБ, фото платы (от Дмитрия)"
   }
 }
