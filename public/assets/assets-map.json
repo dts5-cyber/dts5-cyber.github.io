@@ -342,5 +342,29 @@
   "6bd76c71b92950c9ad378dc41cc0c4a9": {
     "file": "assets/supply_svc_ekb.mp4",
     "role": "Снабжение: видео карточки «ЭКБ» (печатная плата)"
+  },
+  "1a1815b59fcafa673fe76db6496581c6": {
+    "file": "assets/supply_svc_equip.webp",
+    "role": "Снабжение: «Что поставляем» — кадр из видео (equip)"
+  },
+  "5bd0bcd2caccdcb95aff608366e8a478": {
+    "file": "assets/supply_svc_ekb.webp",
+    "role": "Снабжение: «Что поставляем» — кадр из видео (ekb)"
+  },
+  "267c77468dff64b0b8133aca6a383e9d": {
+    "file": "assets/supply_svc_metal.webp",
+    "role": "Снабжение: «Что поставляем» — кадр из видео (metal)"
+  },
+  "e324314d1c312440614f2a076a36f431": {
+    "file": "assets/supply_svc_ferro.webp",
+    "role": "Снабжение: «Что поставляем» — кадр из видео (ferro)"
+  },
+  "7905744f12b3a64aff36d06b312de2d2": {
+    "file": "assets/supply_svc_storage.webp",
+    "role": "Снабжение: «Что поставляем» — кадр из видео (storage)"
+  },
+  "1f739de21929b97173fd41d716d7d873": {
+    "file": "assets/supply_svc_prod.webp",
+    "role": "Снабжение: «Что поставляем» — кадр из видео (prod)"
   }
 }
