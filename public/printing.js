@@ -48,6 +48,15 @@ class Component extends PageLogic {
     };
     this.prVRaf = requestAnimationFrame(loop);
   }
+  gClip(q) {
+    var el = this.gEl, cc = document.getElementById('prCvC'); if (!el || !cc) return;
+    var r = el.getBoundingClientRect(), b = cc.getBoundingClientRect(), lift = 4;
+    var t = r.top - b.top - lift, lf = r.left - b.left, rt = b.right - r.right, bt = b.bottom - r.bottom + lift;
+    var cl = 'inset(' + Math.round(t) + 'px ' + Math.round(rt) + 'px ' + Math.round(bt) + 'px ' + Math.round(lf) + 'px round 20px)';
+    this.gOnT = null;
+    if (this.state.gH !== q || this.state.gCl !== cl) this.setState({ gH: q, gCl: cl });
+    this.prDraw(true);
+  }
   prDraw(force) {
     var cv = document.getElementById('prCv'), img = this.prImg; if (!cv || !img) return;
     var vid = this.prVidOn ? document.getElementById('prVid') : null;
@@ -81,6 +90,11 @@ class Component extends PageLogic {
       // лист «выходит из машины»: до появления красок — бумага гаснет к тёмной сцене
       var dark = 1 - cl(t / 0.6);
       if (dark > 0) { ctx.fillStyle = 'rgba(0,0,0,' + dark + ')'; ctx.fillRect(0, 0, cw, ch); }
+    }
+    var cc = document.getElementById('prCvC');
+    if (cc && this.gOnT && performance.now() - this.gOnT < 900 || cc && this.state.gH != null) {
+      if (cc.width !== cw || cc.height !== ch) { cc.width = cw; cc.height = ch; }
+      cc.getContext('2d').drawImage(cv, 0, 0);
     }
   }
 
@@ -118,6 +132,7 @@ class Component extends PageLogic {
       }
       if (Object.keys(ns).length) self.setState(ns);
       if (ns.hp !== undefined || ns.M !== undefined) self.prDraw(true);
+      if (self.state.gH != null && self.gEl) self.gClip(self.state.gH);
     });
   }
 
@@ -169,6 +184,13 @@ class Component extends PageLogic {
     // цифры
     var coK = st.coK || 0;
     v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = coK >= 1 ? '2025' : String(2000 + Math.round(25 * coK));
+
+    // почему выбирают нас: цветной фон за стеклом карточки при наведении
+    for (var gq = 0; gq < 4; gq++) (function (q) {
+      v['gHov' + q] = function (ev) { if (self.reduced) return; self.gEl = ev && ev.currentTarget; self.gClip(q); };
+      v['gOut' + q] = function () { if (self.state.gH === q) { self.gOnT = performance.now(); self.setState({ gH: null }); } };
+    })(gq);
+    v.prCvCS = 'clip-path: ' + (st.gCl || 'inset(50% 50% 50% 50% round 20px)') + '; opacity: ' + (st.gH != null ? 1 : 0) + ';';
 
     // что производим: раскрывающиеся карточки + модальная форма
     var exA = st.ex || 0;

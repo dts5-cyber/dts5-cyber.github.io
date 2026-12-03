@@ -528,6 +528,9 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .prH{position:relative;height:260vh;margin-top:-84px}
 .prPin{position:sticky;top:0;height:100vh;overflow:hidden;background:#000}
 .prCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.prCvC{pointer-events:none;filter:brightness(.9) saturate(1.15);transition:clip-path .55s cubic-bezier(.2,.7,0,1),opacity .45s ease}
+@media (prefers-reduced-motion: reduce){.prCvC{display:none}}
+@media (hover: none){.prCvC{display:none}}
 .prTxt{position:absolute;left:4vw;top:calc(84px + 4vh);width:46vw;display:flex;flex-direction:column;gap:2.2vh;z-index:2}
 .prTxt h1{margin:0;font-size:min(clamp(40px,4.3vw,72px),7vh);line-height:.98;font-weight:500;letter-spacing:-.045em}
 .prTags{display:flex;gap:10px;flex-wrap:wrap;margin-top:1vh}
@@ -549,10 +552,9 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .flHead{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4vw;align-items:end;margin-bottom:5vh}
 /* стеклянные карточки на ч/б видео первого экрана */
 .gGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.gC{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:4vh;min-height:clamp(280px,38vh,380px);box-sizing:border-box;padding:clamp(24px,2.2vw,34px);border:1px solid rgba(244,243,239,.14);border-radius:20px;overflow:hidden;background:rgba(12,12,13,.42);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:inset 0 1px 0 rgba(244,243,239,.07);transition:border-color .35s,box-shadow .35s,transform .5s cubic-bezier(.2,.7,0,1)}
-.gC::before{content:'';position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#F19E65,#FFD9AE);box-shadow:0 0 12px rgba(241,158,101,.7);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,0,1)}
-.gC:hover{border-color:rgba(241,158,101,.5);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(244,243,239,.07);transform:translateY(-4px)}
-.gC:hover::before{transform:scaleX(1)}
+.gC{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:4vh;min-height:clamp(280px,38vh,380px);box-sizing:border-box;padding:clamp(24px,2.2vw,34px);border:1px solid rgba(244,243,239,.14);border-radius:20px;overflow:hidden;background:rgba(12,12,13,.42);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:inset 0 1px 0 rgba(244,243,239,.07);transition:border-color .35s,box-shadow .35s,background .45s,transform .5s cubic-bezier(.2,.7,0,1)}
+.gC:hover{background:rgba(12,12,13,.24);border-color:rgba(241,158,101,.5);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(244,243,239,.07);transform:translateY(-4px)}
+
 .flNo{font-size:clamp(44px,4vw,72px);line-height:.9;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .gC__t{display:flex;flex-direction:column;gap:1.6vh}
 .gC h3{margin:0;font-size:clamp(22px,1.8vw,30px);line-height:1.06;font-weight:500;letter-spacing:-.025em;max-width:16ch}
@@ -570,7 +572,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 /* Почему нас выбирают */
 #why{padding:16vh 4vw 14px}
 .whG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.card{position:relative;display:flex;flex-direction:column;gap:2vh;overflow:hidden;padding:22px 24px 24px;min-height:clamp(220px,28vh,280px);box-sizing:border-box;border:1px solid #2C2C2E;border-radius:14px;background:#121213;color:#F4F3EF;transition:border-color .35s,box-shadow .35s,transform .5s cubic-bezier(.2,.7,0,1)}
+.card{position:relative;display:flex;flex-direction:column;gap:2vh;overflow:hidden;padding:22px 24px 24px;min-height:clamp(220px,28vh,280px);box-sizing:border-box;border:1px solid #2C2C2E;border-radius:14px;background:#121213;color:#F4F3EF;transition:border-color .35s,box-shadow .35s,background .45s,transform .5s cubic-bezier(.2,.7,0,1)}
 .card::before{content:'';position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#F19E65,#FFD9AE);box-shadow:0 0 12px rgba(241,158,101,.7);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,0,1)}
 .card:hover{border-color:rgba(241,158,101,.5);box-shadow:0 24px 60px rgba(0,0,0,.5);transform:translateY(-4px)}
 .card:hover::before{transform:scaleX(1)}
@@ -661,10 +663,10 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </header>
 
 <!-- A · ATTENTION: первый экран — оттиск собирается из четырёх красок -->
-<section id="hero" class="prH" aria-label="Полиграфия: первый экран"><div class="prPin"><canvas id="prCv" class="prCv" aria-hidden="true" style="{{prCvS}}"></canvas><video id="prVid" class="prVid" src="/_blob/252efb2219bee60c78bf04b401d3ed06" muted="muted" loop="loop" playsinline="playsinline" preload="auto" aria-hidden="true" tabindex="-1"></video><div class="svScL" aria-hidden="true"></div><div class="svScB" aria-hidden="true"></div><div class="prFade" aria-hidden="true" style="{{prFadeS}}"></div><div class="prTxt" style="{{prTxtS}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Полиграфия</nav><span class="aida up" style="animation-delay: .2s"><b>A</b>Attention · первый экран</span><h1 aria-label="Типография полного цикла для бизнеса и государства"><span class="wd bw"><span style="animation-delay: 0.30s">Типография</span></span> <span class="wd bw"><span style="animation-delay: 0.36s">полного</span></span> <span class="wd bw"><span style="animation-delay: 0.42s">цикла</span></span> <span class="wd bw"><span style="animation-delay: 0.48s">для</span></span> <span class="wd bw"><span style="animation-delay: 0.54s">бизнеса</span></span> <span class="wd bw"><span style="animation-delay: 0.60s">и</span></span> <span class="wd bw"><span style="animation-delay: 0.66s">государства</span></span></h1><p class="lead up" style="max-width: 46ch; animation-delay: 1.05s">АО «Щербинская типография» — полиграфическое предприятие с более чем 80-летней историей. Входит в АО «РТ-Техприёмка» (Госкорпорация «Ростех»).</p><div class="up" style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 1vh; animation-delay: 1.2s;"><a href="#contact" class="btnF">Рассчитать стоимость<span aria-hidden="true">→</span></a><a href="https://t10.ru/" class="ctaA" target="_blank" rel="noopener">Сайт типографии<span aria-hidden="true">→</span></a></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
+<section id="hero" class="prH" aria-label="Полиграфия: первый экран"><div class="prPin"><canvas id="prCv" class="prCv" aria-hidden="true" style="{{prCvS}}"></canvas><canvas id="prCvC" class="prCv prCvC" aria-hidden="true" style="{{prCvCS}}"></canvas><video id="prVid" class="prVid" src="/_blob/252efb2219bee60c78bf04b401d3ed06" muted="muted" loop="loop" playsinline="playsinline" preload="auto" aria-hidden="true" tabindex="-1"></video><div class="svScL" aria-hidden="true"></div><div class="svScB" aria-hidden="true"></div><div class="prFade" aria-hidden="true" style="{{prFadeS}}"></div><div class="prTxt" style="{{prTxtS}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Полиграфия</nav><span class="aida up" style="animation-delay: .2s"><b>A</b>Attention · первый экран</span><h1 aria-label="Типография полного цикла для бизнеса и государства"><span class="wd bw"><span style="animation-delay: 0.30s">Типография</span></span> <span class="wd bw"><span style="animation-delay: 0.36s">полного</span></span> <span class="wd bw"><span style="animation-delay: 0.42s">цикла</span></span> <span class="wd bw"><span style="animation-delay: 0.48s">для</span></span> <span class="wd bw"><span style="animation-delay: 0.54s">бизнеса</span></span> <span class="wd bw"><span style="animation-delay: 0.60s">и</span></span> <span class="wd bw"><span style="animation-delay: 0.66s">государства</span></span></h1><p class="lead up" style="max-width: 46ch; animation-delay: 1.05s">АО «Щербинская типография» — полиграфическое предприятие с более чем 80-летней историей. Входит в АО «РТ-Техприёмка» (Госкорпорация «Ростех»).</p><div class="up" style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 1vh; animation-delay: 1.2s;"><a href="#contact" class="btnF">Рассчитать стоимость<span aria-hidden="true">→</span></a><a href="https://t10.ru/" class="ctaA" target="_blank" rel="noopener">Сайт типографии<span aria-hidden="true">→</span></a></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
 
 <!-- I · INTEREST: почему выбирают нас (на ч/б видео первого экрана) -->
-<section id="tasks" class="{{rvTk}}"><div class="flHead"><div style="display: flex; flex-direction: column; gap: 3vh;"><span class="aida rvI"><b>I</b>Interest · почему мы</span><h2 class="h2 rw"><span style="--i: 0;">Почему</span> <span style="--i: 1;">выбирают</span> <span style="--i: 2;"><span class="cu">нас</span></span></h2></div></div><div class="gGrid rvG rvCards"><article class="gC"><span class="flNo" aria-hidden="true">01</span><div class="gC__t"><h3>Полный цикл без субподрядчиков</h3><p>От дизайн-макета до отгрузки. Один ответственный за все этапы.</p></div></article><article class="gC"><span class="flNo" aria-hidden="true">02</span><div class="gC__t"><h3>Опыт сложных корпоративных заказов</h3><p>Более 80 лет работы и опыт взаимодействия с крупными издательствами, включая «Молодую гвардию» и «Просвещение».</p></div></article><article class="gC"><span class="flNo" aria-hidden="true">03</span><div class="gC__t"><h3>Технологическая база</h3><p>Собственное оборудование и автоматизация отдельных операций.</p></div></article><article class="gC"><span class="flNo" aria-hidden="true">04</span><div class="gC__t"><h3>Комплексный подход к бренду</h3><p>Полиграфия, сувениры и мерч могут быть выполнены в единой визуальной концепции.</p></div></article></div></section>
+<section id="tasks" class="{{rvTk}}"><div class="flHead"><div style="display: flex; flex-direction: column; gap: 3vh;"><span class="aida rvI"><b>I</b>Interest · почему мы</span><h2 class="h2 rw"><span style="--i: 0;">Почему</span> <span style="--i: 1;">выбирают</span> <span style="--i: 2;"><span class="cu">нас</span></span></h2></div></div><div class="gGrid rvG rvCards"><article class="gC" onMouseEnter="{{gHov0}}" onMouseLeave="{{gOut0}}"><span class="flNo" aria-hidden="true">01</span><div class="gC__t"><h3>Полный цикл без субподрядчиков</h3><p>От дизайн-макета до отгрузки. Один ответственный за все этапы.</p></div></article><article class="gC" onMouseEnter="{{gHov1}}" onMouseLeave="{{gOut1}}"><span class="flNo" aria-hidden="true">02</span><div class="gC__t"><h3>Опыт сложных корпоративных заказов</h3><p>Более 80 лет работы и опыт взаимодействия с крупными издательствами, включая «Молодую гвардию» и «Просвещение».</p></div></article><article class="gC" onMouseEnter="{{gHov2}}" onMouseLeave="{{gOut2}}"><span class="flNo" aria-hidden="true">03</span><div class="gC__t"><h3>Технологическая база</h3><p>Собственное оборудование и автоматизация отдельных операций.</p></div></article><article class="gC" onMouseEnter="{{gHov3}}" onMouseLeave="{{gOut3}}"><span class="flNo" aria-hidden="true">04</span><div class="gC__t"><h3>Комплексный подход к бренду</h3><p>Полиграфия, сувениры и мерч могут быть выполнены в единой визуальной концепции.</p></div></article></div></section>
 
 <!-- I · INTEREST: что производим -->
 <section id="services" class="{{rvSvc}}" style="padding: 14vh 0 0;">
@@ -826,6 +828,15 @@ class Component extends DCLogic {
     };
     this.prVRaf = requestAnimationFrame(loop);
   }
+  gClip(q) {
+    var el = this.gEl, cc = document.getElementById('prCvC'); if (!el || !cc) return;
+    var r = el.getBoundingClientRect(), b = cc.getBoundingClientRect(), lift = 4;
+    var t = r.top - b.top - lift, lf = r.left - b.left, rt = b.right - r.right, bt = b.bottom - r.bottom + lift;
+    var cl = 'inset(' + Math.round(t) + 'px ' + Math.round(rt) + 'px ' + Math.round(bt) + 'px ' + Math.round(lf) + 'px round 20px)';
+    this.gOnT = null;
+    if (this.state.gH !== q || this.state.gCl !== cl) this.setState({ gH: q, gCl: cl });
+    this.prDraw(true);
+  }
   prDraw(force) {
     var cv = document.getElementById('prCv'), img = this.prImg; if (!cv || !img) return;
     var vid = this.prVidOn ? document.getElementById('prVid') : null;
@@ -859,6 +870,11 @@ class Component extends DCLogic {
       // лист «выходит из машины»: до появления красок — бумага гаснет к тёмной сцене
       var dark = 1 - cl(t / 0.6);
       if (dark > 0) { ctx.fillStyle = 'rgba(0,0,0,' + dark + ')'; ctx.fillRect(0, 0, cw, ch); }
+    }
+    var cc = document.getElementById('prCvC');
+    if (cc && this.gOnT && performance.now() - this.gOnT < 900 || cc && this.state.gH != null) {
+      if (cc.width !== cw || cc.height !== ch) { cc.width = cw; cc.height = ch; }
+      cc.getContext('2d').drawImage(cv, 0, 0);
     }
   }
 
@@ -896,6 +912,7 @@ class Component extends DCLogic {
       }
       if (Object.keys(ns).length) self.setState(ns);
       if (ns.hp !== undefined || ns.M !== undefined) self.prDraw(true);
+      if (self.state.gH != null && self.gEl) self.gClip(self.state.gH);
     });
   }
 
@@ -947,6 +964,13 @@ class Component extends DCLogic {
     // цифры
     var coK = st.coK || 0;
     v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = coK >= 1 ? '2025' : String(2000 + Math.round(25 * coK));
+
+    // почему выбирают нас: цветной фон за стеклом карточки при наведении
+    for (var gq = 0; gq < 4; gq++) (function (q) {
+      v['gHov' + q] = function (ev) { if (self.reduced) return; self.gEl = ev && ev.currentTarget; self.gClip(q); };
+      v['gOut' + q] = function () { if (self.state.gH === q) { self.gOnT = performance.now(); self.setState({ gH: null }); } };
+    })(gq);
+    v.prCvCS = 'clip-path: ' + (st.gCl || 'inset(50% 50% 50% 50% round 20px)') + '; opacity: ' + (st.gH != null ? 1 : 0) + ';';
 
     // что производим: раскрывающиеся карточки + модальная форма
     var exA = st.ex || 0;
