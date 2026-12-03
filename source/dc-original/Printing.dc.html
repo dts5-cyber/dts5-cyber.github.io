@@ -653,6 +653,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
  #xsGrid .xp:hover{flex-grow:1.9}
 }
 @media (prefers-reduced-motion: reduce){.xpVid{display:none}#xsGrid .xp{transition:none}}
+.coS b .coU{font-size:.45em;letter-spacing:-.02em}
 
 .rvG>*:nth-child(1){--i:0}.rvG>*:nth-child(2){--i:1}.rvG>*:nth-child(3){--i:2}.rvG>*:nth-child(4){--i:3}.rvG>*:nth-child(5){--i:4}
 </style>
@@ -685,7 +686,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </section>
 
 <!-- D · DESIRE: технологическая база -->
-<section id="company" class="coSec {{rvCo}}" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><div class="coBrand"><img class="coLogo" src="/_blob/f2a3a94b5a9e98e5cbaa660007980f1b" alt="Логотип «Щербинская типография»" width="256" height="256"><h2 class="coH" style="white-space: normal;">Щербинская типография</h2></div></div><p class="coP">Технологическая база: производственный парк насчитывает 46 единиц современного оборудования. В 2025 году на предприятии внедрён роботизированный комплекс для автоматизации работы с тигельным прессом — один из первых промышленных роботов в российской полиграфии. Он выполняет подачу бумаги и переплётного картона, исключая влияние человеческого фактора на темп работы и гарантируя стабильную скорость на протяжении всей смены.</p></div><div class="coStats"><div class="coS"><b>{{coN0}}+</b><em class="coLb">лет истории предприятия</em></div><div class="coS"><b>{{coN1}}</b><em class="coLb">единиц современного оборудования</em></div><div class="coS"><b>{{coN2}}</b><em class="coLb">год внедрения роботизированного комплекса у тигельного пресса</em></div></div></div></section>
+<section id="company" class="coSec {{rvCo}}" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><div class="coBrand"><img class="coLogo" src="/_blob/f2a3a94b5a9e98e5cbaa660007980f1b" alt="Логотип «Щербинская типография»" width="256" height="256"><h2 class="coH" style="white-space: normal;">Щербинская типография</h2></div></div><p class="coP">Щербинская типография — современное полиграфическое производство полного цикла, входящее в Госкорпорацию Ростех. От визиток и деловой полиграфии до книг, упаковки и брендированной продукции. Собственная производственная база позволяет выполнять заказы различной сложности и объёма, контролируя качество на каждом этапе — от разработки макета до выпуска готовой продукции.</p></div><div class="coStats"><div class="coS"><b>{{coN0}}+</b><em class="coLb">лет истории предприятия</em></div><div class="coS"><b>{{coN1}}</b><em class="coLb">единиц современного оборудования</em></div><div class="coS"><b>{{coN2}}<span class="coU">&nbsp;м²</span></b><em class="coLb">производственных площадей</em></div></div></div></section>
 
 <!-- D · DESIRE: кейсы (демо) -->
 <section id="cases" class="{{rvCs}}" style="padding: 0 4vw 16vh;">
@@ -974,7 +975,7 @@ class Component extends DCLogic {
 
     // цифры
     var coK = st.coK || 0;
-    v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = coK >= 1 ? '2025' : String(2000 + Math.round(25 * coK));
+    v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = String(Math.round(8000 * coK)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 
     // другие направления: карточка раскрывается, видео играет при наведении
     for (var xq = 0; xq < 5; xq++) (function (q) {

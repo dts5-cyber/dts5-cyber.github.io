@@ -183,7 +183,7 @@ class Component extends PageLogic {
 
     // цифры
     var coK = st.coK || 0;
-    v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = coK >= 1 ? '2025' : String(2000 + Math.round(25 * coK));
+    v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = String(Math.round(8000 * coK)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 
     // другие направления: карточка раскрывается, видео играет при наведении
     for (var xq = 0; xq < 5; xq++) (function (q) {
