@@ -343,14 +343,6 @@
     "file": "assets/supply_svc_ekb.mp4",
     "role": "Снабжение: видео карточки «ЭКБ» (печатная плата)"
   },
-  "7905744f12b3a64aff36d06b312de2d2": {
-    "file": "assets/supply_svc_storage.webp",
-    "role": "Снабжение: «Что поставляем» — кадр из видео (storage)"
-  },
-  "1f739de21929b97173fd41d716d7d873": {
-    "file": "assets/supply_svc_prod.webp",
-    "role": "Снабжение: «Что поставляем» — кадр из видео (prod)"
-  },
   "c09f48e8aa3ea35338fdd5301fc0933a": {
     "file": "assets/supply_svc_ekb2.webp",
     "role": "Снабжение: «Что поставляем» — ЭКБ, фото платы (от Дмитрия)"
@@ -366,5 +358,13 @@
   "a968ffe012a40d53712f2aecc4981c17": {
     "file": "assets/supply_svc_ferro2.webp",
     "role": "Снабжение: «Что поставляем» — ферросплавы, куски сплава (от Дмитрия)"
+  },
+  "7a2dc3691f203b154cf7f6d4d0f451a1": {
+    "file": "assets/supply_svc_prod2.webp",
+    "role": "Снабжение: «Что поставляем» — индивидуальное производство, блок цилиндров (от Дмитрия)"
+  },
+  "5e1aa7ad0973ce25fe3152c068ce6a6e": {
+    "file": "assets/supply_svc_storage2.webp",
+    "role": "Снабжение: «Что поставляем» — системы хранения, робот-штабелёр (от Дмитрия)"
   }
 }
