@@ -233,7 +233,7 @@ class Component extends PageLogic {
     var ib = 1 - ae; svv.asPanel = 'position: absolute; left: ' + r(4 * ae) + 'vw; top: calc(' + r(84 * ae) + 'px + ' + r(2.4 * ae) + 'vh); bottom: ' + r(3 * ae) + 'vh; width: calc((100% - ' + r(8 * ae) + 'vw) * ' + r(0.5 + 0.5 * ib) + ' - ' + r(8 * ae) + 'px); border-radius: ' + r(16 * ae) + 'px; overflow: hidden; background: #08080A; pointer-events: auto;';
     svv.asFade = 'opacity: ' + r(clamp((ae - 0.25) / 0.6)) + ';';
     var aOn = !!this.state.asOn; svv.asPanel += ' visibility: ' + (aOn ? 'visible' : 'hidden') + ';'; svv.asBg = aOn ? 'background: #0D0D0E;' : '';
-    svv.asPhoto = 'background: #08080A url(/assets/supply_6ac8288b.webp) 50% 50% / cover no-repeat;';
+    svv.asPhoto = 'background: #08080A url(/assets/supply_hero/f80.webp) 50% 50% / cover no-repeat;';
     svv.asH = 'margin: 0; font-size: ' + r(6.6 - 3.1 * ae) + 'vw; line-height: .96; font-weight: 500; letter-spacing: -.045em; max-width: ' + r(17 + 1 * ae) + 'ch; opacity: ' + r(clamp((ae - 0.35) / 0.55)) + '; transform: translateY(' + r((1 - clamp((ae - 0.35) / 0.55)) * 24) + 'px);';
     svv.asLead = 'margin: 0; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.5; color: rgba(244,243,239,.78); max-width: 44ch; opacity: ' + r(clamp((ae - 0.6) / 0.4)) + '; transform: translateY(' + r((1 - clamp((ae - 0.6) / 0.4)) * 16) + 'px);';
     for (var ak = 0; ak < 3; ak++) { var kq = ease(clamp((asp - 0.36 - ak * 0.16) / 0.16)); svv['asK' + ak] = 'opacity: ' + r(kq) + '; transform: translateY(' + r((1 - kq) * 40) + 'px);'; }
@@ -453,6 +453,15 @@ class Component extends PageLogic {
     svv.burgPath = mOpen ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14';
     svv.toggleMenu = function () { selfM.setState({ menu: !selfM.state.menu }); };
     svv.closeMenu = function () { selfM.setState({ menu: false }); };
+    var flS = this.state.fl || {}, selfF2 = this;
+    for (var fk = 0; fk < 3; fk++) (function (q) {
+      var on = !!flS[q];
+      svv['flC' + q] = 'flC' + (on ? ' on' : '');
+      svv['flExp' + q] = on ? 'true' : 'false';
+      svv['flFH' + q] = on ? 'true' : 'false';
+      svv['flBH' + q] = on ? 'false' : 'true';
+      svv['flPick' + q] = function () { var n = Object.assign({}, selfF2.state.fl || {}); n[q] = !n[q]; selfF2.setState({ fl: n }); };
+    })(fk);
     return Object.assign(formVals, svv, this.svVals(), { ctaA: true, ctaB: false, ctaC: false, abSplit: ab === 'Фото + список', abReel: ab === 'Лента', abBento: ab === 'Мозаика', abChain: ab === 'Цепочка производства', abPhoto: ab === 'Фото-плитки', abList: ab === 'Крупный список', abTiles: ab === 'Плитки (исходный)', vWrap: vWrap, heroTxt: heroTxt, rdStyle: rdStyle, scStyle: scStyle, tempTxt: tempTxt, zoneTxt: zoneTxt, scW: scW, scMk: scMk });
   }
 }

@@ -310,5 +310,13 @@
   "8fe549b8bf81558ee2ed2a8c756a041a": {
     "file": "assets/printing_imp_bg4.webp",
     "role": "Полиграфия: фон «Как мы работаем» — ленточный транспортёр фальцмашины (кадр от Дмитрия)"
+  },
+  "6734bb0b42deb1d31e4e1375feb53df1": {
+    "file": "assets/supply_hero/f00.webp",
+    "role": "Снабжение: первый кадр hero (склад)"
+  },
+  "36a307a219183f4cb91503668ef27d36": {
+    "file": "assets/supply_hero/f80.webp",
+    "role": "Снабжение: последний кадр hero — фото сцены «О предприятии»"
   }
 }
