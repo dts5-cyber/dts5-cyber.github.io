@@ -106,6 +106,11 @@ class Component extends PageLogic {
           if (d !== self.state.zzD || vb !== self.state.zzVB) { ns.zzD = d; ns.zzVB = vb; }
         }
       }
+      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.7) {
+        self.zzStart = 1;
+        if (self.reduced) ns.zzK = 1;
+        else { var z0 = performance.now(); (function tk(t) { var k = Math.min(1, (t - z0) / 2600); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
+      }
       if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.round(Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))) * 400) / 400; if (rm !== self.state.rm) ns.rm = rm; }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) ns.rtOn = true; }
       var xg = document.getElementById('xsGrid'); if (xg) { var qx = xg.getBoundingClientRect(); var xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); if (Math.abs(xp - self.state.xp) > 0.002) ns.xp = xp; }
@@ -165,7 +170,8 @@ class Component extends PageLogic {
     v.csM1 = cc.m1; v.csM1t = cc.m1t; v.csM2 = cc.m2; v.csM2t = cc.m2t;
 
     // как работаем: 4 шага
-    var rm = st.rm || 0, rfr = [0.02, 0.3, 0.58, 0.86], cur = -1;
+    // шаги загораются по очереди по времени, как только блок появился на экране
+    var rm = st.zzK || 0, rfr = [0.02, 0.3, 0.58, 0.86], cur = -1;
     v.rmFill = 'height: ' + r(rm * 100) + '%;';
     v.zzD = st.zzD || 'M0 0'; v.zzVB = st.zzVB || '0 0 100 100';
     v.zzFillS = 'stroke-dashoffset: ' + r(1 - Math.min(1, rm / 0.86)) + ';';
