@@ -17,6 +17,7 @@ class Component extends PageLogic {
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.prRaf) cancelAnimationFrame(this.prRaf);
+    if (this.prVRaf) cancelAnimationFrame(this.prVRaf);
     if (this.mdEsc) window.removeEventListener('keydown', this.mdEsc);
   }
 
@@ -27,18 +28,34 @@ class Component extends PageLogic {
     img.onload = function () {
       self.prImg = img;
       try { self.prPlates = self.prBuild(img); } catch (e) { self.prPlates = null; }
-      if (self.reduced || !self.prPlates) { self.prT = 99; self.setState({ inks: 4 }); self.prDraw(true); return; }
+      if (self.reduced || !self.prPlates) { self.prT = 99; self.setState({ inks: 4 }); self.prDraw(true); if (!self.reduced) self.prVideo(); return; }
       self.prT0 = performance.now();
       var tick = function (t) {
         self.prT = (t - self.prT0) / 1000;
         self.prDraw(true);
         var n = 0; for (var i = 0; i < 4; i++) if (self.prT >= 0.55 + 0.32 * i + 0.95) n = i + 1;
         if (n !== self.state.inks) self.setState({ inks: n });
-        if (self.prT < 3.2) self.prRaf = requestAnimationFrame(tick); else { self.prT = 99; self.prDraw(true); }
+        if (self.prT < 3.2) self.prRaf = requestAnimationFrame(tick); else { self.prT = 99; self.prDraw(true); self.prVideo(); }
       };
       self.prRaf = requestAnimationFrame(tick);
     };
-    img.src = '/assets/printing_hero_v2.webp';
+    img.src = '/assets/printing_hero_poster.webp';
+  }
+  // После сборки оттиска запускается видео типографии (первый кадр = снимок, на котором собирались краски)
+  prVideo() {
+    var self = this, v = document.getElementById('prVid');
+    if (!v || this.prVidStarted) return;
+    this.prVidStarted = true;
+    v.muted = true;
+    var loop = function () {
+      var hero = document.getElementById('hero');
+      var vis = hero && hero.getBoundingClientRect().bottom > 0;
+      if (vis && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (!vis && !v.paused) v.pause();
+      if (vis && v.readyState >= 2) { self.prVidOn = true; self.prDraw(true); }
+      self.prVRaf = requestAnimationFrame(loop);
+    };
+    this.prVRaf = requestAnimationFrame(loop);
   }
   // Разделение снимка на печатные формы C, M, Y, K: при наложении «умножением» они дают исходный снимок
   prBuild(img) {
@@ -62,12 +79,14 @@ class Component extends PageLogic {
   }
   prDraw(force) {
     var cv = document.getElementById('prCv'), img = this.prImg; if (!cv || !img) return;
+    var vid = this.prVidOn ? document.getElementById('prVid') : null;
+    var src = vid && vid.readyState >= 2 && vid.videoWidth ? vid : img;
     var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     var ctx = cv.getContext('2d'), cw = cv.width, ch = cv.height, M = window.innerWidth < 768;
     var hp = this.state.hp || 0, t = this.prT == null ? 0 : this.prT;
-    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var iw = src.videoWidth || img.naturalWidth, ih = src.videoHeight || img.naturalHeight;
     var zoom = 1.06 + 0.08 * Math.max(0, Math.min(1, hp));
     var s = Math.max(cw / iw, ch / ih) * zoom, dw = iw * s, dh = ih * s;
     var fx = M ? 0.7 : 0.05, dx = (cw - dw) * fx, dy = (ch - dh) * 0.5;
@@ -77,7 +96,7 @@ class Component extends PageLogic {
     var e = [0, 1, 2, 3].map(function (i) { return eo(cl((t - 0.55 - 0.32 * i) / 0.95)); });
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     if (t >= 99 || !this.prPlates) {
-      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.drawImage(src, dx, dy, dw, dh);
     } else {
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
       ctx.globalCompositeOperation = 'multiply';
@@ -190,7 +209,17 @@ class Component extends PageLogic {
     var exA = st.ex || 0;
     for (var e = 0; e < 4; e++) (function (q) {
       v['exC' + q] = 'exC' + (exA === q ? ' on' : '');
-      v['exHov' + q] = function () { if ((self.state.ex || 0) !== q) self.setState({ ex: q }); };
+      v['exHov' + q] = function () {
+        if ((self.state.ex || 0) !== q) self.setState({ ex: q });
+        var vd = document.getElementById('exV' + q);
+        if (vd && !self.reduced) { vd.muted = true; var p = vd.play(); if (p && p.catch) p.catch(function () {}); if (self.state.vOn !== q) self.setState({ vOn: q }); }
+      };
+      v['exOut' + q] = function () {
+        var vd = document.getElementById('exV' + q);
+        if (vd) vd.pause();
+        if (self.state.vOn === q) self.setState({ vOn: null });
+      };
+      v['exVS' + q] = 'opacity: ' + (st.vOn === q ? 1 : 0) + ';';
     })(e);
     var MDN = ['Полиграфия полного цикла', 'Сувенирные наборы', 'Корпоративный мерч', 'Упаковка: коробки и пакеты'];
     var md = st.md, mdErr = st.mdErr || {};

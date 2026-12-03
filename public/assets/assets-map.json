@@ -275,8 +275,20 @@
     "file": "assets/printing_case3.webp",
     "role": "Полиграфия: кейсы (ИИ, GPT, демо)"
   },
-  "0c8da8b37896881962a19e18249538ef": {
-    "file": "assets/printing_hero_v2.webp",
-    "role": "Полиграфия: hero v2 (GPT, по фото пользователя)"
+  "252efb2219bee60c78bf04b401d3ed06": {
+    "file": "assets/printing_hero.mp4",
+    "role": "Полиграфия: hero-видео (нарезка SHC.mp4)"
+  },
+  "f4810d280deab1c5f4062e215fde93f9": {
+    "file": "assets/printing_hero_poster.webp",
+    "role": "Полиграфия: первый кадр hero-видео"
+  },
+  "3bb589c0f2a33c808b8caf2e275cc015": {
+    "file": "assets/printing_svc1.mp4",
+    "role": "Полиграфия: видео карточки «Полиграфия»"
+  },
+  "d46d4c6bee906582a9a1bb932feeabe4": {
+    "file": "assets/printing_svc4.mp4",
+    "role": "Полиграфия: видео карточки «Упаковка»"
   }
 }
