@@ -95,18 +95,7 @@ class Component extends PageLogic {
       var hp = pin('hero');
       if (Math.abs(hp - self.state.hp) > 0.0005) ns.hp = hp;
       var rw = document.getElementById('rmWrap');
-      if (rw && !MM) {
-        // кривая через центры кружков шагов: зигзаг «лесенкой»
-        var wr = rw.getBoundingClientRect(), dots = rw.querySelectorAll('.zzDot'), pts = [];
-        for (var di = 0; di < dots.length; di++) { var dr = dots[di].getBoundingClientRect(); pts.push([Math.round(dr.left + dr.width / 2 - wr.left), Math.round(dr.top + dr.height / 2 - wr.top)]); }
-        if (pts.length) {
-          var d = 'M' + pts[0][0] + ' ' + pts[0][1];
-          for (var pi = 1; pi < pts.length; pi++) { var a0 = pts[pi - 1], a1 = pts[pi], mx = Math.round((a0[0] + a1[0]) / 2); d += ' C' + mx + ' ' + a0[1] + ' ' + mx + ' ' + a1[1] + ' ' + a1[0] + ' ' + a1[1]; }
-          var vb = '0 0 ' + Math.round(wr.width) + ' ' + Math.round(wr.height);
-          if (d !== self.state.zzD || vb !== self.state.zzVB) { ns.zzD = d; ns.zzVB = vb; }
-        }
-      }
-      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.7) {
+      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.3) {
         self.zzStart = 1;
         if (self.reduced) ns.zzK = 1;
         else { var z0 = performance.now(); (function tk(t) { var k = Math.min(1, (t - z0) / 2600); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
@@ -173,8 +162,6 @@ class Component extends PageLogic {
     // шаги загораются по очереди по времени, как только блок появился на экране
     var rm = st.zzK || 0, rfr = [0.02, 0.3, 0.58, 0.86], cur = -1;
     v.rmFill = 'height: ' + r(rm * 100) + '%;';
-    v.zzD = st.zzD || 'M0 0'; v.zzVB = st.zzVB || '0 0 100 100';
-    v.zzFillS = 'stroke-dashoffset: ' + r(1 - Math.min(1, rm / 0.86)) + ';';
     for (var s = 0; s < 4; s++) { var on = rm >= rfr[s] - 0.01; if (on) cur = s; v['rmL' + s] = on ? 'rmOnL' : ''; }
     if (cur >= 0) v['rmL' + cur] += ' vCur';
     v.rtCls = st.rtOn ? 'imp-on' : '';

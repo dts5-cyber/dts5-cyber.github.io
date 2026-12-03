@@ -591,22 +591,21 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .exVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.exVid{display:none}}
 
-/* Как мы работаем: лесенка — шаги зигзагом, медная кривая соединяет их и прорисовывается по скроллу */
-.zzSec{padding:16vh 4vw 18vh}
-.zzHead{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4vw;align-items:end;margin-bottom:7vh}
-.zzWrap{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,32px);align-items:stretch;padding-bottom:clamp(90px,16vh,170px)}
-.zzSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
-.zzBase{fill:none;stroke:rgba(244,243,239,.14);stroke-width:1.5;stroke-dasharray:4 7;vector-effect:non-scaling-stroke}
-.zzFill{fill:none;stroke:#F19E65;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(241,158,101,.7))}
-.zzS{position:relative;z-index:1;display:flex;flex-direction:column;gap:1.6vh;box-sizing:border-box;min-height:clamp(250px,32vh,320px);padding:clamp(22px,2vw,30px);border:1px solid #2C2C2E;border-radius:20px;background:#121213;transition:border-color .5s,box-shadow .5s}
-/* равные карточки: высота по самой высокой, чётные сдвинуты вниз трансформом */
-.zzWrap>.zzS:nth-of-type(2),.zzWrap>.zzS:nth-of-type(4){transform:translateY(clamp(90px,16vh,170px))}
-.zzDot{position:relative;display:grid;place-items:center;width:64px;height:64px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(244,243,239,.14);background:radial-gradient(circle at 50% 35%,#1C1C1E,#0E0E0F 70%);color:rgba(244,243,239,.55);transition:border-color .5s,color .5s,box-shadow .5s,background .5s}
+/* Как мы работаем: шаги шахматкой (1 и 3 внизу, 2 и 4 вверху), фон — кадр печатной машины из видео */
+.zzSec{position:relative;isolation:isolate;padding:16vh 4vw 16vh;overflow:hidden}
+.zzSec::before{content:'';position:absolute;inset:0;z-index:-2;background:url(../../assets/printing_imp_bg.webp) 60% 50%/cover no-repeat;filter:saturate(.85)}
+.zzSec::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0D0D0E 0%,rgba(13,13,14,.62) 18%,rgba(13,13,14,.5) 55%,rgba(13,13,14,.7) 82%,#0D0D0E 100%),linear-gradient(90deg,rgba(8,8,9,.75) 0%,rgba(8,8,9,.2) 45%,rgba(8,8,9,0) 70%)}
+.zzGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto}
+.zzHead{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:2.4vh;padding:0 2vw 3vh 0;align-self:start}
+.zzS1{grid-column:1;grid-row:2}.zzS2{grid-column:2;grid-row:1}.zzS3{grid-column:3;grid-row:2}.zzS4{grid-column:4;grid-row:1}
+.zzS{position:relative;display:flex;flex-direction:column;gap:1.4vh;box-sizing:border-box;aspect-ratio:1/1;padding:clamp(20px,1.8vw,30px);border:1px solid rgba(244,243,239,.14);background:rgba(12,12,13,.5);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);transition:border-color .5s,box-shadow .5s,background .5s}
+.zzTop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto}
+.zzDot{position:relative;display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(244,243,239,.14);background:radial-gradient(circle at 50% 35%,#1C1C1E,#0E0E0F 70%);color:rgba(244,243,239,.55);transition:border-color .5s,color .5s,box-shadow .5s,background .5s}
 .zzDot::after{content:'';position:absolute;inset:-1px;border-radius:999px;border:1px solid #F19E65;opacity:0;pointer-events:none}
-.zzNo{position:absolute;right:clamp(22px,2vw,30px);top:clamp(22px,2vw,30px);font-size:clamp(36px,3vw,56px);line-height:.9;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:rgba(244,243,239,.14);transition:color .5s}
-.zzS h3{margin:auto 0 0;font-size:clamp(22px,1.8vw,30px);line-height:1.06;font-weight:500;letter-spacing:-.025em;color:rgba(244,243,239,.55);transition:color .5s}
-.zzS p{margin:0;font-size:clamp(15px,1.1vw,17px);line-height:1.5;color:rgba(244,243,239,.72);opacity:.45;transition:opacity .5s}
-.zzS.rmOnL{border-color:rgba(241,158,101,.5);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.zzNo{font-size:clamp(36px,3vw,56px);line-height:.9;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:rgba(244,243,239,.2);transition:color .5s}
+.zzS h3{margin:0;font-size:clamp(20px,1.6vw,28px);line-height:1.06;font-weight:500;letter-spacing:-.025em;color:rgba(244,243,239,.6);transition:color .5s}
+.zzS p{margin:0;font-size:15px;line-height:1.45;color:rgba(244,243,239,.78);opacity:.5;transition:opacity .5s}
+.zzS.rmOnL{border-color:rgba(241,158,101,.5);background:rgba(12,12,13,.62);box-shadow:inset 0 0 0 1px rgba(241,158,101,.15)}
 .zzS.rmOnL .zzDot{border:1.5px solid #F19E65;color:#FFD9AE;box-shadow:0 0 0 5px rgba(241,158,101,.08),0 0 28px rgba(241,158,101,.45),inset 0 0 18px rgba(241,158,101,.25);background:radial-gradient(circle at 50% 35%,rgba(241,158,101,.3),rgba(241,158,101,.06) 65%,rgba(18,15,13,0) 100%),#140F0C}
 .zzS.rmOnL .zzNo{background:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .zzS.rmOnL h3{color:#F4F3EF}
@@ -614,13 +613,17 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .zzS.vCur .zzDot::after{animation:vPulse 2.2s ease-out infinite}
 @keyframes vPulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 @media (max-width: 1100px){
- .zzWrap{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:0}
- .zzWrap>.zzS:nth-of-type(n){transform:none}
- .zzSvg{display:none}
- .zzHead{grid-template-columns:minmax(0,1fr);gap:3vh}
+ .zzGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:12px}
+ .zzHead{grid-column:1/-1;grid-row:auto;padding:0 0 2vh}
+ .zzS1,.zzS2,.zzS3,.zzS4{grid-column:auto;grid-row:auto}
+ .zzS{aspect-ratio:auto;min-height:260px;border-radius:14px}
 }
-@media (max-width: 767px){.zzSec{padding:64px 16px 80px}.zzWrap{grid-template-columns:minmax(0,1fr);gap:12px}.zzS{min-height:0;padding:22px 20px}.zzS h3{margin-top:12px}}
-@media (prefers-reduced-motion: reduce){.zzS.vCur .zzDot::after{animation:none}.zzFill{transition:none}}
+@media (max-width: 767px){.zzSec{padding:64px 16px 80px}.zzGrid{grid-template-columns:minmax(0,1fr)}.zzS{min-height:0}.zzTop{margin-bottom:12px}}
+@media (prefers-reduced-motion: reduce){.zzS.vCur .zzDot::after{animation:none}}
+
+/* логотип рядом с названием компании */
+.coBrand{display:flex;align-items:center;gap:clamp(16px,1.6vw,28px)}
+.coLogo{flex-shrink:0;width:clamp(64px,6.4vw,112px);height:auto;aspect-ratio:1/1;border-radius:10px;display:block}
 
 .rvG>*:nth-child(1){--i:0}.rvG>*:nth-child(2){--i:1}.rvG>*:nth-child(3){--i:2}.rvG>*:nth-child(4){--i:3}.rvG>*:nth-child(5){--i:4}
 </style>
@@ -653,7 +656,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </section>
 
 <!-- D · DESIRE: технологическая база -->
-<section id="company" class="coSec {{rvCo}}" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><h2 class="coH" style="white-space: normal;">Щербинская типография</h2></div><p class="coP">Технологическая база: производственный парк насчитывает 46 единиц современного оборудования. В 2025 году на предприятии внедрён роботизированный комплекс для автоматизации работы с тигельным прессом — один из первых промышленных роботов в российской полиграфии. Он выполняет подачу бумаги и переплётного картона, исключая влияние человеческого фактора на темп работы и гарантируя стабильную скорость на протяжении всей смены.</p></div><div class="coStats"><div class="coS"><b>{{coN0}}+</b><em class="coLb">лет истории предприятия</em></div><div class="coS"><b>{{coN1}}</b><em class="coLb">единиц современного оборудования</em></div><div class="coS"><b>{{coN2}}</b><em class="coLb">год внедрения роботизированного комплекса у тигельного пресса</em></div></div></div></section>
+<section id="company" class="coSec {{rvCo}}" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><div class="coBrand"><img class="coLogo" src="../../assets/printing_logo.webp" alt="Логотип «Щербинская типография»" width="256" height="256"><h2 class="coH" style="white-space: normal;">Щербинская типография</h2></div></div><p class="coP">Технологическая база: производственный парк насчитывает 46 единиц современного оборудования. В 2025 году на предприятии внедрён роботизированный комплекс для автоматизации работы с тигельным прессом — один из первых промышленных роботов в российской полиграфии. Он выполняет подачу бумаги и переплётного картона, исключая влияние человеческого фактора на темп работы и гарантируя стабильную скорость на протяжении всей смены.</p></div><div class="coStats"><div class="coS"><b>{{coN0}}+</b><em class="coLb">лет истории предприятия</em></div><div class="coS"><b>{{coN1}}</b><em class="coLb">единиц современного оборудования</em></div><div class="coS"><b>{{coN2}}</b><em class="coLb">год внедрения роботизированного комплекса у тигельного пресса</em></div></div></div></section>
 
 <!-- D · DESIRE: кейсы (демо) -->
 <section id="cases" class="{{rvCs}}" style="padding: 0 4vw 16vh;">
@@ -671,8 +674,8 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 <div class="cap" style="margin-top: 2.4vh;">Демо: задачи, формулировки и цифры условные, приведены для примера — замените реальными кейсами «Щербинской типографии». Названия заказчиков не указываются.</div>
 </section>
 
-<!-- A · ACTION: как работаем — лесенка шагов -->
-<section id="imp" class="zzSec {{rvImp}}"><div class="zzHead"><div style="display: flex; flex-direction: column; gap: 3vh;"><span class="aida rvI"><b>A</b>Action · как работаем</span><h2 class="h2 rw"><span style="--i: 0;">Как</span> <span style="--i: 1;">мы</span> <span style="--i: 2;"><span class="cu">работаем</span></span></h2></div><div style="display: flex; flex-direction: column; gap: 3vh; align-items: flex-start;"><p class="lead rvI" style="--i: 1; margin: 0; max-width: 40ch;">Четыре шага от заявки до отгрузки. Один ответственный за все этапы.</p><a href="#contact" class="btnF rvI" style="--i: 2;">Рассчитать стоимость<span aria-hidden="true">→</span></a></div></div><div class="zzWrap" id="rmWrap"><svg class="zzSvg" viewBox="{{zzVB}}" preserveAspectRatio="none" aria-hidden="true"><path class="zzBase" d="{{zzD}}"></path><path class="zzFill" d="{{zzD}}" pathLength="1" style="{{zzFillS}}"></path></svg><article class="zzS {{rmL0}}"><span class="zzDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="zzNo">01</span><h3>Консультация и расчёт</h3><p>Менеджеры консультируют по задаче и рассчитывают стоимость.</p></article><article class="zzS {{rmL1}}"><span class="zzDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></span><span class="zzNo">02</span><h3>Согласование макета</h3><p>Согласуем итоговый макет и отправляем его в печать. Требования к макетам опубликованы отдельным документом.</p></article><article class="zzS {{rmL2}}"><span class="zzDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span><span class="zzNo">03</span><h3>Производство</h3><p>Печать, послепечатная обработка, изготовление упаковки и пошив — на одной площадке.</p></article><article class="zzS {{rmL3}}"><span class="zzDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span class="zzNo">04</span><h3>Отгрузка</h3><p>Самовывоз или доставка.</p></article></div></section>
+<!-- A · ACTION: как работаем — шаги шахматкой на фото печатной машины -->
+<section id="imp" class="zzSec {{rvImp}}"><div class="zzGrid" id="rmWrap"><div class="zzHead"><span class="aida rvI"><b>A</b>Action · как работаем</span><h2 class="h2 rw"><span style="--i: 0;">Как</span> <span style="--i: 1;">мы</span> <span style="--i: 2;"><span class="cu">работаем</span></span></h2><p class="lead rvI" style="--i: 1; margin: 0; max-width: 30ch;">Четыре шага от заявки до отгрузки. Один ответственный за все этапы.</p><a href="#contact" class="btnF rvI" style="--i: 2; align-self: flex-start;">Рассчитать стоимость<span aria-hidden="true">→</span></a></div><article class="zzS zzS1 {{rmL0}}"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="zzNo">01</span></div><h3>Консультация и расчёт</h3><p>Менеджеры консультируют по задаче и рассчитывают стоимость.</p></article><article class="zzS zzS2 {{rmL1}}"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></span><span class="zzNo">02</span></div><h3>Согласование макета</h3><p>Согласуем итоговый макет и отправляем его в печать. Требования к макетам опубликованы отдельным документом.</p></article><article class="zzS zzS3 {{rmL2}}"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span><span class="zzNo">03</span></div><h3>Производство</h3><p>Печать, послепечатная обработка, изготовление упаковки и пошив — на одной площадке.</p></article><article class="zzS zzS4 {{rmL3}}"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span class="zzNo">04</span></div><h3>Отгрузка</h3><p>Самовывоз или доставка.</p></article></div></section>
 
 <!-- A · ACTION: частые вопросы -->
 <section id="faq" class="{{rvFaq}}" style="padding: 0 4vw 16vh;">
@@ -854,18 +857,7 @@ class Component extends DCLogic {
       var hp = pin('hero');
       if (Math.abs(hp - self.state.hp) > 0.0005) ns.hp = hp;
       var rw = document.getElementById('rmWrap');
-      if (rw && !MM) {
-        // кривая через центры кружков шагов: зигзаг «лесенкой»
-        var wr = rw.getBoundingClientRect(), dots = rw.querySelectorAll('.zzDot'), pts = [];
-        for (var di = 0; di < dots.length; di++) { var dr = dots[di].getBoundingClientRect(); pts.push([Math.round(dr.left + dr.width / 2 - wr.left), Math.round(dr.top + dr.height / 2 - wr.top)]); }
-        if (pts.length) {
-          var d = 'M' + pts[0][0] + ' ' + pts[0][1];
-          for (var pi = 1; pi < pts.length; pi++) { var a0 = pts[pi - 1], a1 = pts[pi], mx = Math.round((a0[0] + a1[0]) / 2); d += ' C' + mx + ' ' + a0[1] + ' ' + mx + ' ' + a1[1] + ' ' + a1[0] + ' ' + a1[1]; }
-          var vb = '0 0 ' + Math.round(wr.width) + ' ' + Math.round(wr.height);
-          if (d !== self.state.zzD || vb !== self.state.zzVB) { ns.zzD = d; ns.zzVB = vb; }
-        }
-      }
-      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.7) {
+      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.3) {
         self.zzStart = 1;
         if (self.reduced) ns.zzK = 1;
         else { var z0 = performance.now(); (function tk(t) { var k = Math.min(1, (t - z0) / 2600); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
@@ -932,8 +924,6 @@ class Component extends DCLogic {
     // шаги загораются по очереди по времени, как только блок появился на экране
     var rm = st.zzK || 0, rfr = [0.02, 0.3, 0.58, 0.86], cur = -1;
     v.rmFill = 'height: ' + r(rm * 100) + '%;';
-    v.zzD = st.zzD || 'M0 0'; v.zzVB = st.zzVB || '0 0 100 100';
-    v.zzFillS = 'stroke-dashoffset: ' + r(1 - Math.min(1, rm / 0.86)) + ';';
     for (var s = 0; s < 4; s++) { var on = rm >= rfr[s] - 0.01; if (on) cur = s; v['rmL' + s] = on ? 'rmOnL' : ''; }
     if (cur >= 0) v['rmL' + cur] += ' vCur';
     v.rtCls = st.rtOn ? 'imp-on' : '';

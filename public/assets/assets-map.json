@@ -298,5 +298,13 @@
   "c892c7e6060e17e5bfcdab1664379678": {
     "file": "assets/printing_svc3.mp4",
     "role": "Полиграфия: видео карточки «Мерч»"
+  },
+  "6fee43a5f54ebb205dd49cf2b2addc84": {
+    "file": "assets/printing_imp_bg.webp",
+    "role": "Полиграфия: фон «Как мы работаем» (кадр из SHC.mp4)"
+  },
+  "f2a3a94b5a9e98e5cbaa660007980f1b": {
+    "file": "assets/printing_logo.webp",
+    "role": "Полиграфия: логотип «Щербинская типография»"
   }
 }
