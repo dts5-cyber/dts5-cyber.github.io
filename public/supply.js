@@ -19,10 +19,8 @@ class Component extends PageLogic {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var busy = false, ty0 = null;
     function target() {
-      var ab = document.getElementById('abSceneSec'); if (!ab) return 0;
-      var top = ab.getBoundingClientRect().top + window.scrollY;
-      if (window.innerWidth < 768) return Math.max(0, top - 64);
-      return Math.max(0, top + ab.offsetHeight - window.innerHeight);
+      var tk = document.getElementById('tasks'); if (!tk) return 0;
+      return Math.max(0, tk.getBoundingClientRect().top + window.scrollY);
     }
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
@@ -89,6 +87,7 @@ class Component extends PageLogic {
       var rc = el.getBoundingClientRect();
       var hp = Math.max(0, Math.min(1, -rc.top / Math.max(1, rc.height - h)));
       self.svDraw(hp);
+      if (!self.state.tkIn) { var tkE = document.getElementById('tasks'); if (tkE && tkE.getBoundingClientRect().top < h * 0.55) self.setState({ tkIn: true }); }
       var coE = document.getElementById('company'); if (coE && !self.coStart && coE.getBoundingClientRect().top < h * 0.7) { self.coStart = 1; var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1600); self.setState({ coK: 1 - Math.pow(1 - k, 3) }); if (k < 1) requestAnimationFrame(tick); })(t0); }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) self.setState({ rtOn: true }); }
       var rw = document.getElementById('rmWrap'); if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))); rm = Math.round(rm * 400) / 400; if (rm !== self.state.rm) self.setState({ rm: rm }); }
@@ -129,9 +128,9 @@ class Component extends PageLogic {
     function r(n) { return Math.round(n * 1000) / 1000; }
     function op(a, b, c, d) { return cl((hp - a) / (b - a)) * (1 - cl((hp - c) / (d - c))); }
     function st(o, dir) { return 'opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 26 * dir) + 'px); pointer-events: ' + (o > 0.5 ? 'auto' : 'none') + ';'; }
-    var o1 = 1 - cl((hp - 0.8) / 0.12), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
+    var o1 = 1 - cl((hp - 0.52) / 0.1), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
     var act = hp < 0.27 ? 0 : (hp < 0.66 ? 1 : 2);
-    var fr = Math.round(cl(hp / 0.9) * 80) + 1;
+    var fr = Math.round(cl(hp / 0.62) * 80) + 1; var gG = cl((hp - 0.64) / 0.16);
     var selfV = this; requestAnimationFrame(function () { selfV.svDraw(selfV.state.hp || 0); });
     var rmv = {}, rmp = this.state.rm || 0, pts = this.rmPts, rfr = this.rmFr || [0.02, 0.22, 0.42, 0.62, 0.82];
     rmv.rmProg = 'stroke-dashoffset: ' + r(1000 - rmp * 1000) + ';';
@@ -142,7 +141,7 @@ class Component extends PageLogic {
     var coK = this.state.coK || 0;
     rmv.coN0 = String(Math.round(6 * coK)); rmv.coN1 = String(Math.round(3300 * coK / 10) * 10); rmv.coN2 = String(Math.round(50 * coK));
     return Object.assign(rmv, { rtCls: this.state.rtOn ? 'imp-on' : '', svC1: st(o1, -1), svC2: st(o2, 1), svC3: st(o3, 1), svR0: act === 0 ? 'on' : '', svR1: act === 1 ? 'on' : '', svR2: act === 2 ? 'on' : '',
-      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.8) / 0.12)) + ';', svFr: String(fr).padStart(3, '0') });
+      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.52) / 0.1)) + ';', svCvS: 'filter: grayscale(' + r(gG) + ') brightness(' + r(1 - 0.45 * gG) + ');', tkCls: selfV.state.tkIn ? 'tkIn' : '', svFr: String(fr).padStart(3, '0') });
   }
   rmInit() {
     var pth = document.getElementById('rmPath'); if (!pth || !pth.getTotalLength) return;
@@ -164,7 +163,7 @@ class Component extends PageLogic {
     var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); force = true; }
-    var n = this.svImgs.length, x = Math.max(0, Math.min(1, hp / 0.9)) * (n - 1), i0 = Math.floor(x), t = x - i0;
+    var n = this.svImgs.length, x = Math.max(0, Math.min(1, hp / 0.62)) * (n - 1), i0 = Math.floor(x), t = x - i0;
     var key = Math.round(x * 20);
     if (!force && key === this.svKey) return;
     this.svKey = key; this.svLast = i0;
@@ -446,7 +445,13 @@ class Component extends PageLogic {
     var exA = this.state.ex || 0, selfE = this;
     for (var ek = 0; ek < 6; ek++) (function (k) {
       svv['exC' + k] = 'exC' + (exA === k ? ' on' : '');
-      svv['exHov' + k] = function () { if ((selfE.state.ex || 0) !== k) selfE.setState({ ex: k }); };
+      svv['exHov' + k] = function () {
+        if ((selfE.state.ex || 0) !== k) selfE.setState({ ex: k });
+        var vd = document.getElementById('exV' + k);
+        if (vd && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vd.muted = true; var p = vd.play(); if (p && p.catch) p.catch(function () {}); if (selfE.state.vOn !== k) selfE.setState({ vOn: k }); }
+      };
+      svv['exOut' + k] = function () { var vd = document.getElementById('exV' + k); if (vd) vd.pause(); if (selfE.state.vOn === k) selfE.setState({ vOn: null }); };
+      svv['exVS' + k] = 'opacity: ' + (selfE.state.vOn === k ? 1 : 0) + ';';
     })(ek);
     var mOpen = !!this.state.M && !!this.state.menu, selfM = this;
     svv.menuOpen = mOpen; svv.menuExp = mOpen ? 'true' : 'false';
