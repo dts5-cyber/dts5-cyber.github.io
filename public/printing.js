@@ -100,7 +100,7 @@ class Component extends PageLogic {
       var xg = document.getElementById('xsGrid'); if (xg) { var qx = xg.getBoundingClientRect(); var xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); if (Math.abs(xp - self.state.xp) > 0.002) ns.xp = xp; }
       // появление блоков (как на странице «Карьера»): один раз, когда верх блока на 88% высоты экрана
       var rv = self.state.rv, add = null;
-      ['tasks', 'services', 'why', 'company', 'cases', 'imp', 'faq', 'contact'].forEach(function (id) {
+      ['tasks', 'services', 'company', 'cases', 'imp', 'faq', 'contact'].forEach(function (id) {
         if (rv[id]) return; var e = document.getElementById(id); if (!e) return;
         var q = e.getBoundingClientRect(); if (id === 'imp') { var vh = e.querySelector('.vHead'); if (vh) q = vh.getBoundingClientRect(); }
         if (q.top < h * 0.88) { add = add || Object.assign({}, rv); add[id] = 1; }
@@ -128,21 +128,10 @@ class Component extends PageLogic {
     v.prTxtS = 'opacity: ' + r(1 - out) + '; transform: translateY(' + r(-out * 50) + 'px); pointer-events: ' + (hp < 0.15 ? 'auto' : 'none') + ';';
     // по скроллу снимок становится чёрно-белым и темнеет — на нём появляются карточки задач
     var g = this.reduced ? 1 : clamp((hp - 0.12) / 0.35);
-    v.prCvS = 'filter: grayscale(' + r(g) + ') contrast(' + r(1 + 0.1 * g) + ') brightness(' + r(1 - 0.5 * g) + ');';
+    v.prCvS = 'filter: grayscale(' + r(g) + ') contrast(' + r(1 + 0.1 * g) + ') brightness(' + r(1 - 0.3 * g) + ');';
     v.prFadeS = 'opacity: ' + r(clamp((hp - 0.3) / 0.4)) + ';';
     v.svMetaS = 'opacity: ' + r(1 - clamp((hp - 0.25) / 0.15)) + ';';
     v.svHint = 'opacity: ' + r(1 - clamp(hp / 0.06)) + ';';
-
-    // какие задачи решаем: перевёрнутые листы
-    var fl = st.fl || {};
-    for (var k = 0; k < 3; k++) (function (q) {
-      var on = !!fl[q];
-      v['flC' + q] = 'flC' + (on ? ' on' : '');
-      v['flExp' + q] = on ? 'true' : 'false';
-      v['flFH' + q] = on ? 'true' : 'false';
-      v['flBH' + q] = on ? 'false' : 'true';
-      v['flPick' + q] = function () { var n = Object.assign({}, self.state.fl || {}); n[q] = !n[q]; self.setState({ fl: n }); };
-    })(k);
 
     // появление блоков
     var rv = st.rv || {};
