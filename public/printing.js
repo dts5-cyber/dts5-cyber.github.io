@@ -164,9 +164,9 @@ class Component extends PageLogic {
       var on = csA === i;
       v['csSel' + i] = on ? 'true' : 'false';
       v['csPick' + i] = function () { if ((self.state.cs || 0) !== i) self.setState({ cs: i }); };
-      v['csC' + i] = 'position: relative; min-height: ' + (MK ? '108px' : 'clamp(120px, 15vh, 170px)') + '; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: ' + (MK ? '40px 10px 14px 12px' : '22px 70px 22px 24px') + '; border: 0; border-right: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E; background: ' + (on ? 'rgba(244,243,239,.06)' : 'transparent') + '; color: #F4F3EF; font-family: inherit; text-align: left; cursor: pointer; transition: background .25s;';
-      v['csQ' + i] = 'position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background .25s, color .25s; ' + (on ? 'background: #F4F3EF; color: #0D0D0E;' : 'border: 1px solid rgba(244,243,239,.4); color: #F4F3EF;');
-      v['csL' + i] = 'position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #F4F3EF; transform-origin: left; transform: scaleX(' + (on ? 1 : 0) + '); transition: transform .35s cubic-bezier(.2,.7,0,1);';
+      v['csC' + i] = 'position: relative; min-height: ' + (MK ? '108px' : 'clamp(110px, 13vh, 150px)') + '; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: ' + (MK ? '40px 12px 14px 14px' : '22px 64px 22px 24px') + '; border: 1px solid ' + (on ? 'rgba(241,158,101,.55)' : 'rgba(244,243,239,.14)') + '; border-radius: 16px; background: ' + (on ? 'rgba(241,158,101,.07)' : 'rgba(244,243,239,.025)') + '; color: #F4F3EF; font-family: inherit; text-align: left; cursor: pointer; transition: background .3s, border-color .3s;';
+      v['csQ' + i] = 'position: absolute; right: 16px; top: 16px; width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; transition: background .3s, color .3s, border-color .3s; ' + (on ? 'background: #F19E65; color: #0D0D0E; border: 1px solid #F19E65;' : 'border: 1px solid rgba(244,243,239,.3); color: #F4F3EF;');
+      v['csL' + i] = 'display: none;';
       v['csI' + i] = 'opacity: ' + (on ? 1 : 0) + '; transform: scale(' + (on ? 1 : 1.04) + '); transition: opacity .5s ease, transform .9s cubic-bezier(.2,.7,0,1);';
     })(ci);
     var cc = CS[csA];
