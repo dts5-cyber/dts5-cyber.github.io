@@ -185,6 +185,20 @@ class Component extends PageLogic {
     var coK = st.coK || 0;
     v.coN0 = String(Math.round(80 * coK)); v.coN1 = String(Math.round(46 * coK)); v.coN2 = coK >= 1 ? '2025' : String(2000 + Math.round(25 * coK));
 
+    // другие направления: карточка раскрывается, видео играет при наведении
+    for (var xq = 0; xq < 5; xq++) (function (q) {
+      v['xsHov' + q] = function () {
+        var vd = document.getElementById('xsV' + q);
+        if (vd && !self.reduced) { vd.muted = true; var p = vd.play(); if (p && p.catch) p.catch(function () {}); }
+        if (self.state.xsOn !== q) self.setState({ xsOn: q });
+      };
+      v['xsOut' + q] = function () {
+        var vd = document.getElementById('xsV' + q); if (vd) vd.pause();
+        if (self.state.xsOn === q) self.setState({ xsOn: null });
+      };
+      v['xsVS' + q] = 'opacity: ' + (st.xsOn === q ? 1 : 0) + ';';
+    })(xq);
+
     // почему выбирают нас: цветной фон за стеклом карточки при наведении
     for (var gq = 0; gq < 4; gq++) (function (q) {
       v['gHov' + q] = function (ev) { if (self.reduced) return; self.gEl = ev && ev.currentTarget; self.gClip(q); };
