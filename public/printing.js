@@ -95,6 +95,17 @@ class Component extends PageLogic {
       var hp = pin('hero');
       if (Math.abs(hp - self.state.hp) > 0.0005) ns.hp = hp;
       var rw = document.getElementById('rmWrap');
+      if (rw && !MM) {
+        // кривая через центры кружков шагов: зигзаг «лесенкой»
+        var wr = rw.getBoundingClientRect(), dots = rw.querySelectorAll('.zzDot'), pts = [];
+        for (var di = 0; di < dots.length; di++) { var dr = dots[di].getBoundingClientRect(); pts.push([Math.round(dr.left + dr.width / 2 - wr.left), Math.round(dr.top + dr.height / 2 - wr.top)]); }
+        if (pts.length) {
+          var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+          for (var pi = 1; pi < pts.length; pi++) { var a0 = pts[pi - 1], a1 = pts[pi], mx = Math.round((a0[0] + a1[0]) / 2); d += ' C' + mx + ' ' + a0[1] + ' ' + mx + ' ' + a1[1] + ' ' + a1[0] + ' ' + a1[1]; }
+          var vb = '0 0 ' + Math.round(wr.width) + ' ' + Math.round(wr.height);
+          if (d !== self.state.zzD || vb !== self.state.zzVB) { ns.zzD = d; ns.zzVB = vb; }
+        }
+      }
       if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.round(Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))) * 400) / 400; if (rm !== self.state.rm) ns.rm = rm; }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) ns.rtOn = true; }
       var xg = document.getElementById('xsGrid'); if (xg) { var qx = xg.getBoundingClientRect(); var xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); if (Math.abs(xp - self.state.xp) > 0.002) ns.xp = xp; }
@@ -156,6 +167,8 @@ class Component extends PageLogic {
     // как работаем: 4 шага
     var rm = st.rm || 0, rfr = [0.02, 0.3, 0.58, 0.86], cur = -1;
     v.rmFill = 'height: ' + r(rm * 100) + '%;';
+    v.zzD = st.zzD || 'M0 0'; v.zzVB = st.zzVB || '0 0 100 100';
+    v.zzFillS = 'stroke-dashoffset: ' + r(1 - Math.min(1, rm / 0.86)) + ';';
     for (var s = 0; s < 4; s++) { var on = rm >= rfr[s] - 0.01; if (on) cur = s; v['rmL' + s] = on ? 'rmOnL' : ''; }
     if (cur >= 0) v['rmL' + cur] += ' vCur';
     v.rtCls = st.rtOn ? 'imp-on' : '';
