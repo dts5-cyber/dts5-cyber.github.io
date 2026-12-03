@@ -593,14 +593,14 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 
 /* Как мы работаем: шаги шахматкой (1 и 3 внизу, 2 и 4 вверху), фон — кадр печатной машины из видео */
 .zzSec{position:relative;isolation:isolate;padding:16vh 4vw 16vh;overflow:hidden}
-.zzSec::before{content:'';position:absolute;inset:0;z-index:-2;background:url(../../assets/printing_imp_bg.webp) 60% 50%/cover no-repeat;filter:saturate(.85)}
+.zzSec::before{content:'';position:absolute;inset:0;z-index:-2;background:url(../../assets/printing_imp_bg2.webp) 55% 50%/cover no-repeat;filter:saturate(.85)}
 .zzSec::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0D0D0E 0%,rgba(13,13,14,.62) 18%,rgba(13,13,14,.5) 55%,rgba(13,13,14,.7) 82%,#0D0D0E 100%),linear-gradient(90deg,rgba(8,8,9,.75) 0%,rgba(8,8,9,.2) 45%,rgba(8,8,9,0) 70%)}
-.zzGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto}
+.zzGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:14px}
 .zzHead{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:2.4vh;padding:0 2vw 3vh 0;align-self:start}
 .zzS1{grid-column:1;grid-row:2}.zzS2{grid-column:2;grid-row:1}.zzS3{grid-column:3;grid-row:2}.zzS4{grid-column:4;grid-row:1}
-.zzS{position:relative;display:flex;flex-direction:column;gap:1.4vh;box-sizing:border-box;aspect-ratio:1/1;padding:clamp(20px,1.8vw,30px);border:1px solid rgba(244,243,239,.14);background:rgba(12,12,13,.5);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);transition:border-color .5s,box-shadow .5s,background .5s}
+.zzS{position:relative;display:flex;flex-direction:column;gap:1.4vh;box-sizing:border-box;min-height:clamp(220px,27vh,260px);padding:clamp(20px,1.6vw,26px);border:1px solid rgba(244,243,239,.14);border-radius:20px;background:rgba(12,12,13,.5);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);transition:border-color .5s,box-shadow .5s,background .5s}
 .zzTop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto}
-.zzDot{position:relative;display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(244,243,239,.14);background:radial-gradient(circle at 50% 35%,#1C1C1E,#0E0E0F 70%);color:rgba(244,243,239,.55);transition:border-color .5s,color .5s,box-shadow .5s,background .5s}
+.zzDot{position:relative;display:grid;place-items:center;width:52px;height:52px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(244,243,239,.14);background:radial-gradient(circle at 50% 35%,#1C1C1E,#0E0E0F 70%);color:rgba(244,243,239,.55);transition:border-color .5s,color .5s,box-shadow .5s,background .5s}
 .zzDot::after{content:'';position:absolute;inset:-1px;border-radius:999px;border:1px solid #F19E65;opacity:0;pointer-events:none}
 .zzNo{font-size:clamp(36px,3vw,56px);line-height:.9;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:rgba(244,243,239,.2);transition:color .5s}
 .zzS h3{margin:0;font-size:clamp(20px,1.6vw,28px);line-height:1.06;font-weight:500;letter-spacing:-.025em;color:rgba(244,243,239,.6);transition:color .5s}
@@ -616,7 +616,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
  .zzGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:12px}
  .zzHead{grid-column:1/-1;grid-row:auto;padding:0 0 2vh}
  .zzS1,.zzS2,.zzS3,.zzS4{grid-column:auto;grid-row:auto}
- .zzS{aspect-ratio:auto;min-height:260px;border-radius:14px}
+ .zzS{min-height:220px}
 }
 @media (max-width: 767px){.zzSec{padding:64px 16px 80px}.zzGrid{grid-template-columns:minmax(0,1fr)}.zzS{min-height:0}.zzTop{margin-bottom:12px}}
 @media (prefers-reduced-motion: reduce){.zzS.vCur .zzDot::after{animation:none}}
@@ -624,6 +624,21 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 /* логотип рядом с названием компании */
 .coBrand{display:flex;align-items:center;gap:clamp(16px,1.6vw,28px)}
 .coLogo{flex-shrink:0;width:clamp(64px,6.4vw,112px);height:auto;aspect-ratio:1/1;border-radius:10px;display:block}
+
+/* появление шагов, как на «Карьере»: карточки выезжают с разных сторон с 3D-наклоном, текст поднимается следом */
+@keyframes zzIn{from{opacity:0;transform:perspective(1200px) translate3d(var(--zx,0),var(--zy,60px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.92)}to{opacity:1;transform:none}}
+@keyframes zzTx{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.zzS1{--zx:-120px;--zy:40px;--ry:18deg;--d:0s}
+.zzS2{--zx:0px;--zy:-90px;--rx:-20deg;--d:.12s}
+.zzS3{--zx:0px;--zy:110px;--rx:22deg;--d:.24s}
+.zzS4{--zx:120px;--zy:-30px;--ry:-18deg;--d:.36s}
+@media (prefers-reduced-motion: no-preference){
+ .zzSec:not(.rvIn) .zzS,.zzSec:not(.rvIn) .zzS h3,.zzSec:not(.rvIn) .zzS p,.zzSec:not(.rvIn) .zzTop{opacity:0}
+ .zzSec.rvIn .zzS{animation:zzIn 1.2s cubic-bezier(.2,.7,0,1) calc(.25s + var(--d)) both}
+ .zzSec.rvIn .zzS .zzTop{animation:zzTx .8s cubic-bezier(.2,.7,0,1) calc(.75s + var(--d)) both}
+ .zzSec.rvIn .zzS h3{animation:zzTx .8s cubic-bezier(.2,.7,0,1) calc(.85s + var(--d)) both}
+ .zzSec.rvIn .zzS p{animation:zzTx .8s cubic-bezier(.2,.7,0,1) calc(.95s + var(--d)) both}
+}
 
 .rvG>*:nth-child(1){--i:0}.rvG>*:nth-child(2){--i:1}.rvG>*:nth-child(3){--i:2}.rvG>*:nth-child(4){--i:3}.rvG>*:nth-child(5){--i:4}
 </style>
@@ -857,10 +872,10 @@ class Component extends DCLogic {
       var hp = pin('hero');
       if (Math.abs(hp - self.state.hp) > 0.0005) ns.hp = hp;
       var rw = document.getElementById('rmWrap');
-      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.3) {
+      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.6) {
         self.zzStart = 1;
         if (self.reduced) ns.zzK = 1;
-        else { var z0 = performance.now(); (function tk(t) { var k = Math.min(1, (t - z0) / 2600); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
+        else { var z0 = performance.now() + 1500; (function tk(t) { var k = Math.max(0, Math.min(1, (t - z0) / 2600)); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
       }
       if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.round(Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))) * 400) / 400; if (rm !== self.state.rm) ns.rm = rm; }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) ns.rtOn = true; }
@@ -869,7 +884,7 @@ class Component extends DCLogic {
       var rv = self.state.rv, add = null;
       ['tasks', 'services', 'company', 'cases', 'imp', 'faq', 'contact'].forEach(function (id) {
         if (rv[id]) return; var e = document.getElementById(id); if (!e) return;
-        var q = e.getBoundingClientRect(); if (id === 'imp') { var vh = e.querySelector('.vHead'); if (vh) q = vh.getBoundingClientRect(); }
+        var q = e.getBoundingClientRect(); if (id === 'imp') { var zg = document.getElementById('rmWrap'); if (zg) { var zr = zg.getBoundingClientRect(); q = { top: zr.top + zr.height * 0.45 }; } }
         if (q.top < h * 0.88) { add = add || Object.assign({}, rv); add[id] = 1; }
       });
       if (add) ns.rv = add;

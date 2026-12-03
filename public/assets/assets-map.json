@@ -299,12 +299,12 @@
     "file": "assets/printing_svc3.mp4",
     "role": "Полиграфия: видео карточки «Мерч»"
   },
-  "6fee43a5f54ebb205dd49cf2b2addc84": {
-    "file": "assets/printing_imp_bg.webp",
-    "role": "Полиграфия: фон «Как мы работаем» (кадр из SHC.mp4)"
-  },
   "f2a3a94b5a9e98e5cbaa660007980f1b": {
     "file": "assets/printing_logo.webp",
     "role": "Полиграфия: логотип «Щербинская типография»"
+  },
+  "f5d2df89ed69ec4d8cda0682e19cea4c": {
+    "file": "assets/printing_imp_bg2.webp",
+    "role": "Полиграфия: фон «Как мы работаем» — листы на конвейере (кадр из SHC.mp4)"
   }
 }

@@ -95,10 +95,10 @@ class Component extends PageLogic {
       var hp = pin('hero');
       if (Math.abs(hp - self.state.hp) > 0.0005) ns.hp = hp;
       var rw = document.getElementById('rmWrap');
-      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.3) {
+      if (rw && !self.zzStart && rw.getBoundingClientRect().top < h * 0.6) {
         self.zzStart = 1;
         if (self.reduced) ns.zzK = 1;
-        else { var z0 = performance.now(); (function tk(t) { var k = Math.min(1, (t - z0) / 2600); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
+        else { var z0 = performance.now() + 1500; (function tk(t) { var k = Math.max(0, Math.min(1, (t - z0) / 2600)); self.setState({ zzK: k }); if (k < 1) requestAnimationFrame(tk); })(z0); }
       }
       if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.round(Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))) * 400) / 400; if (rm !== self.state.rm) ns.rm = rm; }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) ns.rtOn = true; }
@@ -107,7 +107,7 @@ class Component extends PageLogic {
       var rv = self.state.rv, add = null;
       ['tasks', 'services', 'company', 'cases', 'imp', 'faq', 'contact'].forEach(function (id) {
         if (rv[id]) return; var e = document.getElementById(id); if (!e) return;
-        var q = e.getBoundingClientRect(); if (id === 'imp') { var vh = e.querySelector('.vHead'); if (vh) q = vh.getBoundingClientRect(); }
+        var q = e.getBoundingClientRect(); if (id === 'imp') { var zg = document.getElementById('rmWrap'); if (zg) { var zr = zg.getBoundingClientRect(); q = { top: zr.top + zr.height * 0.45 }; } }
         if (q.top < h * 0.88) { add = add || Object.assign({}, rv); add[id] = 1; }
       });
       if (add) ns.rv = add;
