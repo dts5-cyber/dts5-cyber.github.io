@@ -26,22 +26,13 @@ class Component extends PageLogic {
     var self = this, img = new Image();
     img.decoding = 'async';
     img.onload = function () {
-      self.prImg = img;
-      try { self.prPlates = self.prBuild(img); } catch (e) { self.prPlates = null; }
-      if (self.reduced || !self.prPlates) { self.prT = 99; self.setState({ inks: 4 }); self.prDraw(true); if (!self.reduced) self.prVideo(); return; }
-      self.prT0 = performance.now();
-      var tick = function (t) {
-        self.prT = (t - self.prT0) / 1000;
-        self.prDraw(true);
-        var n = 0; for (var i = 0; i < 4; i++) if (self.prT >= 0.55 + 0.32 * i + 0.95) n = i + 1;
-        if (n !== self.state.inks) self.setState({ inks: n });
-        if (self.prT < 3.2) self.prRaf = requestAnimationFrame(tick); else { self.prT = 99; self.prDraw(true); self.prVideo(); }
-      };
-      self.prRaf = requestAnimationFrame(tick);
+      self.prImg = img; self.prT = 99;
+      self.prDraw(true);
+      if (!self.reduced) self.prVideo();
     };
     img.src = '/assets/printing_hero_poster.webp';
   }
-  // После сборки оттиска запускается видео типографии (первый кадр = снимок, на котором собирались краски)
+  // Видео типографии рисуется на canvas (первый кадр = постер), по скроллу уходит в ч/б
   prVideo() {
     var self = this, v = document.getElementById('prVid');
     if (!v || this.prVidStarted) return;
@@ -56,26 +47,6 @@ class Component extends PageLogic {
       self.prVRaf = requestAnimationFrame(loop);
     };
     this.prVRaf = requestAnimationFrame(loop);
-  }
-  // Разделение снимка на печатные формы C, M, Y, K: при наложении «умножением» они дают исходный снимок
-  prBuild(img) {
-    var W = img.naturalWidth, H = img.naturalHeight;
-    var src = document.createElement('canvas'); src.width = W; src.height = H;
-    var sx = src.getContext('2d'); sx.drawImage(img, 0, 0);
-    var d = sx.getImageData(0, 0, W, H).data, out = [];
-    for (var p = 0; p < 4; p++) { var c = document.createElement('canvas'); c.width = W; c.height = H; out.push({ c: c, x: c.getContext('2d'), id: null }); out[p].id = out[p].x.createImageData(W, H); }
-    for (var i = 0; i < d.length; i += 4) {
-      var R = d[i] / 255, G = d[i + 1] / 255, B = d[i + 2] / 255, mx = Math.max(R, G, B), k = 1 - mx;
-      var cc = 0, mm = 0, yy = 0;
-      if (mx > 0) { cc = (1 - R - k) / mx; mm = (1 - G - k) / mx; yy = (1 - B - k) / mx; }
-      var a = out[0].id.data, b = out[1].id.data, e = out[2].id.data, f = out[3].id.data;
-      a[i] = 255 * (1 - cc); a[i + 1] = 255; a[i + 2] = 255; a[i + 3] = 255;
-      b[i] = 255; b[i + 1] = 255 * (1 - mm); b[i + 2] = 255; b[i + 3] = 255;
-      e[i] = 255; e[i + 1] = 255; e[i + 2] = 255 * (1 - yy); e[i + 3] = 255;
-      f[i] = f[i + 1] = f[i + 2] = 255 * mx; f[i + 3] = 255;
-    }
-    out.forEach(function (o) { o.x.putImageData(o.id, 0, 0); o.id = null; });
-    return out;
   }
   prDraw(force) {
     var cv = document.getElementById('prCv'), img = this.prImg; if (!cv || !img) return;
@@ -161,7 +132,6 @@ class Component extends PageLogic {
     v.prFadeS = 'opacity: ' + r(clamp((hp - 0.3) / 0.4)) + ';';
     v.svMetaS = 'opacity: ' + r(1 - clamp((hp - 0.25) / 0.15)) + ';';
     v.svHint = 'opacity: ' + r(1 - clamp(hp / 0.06)) + ';';
-    for (var i = 0; i < 4; i++) v['prInk' + i] = 'prInk' + ((st.inks || 0) > i ? ' on' : '');
 
     // какие задачи решаем: перевёрнутые листы
     var fl = st.fl || {};

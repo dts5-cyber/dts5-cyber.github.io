@@ -290,5 +290,13 @@
   "d46d4c6bee906582a9a1bb932feeabe4": {
     "file": "assets/printing_svc4.mp4",
     "role": "Полиграфия: видео карточки «Упаковка»"
+  },
+  "b0077c7afd6af9c91b00b3f53d732615": {
+    "file": "assets/printing_svc2.mp4",
+    "role": "Полиграфия: видео карточки «Сувениры»"
+  },
+  "c892c7e6060e17e5bfcdab1664379678": {
+    "file": "assets/printing_svc3.mp4",
+    "role": "Полиграфия: видео карточки «Мерч»"
   }
 }
