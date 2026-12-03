@@ -343,10 +343,6 @@
     "file": "assets/supply_svc_ekb.mp4",
     "role": "Снабжение: видео карточки «ЭКБ» (печатная плата)"
   },
-  "1a1815b59fcafa673fe76db6496581c6": {
-    "file": "assets/supply_svc_equip.webp",
-    "role": "Снабжение: «Что поставляем» — кадр из видео (equip)"
-  },
   "267c77468dff64b0b8133aca6a383e9d": {
     "file": "assets/supply_svc_metal.webp",
     "role": "Снабжение: «Что поставляем» — кадр из видео (metal)"
@@ -366,5 +362,9 @@
   "c09f48e8aa3ea35338fdd5301fc0933a": {
     "file": "assets/supply_svc_ekb2.webp",
     "role": "Снабжение: «Что поставляем» — ЭКБ, фото платы (от Дмитрия)"
+  },
+  "c65d3f9b2d8e73878f4d6a5e59723b75": {
+    "file": "assets/supply_svc_equip2.webp",
+    "role": "Снабжение: «Что поставляем» — оборудование, токарные станки в цеху (от Дмитрия)"
   }
 }
