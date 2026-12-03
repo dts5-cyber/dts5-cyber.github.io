@@ -451,7 +451,7 @@ class Component extends PageLogic {
         if (vd && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vd.muted = true; var p = vd.play(); if (p && p.catch) p.catch(function () {}); if (selfE.state.vOn !== k) selfE.setState({ vOn: k }); }
       };
       svv['exOut' + k] = function () { var vd = document.getElementById('exV' + k); if (vd) vd.pause(); if (selfE.state.vOn === k) selfE.setState({ vOn: null }); };
-      svv['exVS' + k] = 'opacity: ' + (selfE.state.vOn === k ? 1 : 0) + ';';
+      svv['exVS' + k] = 'opacity: ' + (selfE.state.vOn === k ? 1 : 0) + ';' + (k === 5 ? ' object-position: 42% 50%;' : '');
     })(ek);
     var mOpen = !!this.state.M && !!this.state.menu, selfM = this;
     svv.menuOpen = mOpen; svv.menuExp = mOpen ? 'true' : 'false';
