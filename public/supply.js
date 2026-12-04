@@ -8,9 +8,9 @@ class Component extends PageLogic {
   componentDidMount() {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
-    this.svInit();
+    this.initHeroVideo();
+    this.initCardColor();
     this.rmInit();
-    this.autoInit();
     const video = document.querySelector('#xsGrid .xpVid');
     const card = video.closest('.xp');
     const syncVideo = () => {
@@ -28,67 +28,90 @@ class Component extends PageLogic {
     }
     this.onScroll();
   }
-  // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до конца блока «О предприятии»
-  autoInit() {
-    var self = this;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var busy = false, ty0 = null;
-    function target() {
-      var tk = document.getElementById('tasks'); if (!tk) return 0;
-      return Math.max(0, tk.getBoundingClientRect().top + window.scrollY);
-    }
-    function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
-    function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
-    function run() {
-      var y0 = window.scrollY, d = target() - y0;
-      if (d < 40) return false;
-      var dur = Math.max(2600, Math.min(6000, d * 1.15)), t0 = performance.now();
-      busy = true;
-      function step(t) {
-        if (!busy) return;
-        var k = Math.min(1, (t - t0) / dur);
-        go(y0 + d * ease(k));
-        if (k < 1) self.autoRaf = requestAnimationFrame(step); else busy = false;
+  initHeroVideo() {
+    const video = document.getElementById('supply-hero-video');
+    this.motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    this.syncHeroPlayback = () => {
+      if (visible && !document.hidden && !this.motionPreference.matches) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
       }
-      self.autoRaf = requestAnimationFrame(step);
-      return true;
+    };
+    this.heroObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      this.syncHeroPlayback();
+    });
+    this.heroObserver.observe(video);
+    this.motionPreference.addEventListener('change', this.syncHeroPlayback);
+    document.addEventListener('visibilitychange', this.syncHeroPlayback);
+  }
+  initCardColor() {
+    const video = document.getElementById('supply-hero-video');
+    const canHover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+    const events = new AbortController();
+    const options = {signal: events.signal};
+    let frame, active;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      active?.classList.remove('show-video-color');
+      active = null;
+    };
+    for (const card of document.querySelectorAll('#tasks .flC')) {
+      card.addEventListener('pointerenter', event => {
+        stop();
+        if (!canHover.matches || event.pointerType === 'touch') return;
+        active = card;
+        const layers = Array.from(card.querySelectorAll('.flF, .flB'), face => {
+          let canvas = face.querySelector('.task-video-color');
+          if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.className = 'task-video-color';
+            canvas.setAttribute('aria-hidden', 'true');
+            face.prepend(canvas);
+          }
+          return canvas;
+        });
+        const draw = () => {
+          const bounds = card.getBoundingClientRect();
+          const hero = video.getBoundingClientRect();
+          if (video.readyState >= 2 && bounds.bottom > hero.top && bounds.top < hero.bottom) {
+            const scale = Math.max(hero.width / video.videoWidth, hero.height / video.videoHeight);
+            const width = video.videoWidth * scale, height = video.videoHeight * scale;
+            const x = hero.left - bounds.left + (hero.width - width) / 2;
+            const y = hero.top - bounds.top + (hero.height - height) / 2;
+            for (const canvas of layers) {
+              const w = Math.round(bounds.width), h = Math.round(bounds.height);
+              if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+              }
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(video, x, y, width, height);
+            }
+            card.classList.add('show-video-color');
+          } else {
+            card.classList.remove('show-video-color');
+          }
+          frame = requestAnimationFrame(draw);
+        };
+        draw();
+      }, options);
+      card.addEventListener('pointerleave', stop, options);
     }
-    function armed() { return window.scrollY < 40; }
-    function typing(e) { return /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || ''); }
-    var KEYS = [' ', 'PageDown', 'ArrowDown', 'PageUp', 'ArrowUp', 'Home', 'End'];
-    this.onAutoWheel = function (e) {
-      if (busy) { e.preventDefault(); return; }
-      if (e.deltaY > 0 && armed() && run()) e.preventDefault();
-    };
-    this.onAutoTS = function (e) { ty0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
-    this.onAutoTM = function (e) {
-      if (busy) { e.preventDefault(); return; }
-      if (ty0 != null && e.touches && e.touches[0] && ty0 - e.touches[0].clientY > 8 && armed() && run()) e.preventDefault();
-    };
-    this.onAutoKey = function (e) {
-      if (typing(e)) return;
-      if (busy) { if (e.key === 'Escape') busy = false; else if (KEYS.indexOf(e.key) >= 0) e.preventDefault(); return; }
-      if ((e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') && armed() && run()) e.preventDefault();
-    };
-    this.onAutoStop = function () { busy = false; };
-    window.addEventListener('wheel', this.onAutoWheel, { passive: false });
-    window.addEventListener('touchstart', this.onAutoTS, { passive: true });
-    window.addEventListener('touchmove', this.onAutoTM, { passive: false });
-    window.addEventListener('keydown', this.onAutoKey);
-    window.addEventListener('mousedown', this.onAutoStop);
+    canHover.addEventListener('change', stop, options);
+    this.stopCardColor = () => { stop(); events.abort(); };
   }
   componentWillUnmount() {
+    this.stopCardColor();
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
-    if (this.autoRaf) cancelAnimationFrame(this.autoRaf);
-    if (this.onAutoWheel) {
-      window.removeEventListener('wheel', this.onAutoWheel);
-      window.removeEventListener('touchstart', this.onAutoTS);
-      window.removeEventListener('touchmove', this.onAutoTM);
-      window.removeEventListener('keydown', this.onAutoKey);
-      window.removeEventListener('mousedown', this.onAutoStop);
-    }
+    this.heroObserver.disconnect();
+    this.motionPreference.removeEventListener('change', this.syncHeroPlayback);
+    document.removeEventListener('visibilitychange', this.syncHeroPlayback);
   }
   onScroll() {
     if (this.raf) return;
@@ -101,8 +124,7 @@ class Component extends PageLogic {
       if (!el) return;
       var rc = el.getBoundingClientRect();
       var hp = Math.max(0, Math.min(1, -rc.top / Math.max(1, rc.height - h)));
-      self.svDraw(hp);
-      if (!self.state.tkIn) { var tkE = document.getElementById('tasks'); if (tkE && tkE.getBoundingClientRect().top < h * 0.55) self.setState({ tkIn: true }); }
+      if (!self.state.tkIn) { var tkE = document.getElementById('tasks'); if (tkE && tkE.getBoundingClientRect().top < h * 0.88) self.setState({ tkIn: true }); }
       var coE = document.getElementById('company'); if (coE && !self.coStart && coE.getBoundingClientRect().top < h * 0.7) { self.coStart = 1; var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1600); self.setState({ coK: 1 - Math.pow(1 - k, 3) }); if (k < 1) requestAnimationFrame(tick); })(t0); }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) self.setState({ rtOn: true }); }
       var rw = document.getElementById('rmWrap'); if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))); rm = Math.round(rm * 400) / 400; if (rm !== self.state.rm) self.setState({ rm: rm }); }
@@ -141,12 +163,8 @@ class Component extends PageLogic {
     var hp = this.state.hp || 0;
     function cl(x) { return Math.max(0, Math.min(1, x)); }
     function r(n) { return Math.round(n * 1000) / 1000; }
-    function op(a, b, c, d) { return cl((hp - a) / (b - a)) * (1 - cl((hp - c) / (d - c))); }
-    function st(o, dir) { return 'opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 26 * dir) + 'px); pointer-events: ' + (o > 0.5 ? 'auto' : 'none') + ';'; }
-    var o1 = 1 - cl((hp - 0.52) / 0.1), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
-    var act = hp < 0.27 ? 0 : (hp < 0.66 ? 1 : 2);
-    var fr = Math.round(cl(hp / 0.62) * 80) + 1; var gG = cl((hp - 0.64) / 0.16);
-    var selfV = this; requestAnimationFrame(function () { selfV.svDraw(selfV.state.hp || 0); });
+    const fade = cl(hp / 0.22);
+    const gray = cl((hp - 0.12) / 0.35);
     var rmv = {}, rmp = this.state.rm || 0, pts = this.rmPts, rfr = this.rmFr || [0.02, 0.22, 0.42, 0.62, 0.82];
     rmv.rmProg = 'stroke-dashoffset: ' + r(1000 - rmp * 1000) + ';';
     rmv.rmFill = 'height: ' + r(rmp * 100) + '%;';
@@ -155,8 +173,12 @@ class Component extends PageLogic {
     if (rcur >= 0) rmv['rmL' + rcur] += ' vCur';
     var coK = this.state.coK || 0;
     rmv.coN0 = String(Math.round(6 * coK)); rmv.coN1 = String(Math.round(3300 * coK / 10) * 10); rmv.coN2 = String(Math.round(50 * coK));
-    return Object.assign(rmv, { rtCls: this.state.rtOn ? 'imp-on' : '', svC1: st(o1, -1), svC2: st(o2, 1), svC3: st(o3, 1), svR0: act === 0 ? 'on' : '', svR1: act === 1 ? 'on' : '', svR2: act === 2 ? 'on' : '',
-      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.52) / 0.1)) + ';', svCvS: 'filter: grayscale(' + r(gG) + ') brightness(' + r(1 - 0.45 * gG) + ');', tkCls: selfV.state.tkIn ? 'tkIn' : '', svFr: String(fr).padStart(3, '0') });
+    return Object.assign(rmv, { rtCls: this.state.rtOn ? 'imp-on' : '', svC1: 'opacity:' + r(1 - fade) + ';transform:translateY(' + r(-50 * fade) + 'px);pointer-events:' + (hp < .15 ? 'auto' : 'none'),
+      svHint: 'opacity:' + r(1 - cl(hp / .06)),
+      svMetaS: 'opacity:' + r(1 - cl((hp - .25) / .15)),
+      heroBottomFade: 'opacity:' + r(cl((hp - .3) / .4)),
+      svCvS: 'filter:grayscale(' + r(gray) + ') contrast(' + r(1 + .1 * gray) + ') brightness(' + r(1 - .3 * gray) + ')',
+      tkCls: this.state.tkIn ? 'tkIn' : ''  });
   }
   rmInit() {
     var pth = document.getElementById('rmPath'); if (!pth || !pth.getTotalLength) return;
@@ -164,31 +186,6 @@ class Component extends PageLogic {
     for (var i = 0; i <= 200; i++) { var q = pth.getPointAtLength(L * i / 200); pts.push([q.x, q.y]); }
     var NX = [80, 340, 600, 860, 1120], fr = NX.map(function (x) { var best = 0, bd = 1e9; pts.forEach(function (p, i) { var dd = Math.abs(p[0] - x); if (dd < bd) { bd = dd; best = i; } }); return best / 200; });
     this.rmPts = pts; this.rmFr = fr; this.setState({ rmReady: true });
-  }
-  svInit() {
-    var ids = 'f00 f01 f02 f03 f04 f05 f06 f07 f08 f09 f10 f11 f12 f13 f14 f15 f16 f17 f18 f19 f20 f21 f22 f23 f24 f25 f26 f27 f28 f29 f30 f31 f32 f33 f34 f35 f36 f37 f38 f39 f40 f41 f42 f43 f44 f45 f46 f47 f48 f49 f50 f51 f52 f53 f54 f55 f56 f57 f58 f59 f60 f61 f62 f63 f64 f65 f66 f67 f68 f69 f70 f71 f72 f73 f74 f75 f76 f77 f78 f79 f80'.split(' '), self = this;
-    this.svImgs = ids.map(function (id, i) {
-      var im = new Image(); im.decoding = 'async';
-      im.onload = function () { im.ok = true; if (i === self.svLast) self.svDraw(self.state.hp || 0, true); };
-      im.src = '/assets/supply_hero/' + id + '.webp'; return im;
-    });
-  }
-  svDraw(hp, force) {
-    var cv = document.getElementById('svCv'); if (!cv || !this.svImgs) return;
-    var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (!w || !h) return;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); force = true; }
-    var n = this.svImgs.length, x = Math.max(0, Math.min(1, hp / 0.62)) * (n - 1), i0 = Math.floor(x), t = x - i0;
-    var key = Math.round(x * 20);
-    if (!force && key === this.svKey) return;
-    this.svKey = key; this.svLast = i0;
-    var A = this.svImgs[i0], B = this.svImgs[Math.min(n - 1, i0 + 1)];
-    if (!A.ok) { for (var k = i0; k >= 0; k--) { if (this.svImgs[k].ok) { A = this.svImgs[k]; break; } } if (!A.ok) return; t = 0; }
-    var ctx = cv.getContext('2d'), iw = 1600, ih = 900, cw = cv.width, ch = cv.height;
-    var s = Math.max(cw / iw, ch / ih), dw = iw * s, dh = ih * s, fx = 0.5;
-    var dx = (cw - dw) * fx, dy = (ch - dh) / 2;
-    ctx.globalAlpha = 1; ctx.drawImage(A, dx, dy, dw, dh);
-    if (t > 0.04 && B.ok && B !== A) { ctx.globalAlpha = t; ctx.drawImage(B, dx, dy, dw, dh); ctx.globalAlpha = 1; }
   }
   renderVals() {
     // Сцена первого экрана: hp — прогресс закреплённой секции (0…1)
