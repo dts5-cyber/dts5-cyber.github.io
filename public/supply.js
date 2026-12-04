@@ -11,6 +11,21 @@ class Component extends PageLogic {
     this.svInit();
     this.rmInit();
     this.autoInit();
+    const video = document.querySelector('#xsGrid .xpVid');
+    const card = video.closest('.xp');
+    const syncVideo = () => {
+      const active = card.matches(':hover, :focus-visible');
+      if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.classList.remove('is-playing');
+      }
+    };
+    video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused));
+    for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+      card.addEventListener(event, syncVideo);
+    }
     this.onScroll();
   }
   // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до конца блока «О предприятии»
