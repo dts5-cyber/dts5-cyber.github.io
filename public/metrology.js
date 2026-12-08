@@ -36,6 +36,19 @@ class Component extends PageLogic {
     }
     this.cardResize = new ResizeObserver(this.onScroll);
     this.taskCards.forEach(card => this.cardResize.observe(card));
+    const steps = Array.from(document.querySelectorAll('#work-steps .zzS'));
+    this.stepTimers = [];
+    this.stepObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      this.stepObserver.disconnect();
+      steps.forEach((step, i) => {
+        this.stepTimers.push(setTimeout(() => {
+          steps[i - 1]?.classList.remove('vCur');
+          step.classList.add('rmOnL', 'vCur');
+        }, this.motionPreference.matches ? 0 : i * 650));
+      });
+    });
+    this.stepObserver.observe(steps[0]);
     this.startDirectionSequence();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
@@ -123,6 +136,8 @@ class Component extends PageLogic {
     const draw = () => {
       if (!enabled) return;
       const time = Math.max(0, film.currentTime - introSeconds);
+      // The montage contains a five-second monitoring scene between the remaining directions.
+      if (time >= 10 && time < 15 && !film.seeking) film.currentTime = introSeconds + 15;
       const index = Math.min(labels.length - 1, Math.floor(time / 5));
       const label = labels[index];
       const phase = time % 5;
@@ -169,6 +184,8 @@ class Component extends PageLogic {
     };
   }
   componentWillUnmount() {
+    this.stepObserver.disconnect();
+    this.stepTimers.forEach(clearTimeout);
     this.cardHover.abort();
     this.cardResize.disconnect();
     this.stopDirections();

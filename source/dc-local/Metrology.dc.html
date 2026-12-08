@@ -579,6 +579,21 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 }
 @media (prefers-reduced-motion: reduce){.xpVid{display:none}#xsGrid .xp{transition:none}}
 .xpVid.is-playing{opacity:1}
+
+@media(min-width:768px){#hero .svC1{width:min(60vw,960px)}}
+#hero .metro-directions{white-space:pre-wrap}
+#hero .metro-directions > span{display:none}
+#hero .metro-directions:not(.is-typing) > span:first-child,
+#hero .metro-directions.is-typing > .metro-typed{display:block}
+#hero .metro-directions + .lead{margin-top:-6px}
+.zzS.rmOnL{border-color:rgba(241,158,101,.5);background:rgba(12,12,13,.62);box-shadow:inset 0 0 0 1px rgba(241,158,101,.15)}
+.zzS.rmOnL .zzDot{border:1.5px solid #F19E65;color:#FFD9AE;box-shadow:0 0 0 5px rgba(241,158,101,.08),0 0 28px rgba(241,158,101,.45),inset 0 0 18px rgba(241,158,101,.25);background:radial-gradient(circle at 50% 35%,rgba(241,158,101,.3),rgba(241,158,101,.06) 65%,rgba(18,15,13,0) 100%),#140F0C}
+.zzS.rmOnL .zzNo{background:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.zzS.rmOnL h3{color:#F4F3EF}
+.zzS.rmOnL p{opacity:1}
+.zzS.vCur .zzDot::after{animation:vPulse 2.2s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.zzS.vCur .zzDot::after{animation:none}}
+@media(max-width:767px){#hero .metro-directions{font-size:clamp(20px,6vw,30px)}}
 </style>
 </helmet>
 <div style="width: 100%; min-width: 1024px; background: #0D0D0E; position: relative;">
@@ -598,7 +613,10 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </header>
 
 <!-- A · ATTENTION: первый экран -->
-<section id="hero" class="svH" aria-label="Метрологическая служба: первый экран"><div class="svPin"><div class="svStage" style="background-image: url(../../assets/metrology_kling.webp);"><video id="etVideo" class="svVid" src="../../assets/metrology-hero-montage.mp4" poster="../../assets/metrology_kling.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Метрологическая служба</nav><h1 class="metro-name"><span>Метрологическая служба Госкорпорации «Ростех»</span></h1><p class="metro-directions"><span style="--step:0">Аттестация испытательного оборудования</span><span style="--step:1">Метрологическая экспертиза технической документации</span><span style="--step:2">Мониторинг состояния системы обеспечения единства измерений</span><span style="--step:3">Цифровые сервисы для метрологии</span></p><p class="lead metro-detail">Помогаем предприятиям готовиться к испытаниям, проверять техническую документацию и планировать метрологическое обеспечение производства.</p><a href="#contact" class="btnF metro-detail">Оставить заявку<span aria-hidden="true">→</span></a></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div><section id="metro-tasks" aria-labelledby="metro-tasks-title">
+<section id="hero" class="svH" aria-label="Метрологическая служба: первый экран"><div class="svPin"><div class="svStage" style="background-image: url(../../assets/metrology_kling.webp);"><video id="etVideo" class="svVid" src="../../assets/metrology-hero-montage.mp4" poster="../../assets/metrology_kling.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Метрологическая служба</nav><h1 class="metro-name"><span>Метрологическая служба Госкорпорации «Ростех»</span></h1><p class="metro-directions"><span>Аттестация
+испытательного оборудования</span><span>Метрологическая экспертиза
+технической документации</span><span>Цифровые сервисы
+для метрологии</span></p><p class="lead metro-detail">Помогаем предприятиям готовиться к испытаниям, проверять техническую документацию и планировать метрологическое обеспечение производства.</p><a href="#contact" class="btnF metro-detail">Оставить заявку<span aria-hidden="true">→</span></a></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div><section id="metro-tasks" aria-labelledby="metro-tasks-title">
 <h2 id="metro-tasks-title">Комплексный подход в решении <span class="cu">точных задач</span></h2>
 <div class="metro-task-grid">
 <article><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round">
@@ -766,6 +784,19 @@ class Component extends DCLogic {
     }
     this.cardResize = new ResizeObserver(this.onScroll);
     this.taskCards.forEach(card => this.cardResize.observe(card));
+    const steps = Array.from(document.querySelectorAll('#work-steps .zzS'));
+    this.stepTimers = [];
+    this.stepObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      this.stepObserver.disconnect();
+      steps.forEach((step, i) => {
+        this.stepTimers.push(setTimeout(() => {
+          steps[i - 1]?.classList.remove('vCur');
+          step.classList.add('rmOnL', 'vCur');
+        }, this.motionPreference.matches ? 0 : i * 650));
+      });
+    });
+    this.stepObserver.observe(steps[0]);
     this.startDirectionSequence();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
@@ -853,6 +884,8 @@ class Component extends DCLogic {
     const draw = () => {
       if (!enabled) return;
       const time = Math.max(0, film.currentTime - introSeconds);
+      // The montage contains a five-second monitoring scene between the remaining directions.
+      if (time >= 10 && time < 15 && !film.seeking) film.currentTime = introSeconds + 15;
       const index = Math.min(labels.length - 1, Math.floor(time / 5));
       const label = labels[index];
       const phase = time % 5;
@@ -899,6 +932,8 @@ class Component extends DCLogic {
     };
   }
   componentWillUnmount() {
+    this.stepObserver.disconnect();
+    this.stepTimers.forEach(clearTimeout);
     this.cardHover.abort();
     this.cardResize.disconnect();
     this.stopDirections();
