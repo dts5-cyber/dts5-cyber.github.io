@@ -9,22 +9,23 @@ class Component extends PageLogic {
     this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.taskCards = document.querySelectorAll('.metro-task-grid article');
     this.cardHover = new AbortController();
-    const video = document.querySelector('#xsell .xpVid');
-    const card = video.closest('.xp');
     const options = { signal: this.cardHover.signal };
-    const syncVideo = () => {
-      if (!this.motionPreference.matches && card.matches(':hover, :focus-visible')) {
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-        video.classList.remove('is-playing');
+    for (const video of document.querySelectorAll('#xsell .xpVid')) {
+      const card = video.closest('.xp');
+      const syncVideo = () => {
+        if (!this.motionPreference.matches && card.matches(':hover, :focus-visible')) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+          video.classList.remove('is-playing');
+        }
+      };
+      video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused), options);
+      for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+        card.addEventListener(event, syncVideo, options);
       }
-    };
-    video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused), options);
-    for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
-      card.addEventListener(event, syncVideo, options);
+      this.motionPreference.addEventListener('change', syncVideo, options);
     }
-    this.motionPreference.addEventListener('change', syncVideo, options);
     const changeHover = event => {
       if (event.pointerType === 'touch') return;
       this.hoveredTask = event.type === 'pointerenter' ? event.currentTarget : null;
