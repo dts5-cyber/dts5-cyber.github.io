@@ -36,19 +36,27 @@ class Component extends PageLogic {
     }
     this.cardResize = new ResizeObserver(this.onScroll);
     this.taskCards.forEach(card => this.cardResize.observe(card));
-    const steps = Array.from(document.querySelectorAll('#work-steps .zzS'));
+    const section = document.getElementById('work-steps');
+    const steps = Array.from(section.querySelectorAll('.zzS'));
     this.stepTimers = [];
-    this.stepObserver = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      this.stepObserver.disconnect();
-      steps.forEach((step, i) => {
-        this.stepTimers.push(setTimeout(() => {
-          steps[i - 1]?.classList.remove('vCur');
-          step.classList.add('rmOnL', 'vCur');
-        }, this.motionPreference.matches ? 0 : i * 650));
+    if (this.motionPreference.matches || !('IntersectionObserver' in window)) {
+      steps.forEach(step => step.classList.add('rmOnL'));
+    } else {
+      section.classList.add('steps-pending');
+      this.stepObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.stepObserver.disconnect();
+        section.classList.remove('steps-pending');
+        section.classList.add('rvIn');
+        steps.forEach((step, index) => {
+          this.stepTimers.push(setTimeout(() => {
+            steps[index - 1]?.classList.remove('vCur');
+            step.classList.add('rmOnL', 'vCur');
+          }, 1526 + index * 728));
+        });
       });
-    });
-    this.stepObserver.observe(steps[0]);
+      this.stepObserver.observe(section);
+    }
     this.startDirectionSequence();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
@@ -184,7 +192,7 @@ class Component extends PageLogic {
     };
   }
   componentWillUnmount() {
-    this.stepObserver.disconnect();
+    this.stepObserver?.disconnect();
     this.stepTimers.forEach(clearTimeout);
     this.cardHover.abort();
     this.cardResize.disconnect();

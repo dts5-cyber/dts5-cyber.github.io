@@ -594,6 +594,27 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .zzS.vCur .zzDot::after{animation:vPulse 2.2s ease-out infinite}
 @media (prefers-reduced-motion: reduce){.zzS.vCur .zzDot::after{animation:none}}
 @media(max-width:767px){#hero .metro-directions{font-size:clamp(20px,6vw,30px)}}
+@keyframes pmWord{from{opacity:0;transform:translateY(.42em);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes pmRise{from{opacity:0;transform:translateY(32px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+#work-title>span{display:inline-block}
+@media (prefers-reduced-motion: no-preference){
+#work-steps.steps-pending #work-title>span,#work-steps.steps-pending .zzHead .btnF{opacity:0}
+#work-steps.zzHead .btnFn #work-title>span{animation:pmWord 1s cubic-bezier(.2,.7,0,1) calc(var(--i,0)*60ms) both}
+#work-steps.zzHead .btnFn .zzHead .btnF{animation:pmRise .9s cubic-bezier(.2,.7,0,1) calc(var(--i,0)*80ms + 200ms) both}
+}
+@keyframes zzIn{from{opacity:0;transform:perspective(1200px) translate3d(var(--zx,0),var(--zy,60px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.92)}to{opacity:1;transform:none}}
+@keyframes zzTx{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.zzS1{--zx:-120px;--zy:40px;--ry:18deg;--d:0s}
+.zzS2{--zx:0px;--zy:-90px;--rx:-20deg;--d:.12s}
+.zzS3{--zx:0px;--zy:110px;--rx:22deg;--d:.24s}
+.zzS4{--zx:120px;--zy:-30px;--ry:-18deg;--d:.36s}
+@media (prefers-reduced-motion: no-preference){
+ #work-steps.steps-pending .zzS,#work-steps.steps-pending .zzS h3,#work-steps.steps-pending .zzS p,#work-steps.steps-pending .zzTop{opacity:0}
+ #work-steps.zzHead .btnFn .zzS{animation:zzIn 1.2s cubic-bezier(.2,.7,0,1) calc(.25s + var(--d)) both}
+ #work-steps.zzHead .btnFn .zzS .zzTop{animation:zzTx .8s cubic-bezier(.2,.7,0,1) calc(.75s + var(--d)) both}
+ #work-steps.zzHead .btnFn .zzS h3{animation:zzTx .8s cubic-bezier(.2,.7,0,1) calc(.85s + var(--d)) both}
+ #work-steps.zzHead .btnFn .zzS p{animation:zzTx .8s cubic-bezier(.2,.7,0,1) calc(.95s + var(--d)) both}
+}
 </style>
 </helmet>
 <div style="width: 100%; min-width: 1024px; background: #0D0D0E; position: relative;">
@@ -661,7 +682,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 
 
 
-<section id="work-steps" class="zzSec" aria-labelledby="work-title"><div class="zzGrid"><div class="zzHead"><h2 class="h2" id="work-title">Как мы <span class="cu">работаем</span></h2><a class="btnF" style="align-self:flex-start" href="#contact">Обсудить задачу <span aria-hidden="true">→</span></a></div><article class="zzS zzS1"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="zzNo">01</span></div><h3>Анализируем вашу задачу</h3><p>Уточняем, какой результат нужен предприятию, изучаем исходные материалы и предлагаем порядок действий.</p></article><article class="zzS zzS2"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></span><span class="zzNo">02</span></div><h3>Согласуем план работ</h3><p>Вместе с вами определяем объём и сроки. Уточняем, какие документы и оборудование нужно подготовить.</p></article><article class="zzS zzS3"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 19h18M5 15l4-6 4 3 6-8"/><circle cx="9" cy="9" r="1.5"/></svg></span><span class="zzNo">03</span></div><h3>Проводим оценку</h3><p>В зависимости от задачи проверяем техническую документацию, проводим аттестацию оборудования или анализируем данные предприятия.</p></article><article class="zzS zzS4"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h10l4 4v14H5zM14 3v5h5m-11 6 3 3 5-6"/></svg></span><span class="zzNo">04</span></div><h3>Передаём документы и консультируем</h3><p>Оформляем результаты, обсуждаем выводы и отвечаем на вопросы, которые возникают при их применении.</p></article></div></section>
+<section id="work-steps" class="zzSec" aria-labelledby="work-title"><div class="zzGrid"><div class="zzHead"><h2 class="h2" id="work-title"><span>Как</span> <span style="--i:1">мы</span> <span class="cu" style="--i:2">работаем</span></h2><a class="btnF" style="align-self:flex-start" href="#contact">Обсудить задачу <span aria-hidden="true">→</span></a></div><article class="zzS zzS1"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="zzNo">01</span></div><h3>Анализируем вашу задачу</h3><p>Уточняем, какой результат нужен предприятию, изучаем исходные материалы и предлагаем порядок действий.</p></article><article class="zzS zzS2"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></span><span class="zzNo">02</span></div><h3>Согласуем план работ</h3><p>Вместе с вами определяем объём и сроки. Уточняем, какие документы и оборудование нужно подготовить.</p></article><article class="zzS zzS3"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 19h18M5 15l4-6 4 3 6-8"/><circle cx="9" cy="9" r="1.5"/></svg></span><span class="zzNo">03</span></div><h3>Проводим оценку</h3><p>В зависимости от задачи проверяем техническую документацию, проводим аттестацию оборудования или анализируем данные предприятия.</p></article><article class="zzS zzS4"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h10l4 4v14H5zM14 3v5h5m-11 6 3 3 5-6"/></svg></span><span class="zzNo">04</span></div><h3>Передаём документы и консультируем</h3><p>Оформляем результаты, обсуждаем выводы и отвечаем на вопросы, которые возникают при их применении.</p></article></div></section>
 
 <!-- A · ACTION: частые вопросы -->
 <section id="faq" style="padding: 0 4vw 16vh;">
@@ -784,19 +805,27 @@ class Component extends DCLogic {
     }
     this.cardResize = new ResizeObserver(this.onScroll);
     this.taskCards.forEach(card => this.cardResize.observe(card));
-    const steps = Array.from(document.querySelectorAll('#work-steps .zzS'));
+    const section = document.getElementById('work-steps');
+    const steps = Array.from(section.querySelectorAll('.zzS'));
     this.stepTimers = [];
-    this.stepObserver = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      this.stepObserver.disconnect();
-      steps.forEach((step, i) => {
-        this.stepTimers.push(setTimeout(() => {
-          steps[i - 1]?.classList.remove('vCur');
-          step.classList.add('rmOnL', 'vCur');
-        }, this.motionPreference.matches ? 0 : i * 650));
+    if (this.motionPreference.matches || !('IntersectionObserver' in window)) {
+      steps.forEach(step => step.classList.add('rmOnL'));
+    } else {
+      section.classList.add('steps-pending');
+      this.stepObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.stepObserver.disconnect();
+        section.classList.remove('steps-pending');
+        section.classList.add('rvIn');
+        steps.forEach((step, index) => {
+          this.stepTimers.push(setTimeout(() => {
+            steps[index - 1]?.classList.remove('vCur');
+            step.classList.add('rmOnL', 'vCur');
+          }, 1526 + index * 728));
+        });
       });
-    });
-    this.stepObserver.observe(steps[0]);
+      this.stepObserver.observe(section);
+    }
     this.startDirectionSequence();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
@@ -932,7 +961,7 @@ class Component extends DCLogic {
     };
   }
   componentWillUnmount() {
-    this.stepObserver.disconnect();
+    this.stepObserver?.disconnect();
     this.stepTimers.forEach(clearTimeout);
     this.cardHover.abort();
     this.cardResize.disconnect();
