@@ -6,7 +6,8 @@ const titles={Main:'РТ-Техприёмка — решения для пром
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const name of Object.keys(routes)){
  // Supply is maintained as a standalone page in public/solutions/supply/.
- if (name === "Supply") continue;
+ // Metrology uses the reviewed Astro page data and runtime from the local preview.
+ if (name === "Supply" || name === "Metrology") continue;
  let source=fs.readFileSync(`source/dc-local/${name}.dc.html`,'utf8').replaceAll('../../assets/','/assets/');
  for(const [n,r] of Object.entries(routes)) source=source.replaceAll(`${n}.dc.html`,r);
 
