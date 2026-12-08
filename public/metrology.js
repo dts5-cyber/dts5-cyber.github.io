@@ -6,29 +6,58 @@ class Component extends PageLogic {
     this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
+    this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.taskCards = document.querySelectorAll('.metro-task-grid article');
+    this.cardHover = new AbortController();
+    const video = document.querySelector('#xsell .xpVid');
+    const card = video.closest('.xp');
+    const options = { signal: this.cardHover.signal };
+    const syncVideo = () => {
+      if (!this.motionPreference.matches && card.matches(':hover, :focus-visible')) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.classList.remove('is-playing');
+      }
+    };
+    video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused), options);
+    for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+      card.addEventListener(event, syncVideo, options);
+    }
+    this.motionPreference.addEventListener('change', syncVideo, options);
+    const changeHover = event => {
+      if (event.pointerType === 'touch') return;
+      this.hoveredTask = event.type === 'pointerenter' ? event.currentTarget : null;
+      this.updateTaskWindows();
+    };
+    for (const card of this.taskCards) {
+      card.addEventListener('pointerenter', changeHover, { signal: this.cardHover.signal });
+      card.addEventListener('pointerleave', changeHover, { signal: this.cardHover.signal });
+    }
+    this.cardResize = new ResizeObserver(this.onScroll);
+    this.taskCards.forEach(card => this.cardResize.observe(card));
+    this.startDirectionSequence();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
     this.rmInit();
     this.autoInit();
     this.onScroll();
   }
-  // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до конца блока «О службе»
+  // Первый скролл переводит к задачам службы.
   autoInit() {
     var self = this;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var busy = false, ty0 = null;
     function target() {
-      var ab = document.getElementById('abSceneSec'); if (!ab) return 0;
-      var top = ab.getBoundingClientRect().top + window.scrollY;
-      if (window.innerWidth < 768) return Math.max(0, top - 64);
-      return Math.max(0, top + ab.offsetHeight - window.innerHeight);
+      const tasks = document.getElementById('metro-tasks');
+      return tasks.getBoundingClientRect().top + window.scrollY;
     }
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
     function run() {
       var y0 = window.scrollY, d = target() - y0;
       if (d < 40) return false;
-      var dur = Math.max(2600, Math.min(6000, d * 1.15)), t0 = performance.now();
+      var dur = Math.max(650, Math.min(1150, d)), t0 = performance.now();
       busy = true;
       function step(t) {
         if (!busy) return;
@@ -63,7 +92,86 @@ class Component extends PageLogic {
     window.addEventListener('keydown', this.onAutoKey);
     window.addEventListener('mousedown', this.onAutoStop);
   }
+  updateTaskWindows() {
+    const stage = document.querySelector('#hero .svStage');
+    const card = this.hoveredTask;
+    if (!card) {
+      stage.style.removeProperty('--task-mask');
+      return;
+    }
+    const frame = stage.getBoundingClientRect();
+    let path = 'M0 0H' + frame.width + 'V' + frame.height + 'H0Z';
+    const box = card.getBoundingClientRect();
+    const x = box.left - frame.left, y = box.top - frame.top;
+    const right = x + box.width, bottom = y + box.height, r = 20;
+    path += ` M${x+r} ${y}H${right-r}Q${right} ${y} ${right} ${y+r}V${bottom-r}Q${right} ${bottom} ${right-r} ${bottom}H${x+r}Q${x} ${bottom} ${x} ${bottom-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+    stage.style.setProperty('--task-mask', 'path(evenodd, "' + path + '")');
+  }
+  startDirectionSequence() {
+    const title = document.querySelector('.metro-directions');
+    const film = document.getElementById('etVideo');
+    const introSeconds = 69 / 24;
+    const labels = Array.from(title.children, node => node.textContent);
+    const typed = document.createElement('span');
+    typed.className = 'metro-typed';
+    typed.setAttribute('aria-hidden', 'true');
+    const ink = document.createTextNode('');
+    const rest = document.createElement('i');
+    typed.append(ink, rest);
+    title.append(typed);
+    let frame, enabled = false, lastIndex = -1, lastLength = -1;
+    const draw = () => {
+      if (!enabled) return;
+      const time = Math.max(0, film.currentTime - introSeconds);
+      const index = Math.min(labels.length - 1, Math.floor(time / 5));
+      const label = labels[index];
+      const phase = time % 5;
+      const fraction = Math.max(0, Math.min(1, phase / .95, (5 - phase) / .32));
+      const length = Math.ceil(label.length * fraction);
+      if (index !== lastIndex || length !== lastLength) {
+        ink.data = label.slice(0, length);
+        rest.textContent = label.slice(length);
+        lastIndex = index;
+        lastLength = length;
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    const stop = () => {
+      enabled = false;
+      cancelAnimationFrame(frame);
+      film.pause();
+      title.classList.remove('is-typing');
+    };
+    const start = () => {
+      stop();
+      if (this.motionPreference.matches) return;
+      title.classList.add('is-typing');
+      ink.data = '';
+      rest.textContent = labels[0];
+      lastIndex = -1;
+      enabled = true;
+      film.play().catch(stop);
+      draw();
+    };
+    const repeatDirections = () => {
+      if (!enabled) return;
+      film.currentTime = introSeconds;
+      film.play().catch(stop);
+    };
+    film.addEventListener('ended', repeatDirections);
+    this.motionPreference.addEventListener('change', start);
+    start();
+    this.stopDirections = () => {
+      stop();
+      typed.remove();
+      film.removeEventListener('ended', repeatDirections);
+      this.motionPreference.removeEventListener('change', start);
+    };
+  }
   componentWillUnmount() {
+    this.cardHover.abort();
+    this.cardResize.disconnect();
+    this.stopDirections();
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
@@ -87,15 +195,15 @@ class Component extends PageLogic {
       if (!el) return;
       var rc = el.getBoundingClientRect();
       var hp = Math.max(0, Math.min(1, -rc.top / Math.max(1, rc.height - h)));
+      const scrolled = Math.max(0, window.scrollY);
+      const tone = Math.min(1, scrolled / (h * .48));
+      el.style.setProperty('--task-tone', tone.toFixed(3));
+      el.style.setProperty('--hero-visibility', tone >= 1 ? 'hidden' : 'visible');
+      if (tone > 0 && rc.bottom > 0) self.updateTaskWindows();
       self.svDraw(hp);
       var coE = document.getElementById('company'); if (coE && !self.coStart && coE.getBoundingClientRect().top < h * 0.7) { self.coStart = 1; var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1600); self.setState({ coK: 1 - Math.pow(1 - k, 3) }); if (k < 1) requestAnimationFrame(tick); })(t0); }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) self.setState({ rtOn: true }); }
       var rw = document.getElementById('rmWrap'); if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))); rm = Math.round(rm * 400) / 400; if (rm !== self.state.rm) self.setState({ rm: rm }); }
-      var v = document.getElementById('etVideo');
-      if (v && v.duration && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        var t = Math.max(0, Math.min(1, (hp - 0.04) / 0.8)) * (v.duration - 0.05);
-        if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
-      }
       var st = document.getElementById('svcStack'), sp = 0;
       if (st) { var rs = st.getBoundingClientRect(); sp = Math.max(0, Math.min(1, (84 - rs.top) / Math.max(1, rs.height - h + 84))); }
       var rl = document.getElementById('abReelSec'), rp = 0;
@@ -128,7 +236,7 @@ class Component extends PageLogic {
     function r(n) { return Math.round(n * 1000) / 1000; }
     function op(a, b, c, d) { return cl((hp - a) / (b - a)) * (1 - cl((hp - c) / (d - c))); }
     function st(o, dir) { return 'opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 26 * dir) + 'px); pointer-events: ' + (o > 0.5 ? 'auto' : 'none') + ';'; }
-    var o1 = 1 - cl((hp - 0.8) / 0.12), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
+    var o1 = 1 - cl(Math.max(0, window.scrollY) / (window.innerHeight * .42)), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
     var act = hp < 0.27 ? 0 : (hp < 0.66 ? 1 : 2);
     var fr = Math.round(cl(hp / 0.9) * 80) + 1;
     var selfV = this; requestAnimationFrame(function () { selfV.svDraw(selfV.state.hp || 0); });

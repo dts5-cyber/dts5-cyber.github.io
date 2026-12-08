@@ -413,11 +413,11 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 .exN{position:absolute;left:22px;top:20px;font-size:13px;letter-spacing:.14em;color:#F19E65}
 .exBody{position:absolute;left:18px;right:16px;bottom:24px;display:flex;flex-direction:column;gap:14px}
 .exBody h3{margin:0;font-size:clamp(18px,1.35vw,22px);line-height:1.15;font-weight:500;letter-spacing:-.015em;text-shadow:0 2px 14px rgba(0,0,0,.8);transition:font-size .5s cubic-bezier(.2,.7,0,1)}
-.exC.on .exBody{left:clamp(26px,2.6vw,44px);bottom:clamp(26px,4vh,44px);right:auto;width:min(30vw,460px)}
+.exC.on .exBody{left:clamp(26px,2.6vw,44px);bottom:clamp(26px,4vh,44px);right:clamp(26px,2.6vw,44px);width:auto;max-width:68ch}
 .exC.on .exBody h3{font-size:clamp(28px,2.5vw,42px);line-height:1.02;letter-spacing:-.03em}
 .exMore{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.7,0,1),opacity .35s}
 .exC.on .exMore{grid-template-rows:1fr;opacity:1;transition:grid-template-rows .6s cubic-bezier(.2,.7,0,1),opacity .5s .25s}
-.exMore p{margin:0 0 22px;font-size:16px;line-height:1.5;color:rgba(244,243,239,.75);max-width:36ch}
+.exMore p{margin:0 0 22px;font-size:16px;line-height:1.5;color:rgba(244,243,239,.75);max-width:60ch}
 .exBtn{display:inline-flex;align-items:center;gap:16px;height:52px;padding:0 6px 0 22px;border-radius:999px;border:0;background:linear-gradient(135deg,#F7B583,#E58A50);color:#0B0B0C;font:500 16px 'Onest',sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(241,158,101,.3);transition:box-shadow .3s,transform .3s;white-space:nowrap}
 .exBtn i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(11,11,12,.88);color:#F7B583}
 .exBtn i svg{transition:transform .4s cubic-bezier(.2,.7,0,1)}
@@ -433,7 +433,7 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 .exFull{display:none}
 .exC:not(.on) .exBody h3{font-size:clamp(14px,1.05vw,18px);letter-spacing:-.01em;text-shadow:0 0 18px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.8)}
 .exC.on .exShort{display:none}
-.exC.on .exFull{display:block;max-width:15ch}
+.exC.on .exFull{display:block;text-wrap:balance}
 .exBtnF{font-family:inherit;cursor:pointer;height:52px;padding:0 22px}
 @media (max-width: 1100px){.exC .exShort{display:none}.exC .exFull{display:block}}
 
@@ -507,6 +507,78 @@ footer nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 16px
 footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 }
 /* /mobile-fix */
+
+/* One service name, followed by the rotating areas of work. */
+.svC1 { --metro-display:clamp(36px,3.5vw,60px); --metro-label:clamp(15px,1.3vw,20px); }
+.svC1 .metro-name { position:relative; margin:0; max-width:none!important; font-size:var(--metro-label)!important; line-height:1.2; font-weight:500; }
+.metro-name span { display:block; }
+.metro-directions { display:grid; margin:0; font-size:var(--metro-display); line-height:1.02; letter-spacing:-.045em; font-weight:500; overflow-wrap:break-word; }
+.metro-directions span { grid-area:1/1; visibility:hidden; }
+.metro-directions span:first-child { visibility:visible; }
+.svC1 .metro-detail { margin:0; max-width:48ch; }
+.svC1 a.metro-detail { align-self:flex-start; }
+@media(max-width:767px){.svC1 { --metro-display:clamp(28px,7.8vw,34px); }}
+@media(prefers-reduced-motion:no-preference){
+  .metro-name span { animation:metro-name-settle .85s cubic-bezier(.2,.7,.2,1) 2.4s both; }
+  .svC1 .crumb,.svC1 .metro-detail,.svHint { animation:metro-details-in .65s ease 2.85s both; }
+}
+@keyframes metro-name-settle {
+  from {font-size:var(--metro-display);line-height:1.02;letter-spacing:-.045em;transform:translateY(.5em)}
+  to {font-size:var(--metro-label);line-height:1.2;letter-spacing:0;transform:translateY(0)}
+}
+@keyframes metro-details-in {
+  from {visibility:hidden;opacity:0}
+  to {visibility:visible;opacity:1}
+}
+
+.metro-directions.is-typing > span { visibility:hidden; }
+.metro-directions.is-typing .metro-typed { visibility:visible; }
+.metro-typed i { visibility:hidden; font-style:normal; }
+
+
+#hero.svH {height:auto;}
+#hero .svStage::after {content:'';position:absolute;inset:0;pointer-events:none;background:rgba(10,10,12,.36);backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1);opacity:var(--task-tone,0);clip-path:var(--task-mask,none);}
+#hero .svC1 {visibility:var(--hero-visibility,visible);}
+#metro-tasks {position:relative;z-index:3;box-sizing:border-box;min-height:100vh;display:grid;align-content:center;gap:clamp(28px,5vh,58px);padding:100px 4vw 72px;color:#f4f3ef;}
+#metro-tasks h2 {font-size:clamp(26px,2.8vw,48px);line-height:1.04;letter-spacing:-.045em;font-weight:500;margin:0;text-wrap:balance;}
+.metro-task-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.metro-task-grid article {display:flex;flex-direction:column;gap:12px;padding:clamp(22px,2.3vw,38px);background:linear-gradient(165deg,rgba(12,12,13,.55),rgba(12,12,13,.84));border:1px solid rgba(244,243,239,.19);border-radius:20px;color:#f4f3ef;}
+.metro-task-grid svg {width:50px;height:50px;margin-bottom:8px;}
+.metro-task-grid h3 {margin:0;font-weight:500;font-size:clamp(23px,2vw,34px);letter-spacing:-.03em;line-height:1.12;}
+.metro-task-grid p {margin:0;font-size:16px;line-height:1.45;}
+@media(max-width:850px){.metro-task-grid article{display:grid;grid-template-columns:36px 1fr;align-items:center;padding:18px;gap:10px 14px}.metro-task-grid svg{width:36px;height:36px;margin:0}.metro-task-grid p{grid-column:1/-1}.metro-task-grid h3{font-size:22px}}
+#services + .abSeam {margin-top:0;}
+@media(max-width:850px){.metro-task-grid {grid-template-columns:1fr;}#metro-tasks{padding:88px 16px 40px;}}
+.zzSec{position:relative;isolation:isolate;padding:4vh 4vw 16vh;overflow:hidden}
+.zzSec::before{content:'';position:absolute;inset:0;z-index:-2;background:url(../../assets/metrology_about.webp) 50% 40%/cover no-repeat;filter:saturate(.9)}
+.zzSec::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0D0D0E 0%,rgba(13,13,14,.62) 18%,rgba(13,13,14,.5) 55%,rgba(13,13,14,.7) 82%,#0D0D0E 100%),linear-gradient(90deg,rgba(8,8,9,.75) 0%,rgba(8,8,9,.2) 45%,rgba(8,8,9,0) 70%)}
+.zzGrid{--cw:clamp(260px,21vw,340px);--ch:calc(var(--cw) * .8);--g:clamp(24px,2.2vw,40px);display:grid;grid-template-columns:minmax(0,1fr) var(--cw) var(--cw) minmax(0,.4fr);grid-template-rows:repeat(3,calc((var(--ch) + var(--g)) / 2)) var(--ch);column-gap:var(--g);row-gap:0}
+.zzHead{grid-column:1;grid-row:1/-1;display:flex;flex-direction:column;gap:20px;padding:0 3vw 0 0;align-self:center;max-width:520px}
+.zzS1{grid-column:2;grid-row:1}.zzS2{grid-column:3;grid-row:2}.zzS3{grid-column:2;grid-row:3}.zzS4{grid-column:3;grid-row:4}
+.zzS1,.zzS2,.zzS3,.zzS4{align-self:start}
+.zzS{position:relative;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;min-height:var(--ch);padding:clamp(20px,1.6vw,26px);border:1px solid rgba(244,243,239,.14);border-radius:20px;background:rgba(12,12,13,.5);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);transition:border-color .5s,box-shadow .5s,background .5s}
+.zzTop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto}
+.zzDot{position:relative;display:grid;place-items:center;width:52px;height:52px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(244,243,239,.14);background:radial-gradient(circle at 50% 35%,#1C1C1E,#0E0E0F 70%);color:rgba(244,243,239,.55);transition:border-color .5s,color .5s,box-shadow .5s,background .5s}
+.zzDot::after{content:'';position:absolute;inset:-1px;border-radius:999px;border:1px solid #F19E65;opacity:0;pointer-events:none}
+.zzNo{font-size:clamp(36px,3vw,56px);line-height:.9;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#F1AD7D;transition:color .5s}
+.zzS h3{margin:0;font-size:clamp(19px,1.45vw,24px);line-height:1.06;font-weight:500;letter-spacing:-.025em;color:#F4F3EF;transition:color .5s}
+.zzS p{margin:0;font-size:15px;line-height:1.45;max-width:34ch;color:rgba(244,243,239,.78);opacity:1;transition:opacity .5s}
+@media (max-width: 1100px){
+ .zzGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:12px}
+ .zzHead{grid-column:1/-1;grid-row:auto;padding:0 0 2vh}
+ .zzS1,.zzS2,.zzS3,.zzS4{grid-column:auto;grid-row:auto}
+ .zzS{height:auto;min-height:200px}.zzS1,.zzS2,.zzS3,.zzS4{align-self:stretch}
+}
+@media (max-width: 767px){.zzSec{padding:64px 16px 80px}.zzGrid{grid-template-columns:minmax(0,1fr)}.zzS{min-height:0;height:auto}.zzTop{margin-bottom:12px}}
+.zzSec{padding-top:12vh;scroll-margin-top:84px}.zzSec + #faq{margin-top:clamp(64px,10vh,112px)}
+.xpVid{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:22% 50%;opacity:0;transition:opacity .5s ease;pointer-events:none}
+@media (min-width: 1101px) and (hover: hover){
+ #xsGrid{display:flex!important}
+ #xsGrid .xp{flex:1 1 0;min-width:0;transition:flex-grow .7s cubic-bezier(.2,.7,0,1),border-color .3s}
+ #xsGrid .xp:is(:hover,:focus-visible){flex-grow:1.9}
+}
+@media (prefers-reduced-motion: reduce){.xpVid{display:none}#xsGrid .xp{transition:none}}
+.xpVid.is-playing{opacity:1}
 </style>
 </helmet>
 <div style="width: 100%; min-width: 1024px; background: #0D0D0E; position: relative;">
@@ -526,17 +598,39 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </header>
 
 <!-- A · ATTENTION: первый экран -->
-<section id="hero" class="svH" aria-label="Метрологическая служба: первый экран"><div class="svPin"><div class="svStage" style="background-image: url(../../assets/metrology_hero_poster.webp);"><video id="etVideo" class="svVid" src="../../assets/metrology_hero.mp4" poster="../../assets/metrology_hero_poster.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Метрологическая служба</nav><span class="aida up" style="animation-delay: .2s"><b>A</b>Attention · первый экран</span><h1 style="margin: 0; font-size: clamp(40px, 4.3vw, 72px); line-height: .98; font-weight: 500; letter-spacing: -.045em;" aria-label="Метрологическое обеспечение, экспертиза и цифровые сервисы для промышленности"><span class="wd"><span style="animation-delay: 0.30s">Метрологическое</span></span> <span class="wd"><span style="animation-delay: 0.36s">обеспечение,</span></span> <span class="wd"><span style="animation-delay: 0.42s">экспертиза</span></span> <span class="wd"><span style="animation-delay: 0.48s">и</span></span> <span class="wd"><span style="animation-delay: 0.54s">цифровые</span></span> <span class="wd"><span style="animation-delay: 0.60s">сервисы</span></span> <span class="wd"><span style="animation-delay: 0.66s">для</span></span> <span class="wd"><span style="animation-delay: 0.72s">промышленности</span></span></h1><p class="lead up" style="max-width: 48ch; animation-delay: .85s">Метрологическая служба Госкорпорации «Ростех» создана в 2021 году. Головная организация — АО «РТ-Техприёмка».</p><div class="up" style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 1vh; animation-delay: 1s;"><a href="#contact" class="btnF">Оставить заявку<span aria-hidden="true">→</span></a></div><div class="up" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3vh; animation-delay: 1.2s;"><span style="height: 32px; padding: 0 12px; border: 1px solid rgba(244,243,239,.25); border-radius: 4px; display: inline-flex; align-items: center; font-size: 14px; color: rgba(244,243,239,.75);">Метрологическая экспертиза</span><span style="height: 32px; padding: 0 12px; border: 1px solid rgba(244,243,239,.25); border-radius: 4px; display: inline-flex; align-items: center; font-size: 14px; color: rgba(244,243,239,.75);">Аттестация ИО</span><span style="height: 32px; padding: 0 12px; border: 1px solid rgba(244,243,239,.25); border-radius: 4px; display: inline-flex; align-items: center; font-size: 14px; color: rgba(244,243,239,.75);">Мониторинг ОЕИ</span><span style="height: 32px; padding: 0 12px; border: 1px solid rgba(244,243,239,.25); border-radius: 4px; display: inline-flex; align-items: center; font-size: 14px; color: rgba(244,243,239,.75);">Цифровые сервисы</span></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
-
-<!-- I · INTEREST: о компании -->
-<section class="abSeam" style="padding: 0 4vw 0;">
-<sc-if value="{{abScene}}" hint-placeholder-val="{{ true }}"><div id="abSceneSec" style="position: relative; height: 300vh;"><div style="position: sticky; top: 0; height: 100vh; margin: 0 -4vw; padding: 0; box-sizing: border-box; z-index: 1; pointer-events: none; {{asBg}}"><div style="{{asPanel}}"><div class="abp sBg" style="{{asPhoto}}"></div><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,8,9,.2) 0%, rgba(8,8,9,.05) 30%, rgba(8,8,9,.88) 100%), linear-gradient(90deg, rgba(8,8,9,.62) 0%, rgba(8,8,9,.25) 55%, rgba(8,8,9,0) 100%); {{asFade}}"></div><div style="position: absolute; left: clamp(24px, 2.8vw, 48px); right: clamp(24px, 2.8vw, 48px); top: clamp(24px, 3vh, 40px); {{asFade}}"><span class="eyebrow">О службе</span></div><div style="position: absolute; left: clamp(24px, 2.8vw, 48px); right: clamp(24px, 2.8vw, 48px); bottom: clamp(26px, 4vh, 48px); display: flex; flex-direction: column; gap: 3vh;"><h2 style="{{asH}}">От единой технической политики до <span class="cu">цифровых сервисов</span></h2></div></div><div style="position: absolute; left: calc(50% + 8px); right: 4vw; top: calc(84px + 2.4vh); bottom: 3vh; display: flex; flex-direction: column; gap: 16px; pointer-events: auto;"><article class="asCard" style="{{asK0}}"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 2.4vh 26px 2vh;"><h3 style="margin: 0; font-size: clamp(22px, 1.8vw, 32px); line-height: 1.06; font-weight: 500; letter-spacing: -.025em; max-width: 24ch;">Единая техническая политика</h3><span style="font-size: 14px; color: rgba(244,243,239,.5); padding-top: .4em;">01</span></div><div style="border-top: 1px solid #2C2C2E; padding: 2vh 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; flex: 1; min-height: 0;"><p style="margin: 0; font-size: 16px; line-height: 1.5; color: rgba(244,243,239,.72); max-width: 44ch;">Обеспечиваем единую политику в области обеспечения единства измерений для организаций Госкорпорации «Ростех».</p><div style="height: clamp(64px, 11vh, 120px); aspect-ratio: 1; flex-shrink: 0;"><svg aria-hidden="true" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round"><circle cx="48" cy="48" r="31" fill="#D99D65" fill-opacity=".07" stroke="#D99D65" stroke-width="2.4"/><circle cx="48" cy="48" r="20" stroke="#A36A44" stroke-width="1.8" stroke-dasharray="2 4"/><circle cx="48" cy="48" r="9" stroke="#D99D65" stroke-width="2.4"/><path d="M48 11v13m0 48v13M11 48h13m48 0h13" stroke="#C68A57" stroke-width="1.8"/><circle cx="48" cy="48" r="2.6" fill="#D99D65"/></svg></div></div></article><article class="asCard" style="{{asK1}}"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 2.4vh 26px 2vh;"><h3 style="margin: 0; font-size: clamp(22px, 1.8vw, 32px); line-height: 1.06; font-weight: 500; letter-spacing: -.025em; max-width: none; white-space: nowrap;">Более 370 метрологических служб</h3><span style="font-size: 14px; color: rgba(244,243,239,.5); padding-top: .4em;">02</span></div><div style="border-top: 1px solid #2C2C2E; padding: 2vh 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; flex: 1; min-height: 0;"><p style="margin: 0; font-size: 16px; line-height: 1.5; color: rgba(244,243,239,.72); max-width: 44ch;">Координируем работу метрологических служб организаций Ростеха, выпускающих продукцию гражданского и двойного назначения.</p><div style="height: clamp(64px, 11vh, 120px); aspect-ratio: 1; flex-shrink: 0;"><svg aria-hidden="true" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round"><path d="M48 23v12m0 26v12M26 35l11 6.5m22 13L70 61m0-26-11 6.5m-22 13L26 61" stroke="#C68A57" stroke-width="1.8"/><g fill="#D99D65" fill-opacity=".12" stroke="#D99D65" stroke-width="2.2"><circle cx="48" cy="48" r="13"/><circle cx="48" cy="16" r="7"/><circle cx="76" cy="31" r="7"/><circle cx="76" cy="65" r="7"/><circle cx="48" cy="80" r="7"/><circle cx="20" cy="65" r="7"/><circle cx="20" cy="31" r="7"/></g><circle cx="48" cy="48" r="3.6" fill="#D99D65"/></svg></div></div></article><article class="asCard" style="{{asK2}}"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 2.4vh 26px 2vh;"><h3 style="margin: 0; font-size: clamp(22px, 1.8vw, 32px); line-height: 1.06; font-weight: 500; letter-spacing: -.025em; max-width: 24ch;">Подтверждённые компетенции</h3><span style="font-size: 14px; color: rgba(244,243,239,.5); padding-top: .4em;">03</span></div><div style="border-top: 1px solid #2C2C2E; padding: 2vh 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; flex: 1; min-height: 0;"><p style="margin: 0; font-size: 16px; line-height: 1.5; color: rgba(244,243,239,.72); max-width: 44ch;">Компетенции в аттестации испытательного оборудования подтверждены экспертным заключением Главного научного метрологического центра Минобороны РФ.</p><div style="height: clamp(64px, 11vh, 120px); aspect-ratio: 1; flex-shrink: 0;"><svg aria-hidden="true" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m48 14 28 11v19c0 17-10 31-28 39-18-8-28-22-28-39V25l28-11Z" fill="#D99D65" fill-opacity=".12" stroke="#D99D65" stroke-width="2.4"/><path d="m48 23 20 8v13c0 12-7 23-20 30-13-7-20-18-20-30V31l20-8Z" stroke="#A36A44" stroke-width="1.8"/><path d="m37 47 8 8 15-16" stroke="#D99D65" stroke-width="2.4"/></svg></div></div></article></div></div></div></sc-if>
-<div aria-hidden="true" style="visibility: hidden; display: flex; align-items: center; gap: 28px; margin-top: 8vh; padding: 3.2vh 0; border-top: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E;"><img src="../../assets/logo_white.png" alt="Ростех Техприёмка" style="height: 34px; width: auto; flex-shrink: 0;"><p style="margin: 0; font-size: 17px; line-height: 1.45; color: rgba(244,243,239,.78); max-width: 70ch;">Головная организация Метрологической службы — АО «РТ-Техприёмка» Госкорпорации «Ростех».</p></div>
-</section>
+<section id="hero" class="svH" aria-label="Метрологическая служба: первый экран"><div class="svPin"><div class="svStage" style="background-image: url(../../assets/metrology_kling.webp);"><video id="etVideo" class="svVid" src="../../assets/metrology-hero-montage.mp4" poster="../../assets/metrology_kling.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Метрологическая служба</nav><h1 class="metro-name"><span>Метрологическая служба Госкорпорации «Ростех»</span></h1><p class="metro-directions"><span style="--step:0">Аттестация испытательного оборудования</span><span style="--step:1">Метрологическая экспертиза технической документации</span><span style="--step:2">Мониторинг состояния системы обеспечения единства измерений</span><span style="--step:3">Цифровые сервисы для метрологии</span></p><p class="lead metro-detail">Помогаем предприятиям готовиться к испытаниям, проверять техническую документацию и планировать метрологическое обеспечение производства.</p><a href="#contact" class="btnF metro-detail">Оставить заявку<span aria-hidden="true">→</span></a></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div><section id="metro-tasks" aria-labelledby="metro-tasks-title">
+<h2 id="metro-tasks-title">Комплексный подход в решении <span class="cu">точных задач</span></h2>
+<div class="metro-task-grid">
+<article><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round">
+  <circle cx="48" cy="48" r="31" fill="#D99D65" fill-opacity=".07" stroke="#D99D65" stroke-width="2.4"/>
+  <circle cx="48" cy="48" r="20" stroke="#A36A44" stroke-width="1.8" stroke-dasharray="2 4"/>
+  <circle cx="48" cy="48" r="9" stroke="#D99D65" stroke-width="2.4"/>
+  <path d="M48 11v13m0 48v13M11 48h13m48 0h13" stroke="#C68A57" stroke-width="1.8"/>
+  <circle cx="48" cy="48" r="2.6" fill="#D99D65"/>
+</svg><h3>Работаем по всей<br>России</h3><p>Формат зависит от задачи: документацию передают на экспертизу, для аттестации специалисты выезжают к оборудованию, а для мониторинга собирают сведения по подразделениям.</p></article>
+<article><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m48 14 28 11v19c0 17-10 31-28 39-18-8-28-22-28-39V25l28-11Z" fill="#D99D65" fill-opacity=".12" stroke="#D99D65" stroke-width="2.4"/>
+  <path d="m48 23 20 8v13c0 12-7 23-20 30-13-7-20-18-20-30V31l20-8Z" stroke="#A36A44" stroke-width="1.8"/>
+  <path d="m37 47 8 8 15-16" stroke="#D99D65" stroke-width="2.4"/>
+</svg><h3>Опыт Метрологической службы Ростеха</h3><p>Вашей задачей займутся специалисты «РТ-Техприёмки». Компания координирует работу метрологических служб предприятий Ростеха и помогает им применять единые требования к точности измерений.</p></article>
+<article><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round">
+  <path d="M48 23v12m0 26v12M26 35l11 6.5m22 13L70 61m0-26-11 6.5m-22 13L26 61" stroke="#C68A57" stroke-width="1.8"/>
+  <g fill="#D99D65" fill-opacity=".12" stroke="#D99D65" stroke-width="2.2">
+    <circle cx="48" cy="48" r="13"/>
+    <circle cx="48" cy="16" r="7"/>
+    <circle cx="76" cy="31" r="7"/>
+    <circle cx="76" cy="65" r="7"/>
+    <circle cx="48" cy="80" r="7"/>
+    <circle cx="20" cy="65" r="7"/>
+    <circle cx="20" cy="31" r="7"/>
+  </g>
+  <circle cx="48" cy="48" r="3.6" fill="#D99D65"/>
+</svg><h3>Сопровождаем до результата</h3><p>По итогам экспертизы разбираем замечания к документации, после аттестации передаём итоговые документы, по результатам мониторинга показываем, где подразделениям требуется дополнительное оснащение.</p></article>
+</div></section></section>
 
 <!-- I · INTEREST: что делаем -->
 <section id="services" style="padding: 10vh 0 0;">
-<div style="display: flex; justify-content: space-between; align-items: end; gap: 4vw; padding: 0 4vw; margin-bottom: 4vh;"><div style="display: flex; flex-direction: column; gap: 3vh;"><span class="aida"><b>I</b>Interest · направления деятельности</span></div></div><div class="exRow" role="list" lang="ru"><div class="{{exC0}}" role="listitem" tabindex="0" onMouseEnter="{{exHov0}}" onFocus="{{exHov0}}" onClick="{{exHov0}}"><div class="exBg" style="background-image: url(../../assets/quality_svc1.webp); background-position: 62% 50%;" aria-hidden="true"></div><span class="exN">01</span><div class="exBody"><h3><span class="exFull">Метрологическая экспертиза технической документации</span><span class="exShort" aria-hidden="true">Экспертиза</span></h3><div class="exMore"><div class="exIn"><p>Проводим проверку технической документации на соответствие требований к измерениям, точности и методам контроля. Помогаем выявить противоречия и риски до запуска изделия, испытаний или серийного производства.</p><button type="button" class="btnF exBtnF" onClick="{{mdOpen0}}">Оставить заявку<span aria-hidden="true">→</span></button></div></div></div></div><div class="{{exC1}}" role="listitem" tabindex="0" onMouseEnter="{{exHov1}}" onFocus="{{exHov1}}" onClick="{{exHov1}}"><div class="exBg" style="background-image: url(../../assets/etalon_svc2.webp); background-position: 70% 50%;" aria-hidden="true"></div><span class="exN">02</span><div class="exBody"><h3><span class="exFull">Аттестация испытательного оборудования</span><span class="exShort" aria-hidden="true">Аттестация ИО</span></h3><div class="exMore"><div class="exIn"><p>Оцениваем пригодность испытательного оборудования для воспроизведения заданных условий и получения достоверных результатов.</p><button type="button" class="btnF exBtnF" onClick="{{mdOpen1}}">Оставить заявку<span aria-hidden="true">→</span></button></div></div></div></div><div class="{{exC2}}" role="listitem" tabindex="0" onMouseEnter="{{exHov2}}" onFocus="{{exHov2}}" onClick="{{exHov2}}"><div class="exBg" style="background-image: url(../../assets/quality_svc2.webp); background-position: 66% 50%;" aria-hidden="true"></div><span class="exN">03</span><div class="exBody"><h3><span class="exFull">Мониторинг состояния системы обеспечения единства измерений</span><span class="exShort" aria-hidden="true">Мониторинг</span></h3><div class="exMore"><div class="exIn"><p>Собираем и анализируем данные о состоянии метрологического обеспечения на предприятиях. Это позволяет видеть состав и потребность в оборудовании, уровень готовности подразделений, зоны риска и приоритеты развития.</p><button type="button" class="btnF exBtnF" onClick="{{mdOpen2}}">Оставить заявку<span aria-hidden="true">→</span></button></div></div></div></div></div>
+<div style="display: flex; justify-content: space-between; align-items: end; gap: 4vw; padding: 0 4vw; margin-bottom: 4vh;"><div style="display: flex; flex-direction: column; gap: 3vh;"><span class="aida"><b>I</b>Interest · направления деятельности</span></div></div><div class="exRow" role="list" lang="ru"><div class="{{exC0}}" role="listitem" tabindex="0" onMouseEnter="{{exHov0}}" onFocus="{{exHov0}}" onClick="{{exHov0}}"><div class="exBg" style="background-image: url(../../assets/metrology-documentation.webp); background-position: 62% 50%;" aria-hidden="true"></div><span class="exN">01</span><div class="exBody"><h3><span class="exFull">Метрологическая экспертиза технической документации</span><span class="exShort" aria-hidden="true">Экспертиза</span></h3><div class="exMore"><div class="exIn"><p>Проводим проверку технической документации на соответствие требований к измерениям, точности и методам контроля. Помогаем выявить противоречия и риски до запуска изделия, испытаний или серийного производства.</p><button type="button" class="btnF exBtnF" onClick="{{mdOpen0}}">Оставить заявку<span aria-hidden="true">→</span></button></div></div></div></div><div class="{{exC1}}" role="listitem" tabindex="0" onMouseEnter="{{exHov1}}" onFocus="{{exHov1}}" onClick="{{exHov1}}"><div class="exBg" style="background-image: url(../../assets/metrology-attestation.webp); background-position: 62% 50%;" aria-hidden="true"></div><span class="exN">02</span><div class="exBody"><h3><span class="exFull">Аттестация испытательного оборудования</span><span class="exShort" aria-hidden="true">Аттестация ИО</span></h3><div class="exMore"><div class="exIn"><p>Оцениваем пригодность испытательного оборудования для воспроизведения заданных условий и получения достоверных результатов.</p><button type="button" class="btnF exBtnF" onClick="{{mdOpen1}}">Оставить заявку<span aria-hidden="true">→</span></button></div></div></div></div><div class="{{exC2}}" role="listitem" tabindex="0" onMouseEnter="{{exHov2}}" onFocus="{{exHov2}}" onClick="{{exHov2}}"><div class="exBg" style="background-image: url(../../assets/metrology-monitoring.webp); background-position: 38% 50%;" aria-hidden="true"></div><span class="exN">03</span><div class="exBody"><h3><span class="exFull">Мониторинг состояния системы обеспечения единства измерений</span><span class="exShort" aria-hidden="true">Мониторинг</span></h3><div class="exMore"><div class="exIn"><p>Собираем и анализируем данные о состоянии метрологического обеспечения на предприятиях. Это позволяет видеть состав и потребность в оборудовании, уровень готовности подразделений, зоны риска и приоритеты развития.</p><button type="button" class="btnF exBtnF" onClick="{{mdOpen2}}">Оставить заявку<span aria-hidden="true">→</span></button></div></div></div></div></div>
 
 </section>
 
@@ -548,6 +642,8 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 
 
 
+
+<section id="work-steps" class="zzSec" aria-labelledby="work-title"><div class="zzGrid"><div class="zzHead"><h2 class="h2" id="work-title">Как мы <span class="cu">работаем</span></h2><a class="btnF" style="align-self:flex-start" href="#contact">Обсудить задачу <span aria-hidden="true">→</span></a></div><article class="zzS zzS1"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="zzNo">01</span></div><h3>Анализируем вашу задачу</h3><p>Уточняем, какой результат нужен предприятию, изучаем исходные материалы и предлагаем порядок действий.</p></article><article class="zzS zzS2"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></span><span class="zzNo">02</span></div><h3>Согласуем план работ</h3><p>Вместе с вами определяем объём и сроки. Уточняем, какие документы и оборудование нужно подготовить.</p></article><article class="zzS zzS3"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 19h18M5 15l4-6 4 3 6-8"/><circle cx="9" cy="9" r="1.5"/></svg></span><span class="zzNo">03</span></div><h3>Проводим оценку</h3><p>В зависимости от задачи проверяем техническую документацию, проводим аттестацию оборудования или анализируем данные предприятия.</p></article><article class="zzS zzS4"><div class="zzTop"><span class="zzDot" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h10l4 4v14H5zM14 3v5h5m-11 6 3 3 5-6"/></svg></span><span class="zzNo">04</span></div><h3>Передаём документы и консультируем</h3><p>Оформляем результаты, обсуждаем выводы и отвечаем на вопросы, которые возникают при их применении.</p></article></div></section>
 
 <!-- A · ACTION: частые вопросы -->
 <section id="faq" style="padding: 0 4vw 16vh;">
@@ -603,7 +699,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 
 <!-- КРОСС-ПРОДАЖИ: решения других направлений -->
 <section id="xsell" style="min-height: calc(100vh - 84px); box-sizing: border-box; padding: 7vh 4vw 6vh; border-top: 1px solid #2C2C2E; display: flex; flex-direction: column;">
-<div class="mCol" style="display: flex; justify-content: space-between; align-items: center; gap: 4vw; margin-bottom: 4vh;"><div style="display: flex; flex-direction: column; gap: 2vh;"><span class="aida">РТ-Техприёмка · другие направления</span></div><a href="#" class="ctaC"><span class="ctaC-t">Все решения для бизнеса</span><span class="ctaC-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></a></div><sc-if value="{{xsBento}}" hint-placeholder-val="{{ false }}"><div id="xsGrid" style="flex: 1; min-height: 52vh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px;"><a href="#" class="xb xb-st" style="{{xsC0}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(220,230,245,.7);">Автоматизация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #F4F3EF;">Задумались над автоматизацией производства?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#9DB4FF" stroke-width="1.6"><path d="M14 106h52M26 106V94h28v12"/><circle cx="40" cy="86" r="8"/><path d="M44 79 70 46"/><circle cx="72" cy="42" r="6"/><path d="M76 38l22-8M98 30l8 8M98 30l4-10"/><path d="M40 86 22 60" stroke-dasharray="3 5" opacity=".6"/><circle cx="86" cy="86" r="16" stroke-dasharray="3 5" opacity=".5"/></svg></div></div></a><a href="Quality.dc.html" class="xb xb-sv" style="{{xsC1}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(13,13,14,.6);">Сертификация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #0D0D0E;">Нужно сертифицировать продукцию? Экологическое сопровождение?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#3A4048" stroke-width="1.6"><circle cx="60" cy="52" r="32"/><circle cx="60" cy="52" r="24" stroke-dasharray="3 5" opacity=".6"/><path d="M47 52l9 9 17-18"/><path d="M42 80l-8 30 14-8 10 12 4-30M78 80l8 30-14-8-10 12"/></svg></div></div></a><a href="Supply.dc.html" class="xb xb-c" style="{{xsC2}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.7);">Снабжение</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #F4F3EF;">Ищете партнёра по поставке металлопроката и оборудования?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#FFD190" stroke-width="1.6"><path d="M18 86a42 42 0 1 1 84 0"/><path d="M26 86a34 34 0 0 1 68 0" stroke-dasharray="3 5" opacity=".6"/><path d="M60 86 82 56"/><circle cx="60" cy="86" r="5"/><path d="M24 64l6 3M38 48l4 5M60 42v6M82 48l-4 5M96 64l-6 3"/><path d="M30 104h60"/></svg></div></div></a><a href="Etalon.dc.html" class="xb xb-bz" style="{{xsC3}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(240,226,200,.7);">Оборудование «Эталон»</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #F4F3EF;">Нужны датчики температуры и поверочное оборудование?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#E8C98E" stroke-width="1.6"><path d="M14 92h92M14 104h92M14 92v12M106 92v12"/><path d="M24 70h72M24 82h72M24 70v12M96 70v12"/><path d="M34 48h52M34 60h52M34 48v12M86 48v12"/><path d="M60 14v26M52 32l8 8 8-8" opacity=".8"/></svg></div></div></a><a href="Printing.dc.html" class="xb xb-l" style="{{xsC4}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(13,13,14,.6);">Полиграфия</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #0D0D0E;">Мерч, полиграфия на любой вкус!</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#B05A33" stroke-width="1.6"><path d="M38 22 20 32l8 18 8-4v52h48V46l8 4 8-18-18-10c-2 8-10 14-22 14S40 30 38 22z"/><path d="M48 64h24M48 74h16" stroke-dasharray="3 5" opacity=".7"/></svg></div></div></a></div></sc-if><sc-if value="{{xsPhoto}}" hint-placeholder-val="{{ false }}"><div id="xsGrid" style="flex: 1; min-height: 52vh; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 14px;"><a href="#" class="xp" style="{{xsC0}}"><div class="xp-bg xi1"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Автоматизация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Задумались над автоматизацией производства?</span></a><a href="Quality.dc.html" class="xp" style="{{xsC1}}"><div class="xp-bg xi2"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Сертификация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Нужно сертифицировать продукцию? Экологическое сопровождение?</span></a><a href="Supply.dc.html" class="xp" style="{{xsC2}}"><div class="xp-bg xi3"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Снабжение</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Ищете партнёра по поставке металлопроката и оборудования?</span></a><a href="Etalon.dc.html" class="xp" style="{{xsC3}}"><div class="xp-bg xi4"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Оборудование «Эталон»</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Нужны датчики температуры и поверочное оборудование?</span></a><a href="Printing.dc.html" class="xp" style="{{xsC4}}"><div class="xp-bg xi5"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Полиграфия</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Мерч, полиграфия на любой вкус!</span></a></div></sc-if><sc-if value="{{xsList}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 1vh;"><a href="#" class="xl"><span class="xl-n">01</span><span class="xl-t"><span class="xl-l">Автоматизация</span><span class="xl-q">Задумались над автоматизацией производства?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi1" aria-hidden="true"></span></a><a href="Quality.dc.html" class="xl"><span class="xl-n">02</span><span class="xl-t"><span class="xl-l">Сертификация</span><span class="xl-q">Нужно сертифицировать продукцию? Экологическое сопровождение?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi2" aria-hidden="true"></span></a><a href="Supply.dc.html" class="xl"><span class="xl-n">03</span><span class="xl-t"><span class="xl-l">Снабжение</span><span class="xl-q">Ищете партнёра по поставке металлопроката и оборудования?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi3" aria-hidden="true"></span></a><a href="Etalon.dc.html" class="xl"><span class="xl-n">04</span><span class="xl-t"><span class="xl-l">Оборудование «Эталон»</span><span class="xl-q">Нужны датчики температуры и поверочное оборудование?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi4" aria-hidden="true"></span></a><a href="Printing.dc.html" class="xl"><span class="xl-n">05</span><span class="xl-t"><span class="xl-l">Полиграфия</span><span class="xl-q">Мерч, полиграфия на любой вкус!</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi5" aria-hidden="true"></span></a></div></sc-if><div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 3vh;"><span class="cap" style="margin-right: 8px;">Ещё направления</span><a href="#" class="pill">Цифровизация и AI</a><a href="#" class="pill">Консалтинг</a><a href="#" class="pill">Контроль качества</a></div>
+<div class="mCol" style="display: flex; justify-content: space-between; align-items: center; gap: 4vw; margin-bottom: 4vh;"><div style="display: flex; flex-direction: column; gap: 2vh;"><span class="aida">РТ-Техприёмка · другие направления</span></div><a href="#" class="ctaC"><span class="ctaC-t">Все решения для бизнеса</span><span class="ctaC-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></a></div><sc-if value="{{xsBento}}" hint-placeholder-val="{{ false }}"><div id="xsGrid" style="flex: 1; min-height: 52vh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px;"><a href="#" class="xb xb-st" style="{{xsC0}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(220,230,245,.7);">Автоматизация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #F4F3EF;">Задумались над автоматизацией производства?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#9DB4FF" stroke-width="1.6"><path d="M14 106h52M26 106V94h28v12"/><circle cx="40" cy="86" r="8"/><path d="M44 79 70 46"/><circle cx="72" cy="42" r="6"/><path d="M76 38l22-8M98 30l8 8M98 30l4-10"/><path d="M40 86 22 60" stroke-dasharray="3 5" opacity=".6"/><circle cx="86" cy="86" r="16" stroke-dasharray="3 5" opacity=".5"/></svg></div></div></a><a href="Quality.dc.html" class="xb xb-sv" style="{{xsC1}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(13,13,14,.6);">Сертификация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #0D0D0E;">Нужно сертифицировать продукцию? Экологическое сопровождение?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#3A4048" stroke-width="1.6"><circle cx="60" cy="52" r="32"/><circle cx="60" cy="52" r="24" stroke-dasharray="3 5" opacity=".6"/><path d="M47 52l9 9 17-18"/><path d="M42 80l-8 30 14-8 10 12 4-30M78 80l8 30-14-8-10 12"/></svg></div></div></a><a href="Supply.dc.html" class="xb xb-c" style="{{xsC2}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.7);">Снабжение</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #F4F3EF;">Ищете партнёра по поставке металлопроката и оборудования?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#FFD190" stroke-width="1.6"><path d="M18 86a42 42 0 1 1 84 0"/><path d="M26 86a34 34 0 0 1 68 0" stroke-dasharray="3 5" opacity=".6"/><path d="M60 86 82 56"/><circle cx="60" cy="86" r="5"/><path d="M24 64l6 3M38 48l4 5M60 42v6M82 48l-4 5M96 64l-6 3"/><path d="M30 104h60"/></svg></div></div></a><a href="Etalon.dc.html" class="xb xb-bz" style="{{xsC3}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(240,226,200,.7);">Оборудование «Эталон»</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #F4F3EF;">Нужны датчики температуры и поверочное оборудование?</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#E8C98E" stroke-width="1.6"><path d="M14 92h92M14 104h92M14 92v12M106 92v12"/><path d="M24 70h72M24 82h72M24 70v12M96 70v12"/><path d="M34 48h52M34 60h52M34 48v12M86 48v12"/><path d="M60 14v26M52 32l8 8 8-8" opacity=".8"/></svg></div></div></a><a href="Printing.dc.html" class="xb xb-l" style="{{xsC4}}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(13,13,14,.6);">Полиграфия</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw;"><div style="flex: 1; min-width: 0;"><span style="display: block; max-width: 18ch; font-size: clamp(22px, 1.9vw, 34px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; color: #0D0D0E;">Мерч, полиграфия на любой вкус!</span></div><div style="width: clamp(64px, 9vh, 104px); aspect-ratio: 1; flex-shrink: 0;"><svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#B05A33" stroke-width="1.6"><path d="M38 22 20 32l8 18 8-4v52h48V46l8 4 8-18-18-10c-2 8-10 14-22 14S40 30 38 22z"/><path d="M48 64h24M48 74h16" stroke-dasharray="3 5" opacity=".7"/></svg></div></div></a></div></sc-if><sc-if value="{{xsPhoto}}" hint-placeholder-val="{{ false }}"><div id="xsGrid" style="flex: 1; min-height: 52vh; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 14px;"><a tabindex="0" href="#" class="xp" style="{{xsC0}}"><div class="xp-bg xi1"></div><video class="xpVid" src="../../assets/supply_xs_auto.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Автоматизация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Задумались над автоматизацией производства?</span></a><a href="Quality.dc.html" class="xp" style="{{xsC1}}"><div class="xp-bg xi2"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Сертификация</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Нужно сертифицировать продукцию? Экологическое сопровождение?</span></a><a href="Supply.dc.html" class="xp" style="{{xsC2}}"><div class="xp-bg xi3"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Снабжение</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Ищете партнёра по поставке металлопроката и оборудования?</span></a><a href="Etalon.dc.html" class="xp" style="{{xsC3}}"><div class="xp-bg xi4"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Оборудование «Эталон»</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Нужны датчики температуры и поверочное оборудование?</span></a><a href="Printing.dc.html" class="xp" style="{{xsC4}}"><div class="xp-bg xi5"></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;"><span style="font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75);">Полиграфия</span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></div><span style="display: block; font-size: clamp(20px, 1.55vw, 28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em;">Мерч, полиграфия на любой вкус!</span></a></div></sc-if><sc-if value="{{xsList}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 1vh;"><a href="#" class="xl"><span class="xl-n">01</span><span class="xl-t"><span class="xl-l">Автоматизация</span><span class="xl-q">Задумались над автоматизацией производства?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi1" aria-hidden="true"></span></a><a href="Quality.dc.html" class="xl"><span class="xl-n">02</span><span class="xl-t"><span class="xl-l">Сертификация</span><span class="xl-q">Нужно сертифицировать продукцию? Экологическое сопровождение?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi2" aria-hidden="true"></span></a><a href="Supply.dc.html" class="xl"><span class="xl-n">03</span><span class="xl-t"><span class="xl-l">Снабжение</span><span class="xl-q">Ищете партнёра по поставке металлопроката и оборудования?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi3" aria-hidden="true"></span></a><a href="Etalon.dc.html" class="xl"><span class="xl-n">04</span><span class="xl-t"><span class="xl-l">Оборудование «Эталон»</span><span class="xl-q">Нужны датчики температуры и поверочное оборудование?</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi4" aria-hidden="true"></span></a><a href="Printing.dc.html" class="xl"><span class="xl-n">05</span><span class="xl-t"><span class="xl-l">Полиграфия</span><span class="xl-q">Мерч, полиграфия на любой вкус!</span></span><span class="xb-sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span><span class="xl-img xi5" aria-hidden="true"></span></a></div></sc-if><div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 3vh;"><span class="cap" style="margin-right: 8px;">Ещё направления</span><a href="#" class="pill">Цифровизация и AI</a><a href="#" class="pill">Консалтинг</a><a href="#" class="pill">Контроль качества</a></div>
 </section>
 
 <!-- ПОДВАЛ -->
@@ -640,29 +736,58 @@ class Component extends DCLogic {
     this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
+    this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.taskCards = document.querySelectorAll('.metro-task-grid article');
+    this.cardHover = new AbortController();
+    const video = document.querySelector('#xsell .xpVid');
+    const card = video.closest('.xp');
+    const options = { signal: this.cardHover.signal };
+    const syncVideo = () => {
+      if (!this.motionPreference.matches && card.matches(':hover, :focus-visible')) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.classList.remove('is-playing');
+      }
+    };
+    video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused), options);
+    for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+      card.addEventListener(event, syncVideo, options);
+    }
+    this.motionPreference.addEventListener('change', syncVideo, options);
+    const changeHover = event => {
+      if (event.pointerType === 'touch') return;
+      this.hoveredTask = event.type === 'pointerenter' ? event.currentTarget : null;
+      this.updateTaskWindows();
+    };
+    for (const card of this.taskCards) {
+      card.addEventListener('pointerenter', changeHover, { signal: this.cardHover.signal });
+      card.addEventListener('pointerleave', changeHover, { signal: this.cardHover.signal });
+    }
+    this.cardResize = new ResizeObserver(this.onScroll);
+    this.taskCards.forEach(card => this.cardResize.observe(card));
+    this.startDirectionSequence();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
     this.rmInit();
     this.autoInit();
     this.onScroll();
   }
-  // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до конца блока «О службе»
+  // Первый скролл переводит к задачам службы.
   autoInit() {
     var self = this;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var busy = false, ty0 = null;
     function target() {
-      var ab = document.getElementById('abSceneSec'); if (!ab) return 0;
-      var top = ab.getBoundingClientRect().top + window.scrollY;
-      if (window.innerWidth < 768) return Math.max(0, top - 64);
-      return Math.max(0, top + ab.offsetHeight - window.innerHeight);
+      const tasks = document.getElementById('metro-tasks');
+      return tasks.getBoundingClientRect().top + window.scrollY;
     }
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
     function run() {
       var y0 = window.scrollY, d = target() - y0;
       if (d < 40) return false;
-      var dur = Math.max(2600, Math.min(6000, d * 1.15)), t0 = performance.now();
+      var dur = Math.max(650, Math.min(1150, d)), t0 = performance.now();
       busy = true;
       function step(t) {
         if (!busy) return;
@@ -697,7 +822,86 @@ class Component extends DCLogic {
     window.addEventListener('keydown', this.onAutoKey);
     window.addEventListener('mousedown', this.onAutoStop);
   }
+  updateTaskWindows() {
+    const stage = document.querySelector('#hero .svStage');
+    const card = this.hoveredTask;
+    if (!card) {
+      stage.style.removeProperty('--task-mask');
+      return;
+    }
+    const frame = stage.getBoundingClientRect();
+    let path = 'M0 0H' + frame.width + 'V' + frame.height + 'H0Z';
+    const box = card.getBoundingClientRect();
+    const x = box.left - frame.left, y = box.top - frame.top;
+    const right = x + box.width, bottom = y + box.height, r = 20;
+    path += ` M${x+r} ${y}H${right-r}Q${right} ${y} ${right} ${y+r}V${bottom-r}Q${right} ${bottom} ${right-r} ${bottom}H${x+r}Q${x} ${bottom} ${x} ${bottom-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+    stage.style.setProperty('--task-mask', 'path(evenodd, "' + path + '")');
+  }
+  startDirectionSequence() {
+    const title = document.querySelector('.metro-directions');
+    const film = document.getElementById('etVideo');
+    const introSeconds = 69 / 24;
+    const labels = Array.from(title.children, node => node.textContent);
+    const typed = document.createElement('span');
+    typed.className = 'metro-typed';
+    typed.setAttribute('aria-hidden', 'true');
+    const ink = document.createTextNode('');
+    const rest = document.createElement('i');
+    typed.append(ink, rest);
+    title.append(typed);
+    let frame, enabled = false, lastIndex = -1, lastLength = -1;
+    const draw = () => {
+      if (!enabled) return;
+      const time = Math.max(0, film.currentTime - introSeconds);
+      const index = Math.min(labels.length - 1, Math.floor(time / 5));
+      const label = labels[index];
+      const phase = time % 5;
+      const fraction = Math.max(0, Math.min(1, phase / .95, (5 - phase) / .32));
+      const length = Math.ceil(label.length * fraction);
+      if (index !== lastIndex || length !== lastLength) {
+        ink.data = label.slice(0, length);
+        rest.textContent = label.slice(length);
+        lastIndex = index;
+        lastLength = length;
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    const stop = () => {
+      enabled = false;
+      cancelAnimationFrame(frame);
+      film.pause();
+      title.classList.remove('is-typing');
+    };
+    const start = () => {
+      stop();
+      if (this.motionPreference.matches) return;
+      title.classList.add('is-typing');
+      ink.data = '';
+      rest.textContent = labels[0];
+      lastIndex = -1;
+      enabled = true;
+      film.play().catch(stop);
+      draw();
+    };
+    const repeatDirections = () => {
+      if (!enabled) return;
+      film.currentTime = introSeconds;
+      film.play().catch(stop);
+    };
+    film.addEventListener('ended', repeatDirections);
+    this.motionPreference.addEventListener('change', start);
+    start();
+    this.stopDirections = () => {
+      stop();
+      typed.remove();
+      film.removeEventListener('ended', repeatDirections);
+      this.motionPreference.removeEventListener('change', start);
+    };
+  }
   componentWillUnmount() {
+    this.cardHover.abort();
+    this.cardResize.disconnect();
+    this.stopDirections();
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
@@ -721,15 +925,15 @@ class Component extends DCLogic {
       if (!el) return;
       var rc = el.getBoundingClientRect();
       var hp = Math.max(0, Math.min(1, -rc.top / Math.max(1, rc.height - h)));
+      const scrolled = Math.max(0, window.scrollY);
+      const tone = Math.min(1, scrolled / (h * .48));
+      el.style.setProperty('--task-tone', tone.toFixed(3));
+      el.style.setProperty('--hero-visibility', tone >= 1 ? 'hidden' : 'visible');
+      if (tone > 0 && rc.bottom > 0) self.updateTaskWindows();
       self.svDraw(hp);
       var coE = document.getElementById('company'); if (coE && !self.coStart && coE.getBoundingClientRect().top < h * 0.7) { self.coStart = 1; var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1600); self.setState({ coK: 1 - Math.pow(1 - k, 3) }); if (k < 1) requestAnimationFrame(tick); })(t0); }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) self.setState({ rtOn: true }); }
       var rw = document.getElementById('rmWrap'); if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))); rm = Math.round(rm * 400) / 400; if (rm !== self.state.rm) self.setState({ rm: rm }); }
-      var v = document.getElementById('etVideo');
-      if (v && v.duration) {
-        var t = Math.max(0, Math.min(1, (hp - 0.04) / 0.8)) * (v.duration - 0.05);
-        if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
-      }
       var st = document.getElementById('svcStack'), sp = 0;
       if (st) { var rs = st.getBoundingClientRect(); sp = Math.max(0, Math.min(1, (84 - rs.top) / Math.max(1, rs.height - h + 84))); }
       var rl = document.getElementById('abReelSec'), rp = 0;
@@ -762,7 +966,7 @@ class Component extends DCLogic {
     function r(n) { return Math.round(n * 1000) / 1000; }
     function op(a, b, c, d) { return cl((hp - a) / (b - a)) * (1 - cl((hp - c) / (d - c))); }
     function st(o, dir) { return 'opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 26 * dir) + 'px); pointer-events: ' + (o > 0.5 ? 'auto' : 'none') + ';'; }
-    var o1 = 1 - cl((hp - 0.8) / 0.12), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
+    var o1 = 1 - cl(Math.max(0, window.scrollY) / (window.innerHeight * .42)), o2 = op(0.3, 0.38, 0.58, 0.65), o3 = op(0.7, 0.78, 2, 3);
     var act = hp < 0.27 ? 0 : (hp < 0.66 ? 1 : 2);
     var fr = Math.round(cl(hp / 0.9) * 80) + 1;
     var selfV = this; requestAnimationFrame(function () { selfV.svDraw(selfV.state.hp || 0); });
