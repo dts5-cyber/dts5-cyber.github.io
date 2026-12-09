@@ -52,7 +52,7 @@ class Component extends PageLogic {
     const canHover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
     const events = new AbortController();
     const options = {signal: events.signal};
-    let frame, active;
+    let frame, active, poster;
     const stop = () => {
       cancelAnimationFrame(frame);
       active?.classList.remove('show-video-color');
@@ -63,34 +63,37 @@ class Component extends PageLogic {
         stop();
         if (!canHover.matches || event.pointerType === 'touch') return;
         active = card;
-        const layers = Array.from(card.querySelectorAll('.flF, .flB'), face => {
-          let canvas = face.querySelector('.task-video-color');
-          if (!canvas) {
-            canvas = document.createElement('canvas');
-            canvas.className = 'task-video-color';
-            canvas.setAttribute('aria-hidden', 'true');
-            face.prepend(canvas);
-          }
-          return canvas;
-        });
+        let canvas = card.querySelector('.task-video-color');
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.className = 'task-video-color';
+          canvas.setAttribute('aria-hidden', 'true');
+          card.prepend(canvas);
+        }
+        if (!poster) {
+          poster = new Image();
+          poster.src = video.poster;
+        }
         const draw = () => {
           const bounds = card.getBoundingClientRect();
           const hero = video.getBoundingClientRect();
-          if (video.readyState >= 2 && bounds.bottom > hero.top && bounds.top < hero.bottom) {
-            const scale = Math.max(hero.width / video.videoWidth, hero.height / video.videoHeight);
-            const width = video.videoWidth * scale, height = video.videoHeight * scale;
+          const hasFrame = video.readyState >= 2;
+          const source = hasFrame ? video : poster;
+          const sourceWidth = hasFrame ? video.videoWidth : poster.naturalWidth;
+          const sourceHeight = hasFrame ? video.videoHeight : poster.naturalHeight;
+          if (sourceWidth && sourceHeight && bounds.bottom > hero.top && bounds.top < hero.bottom) {
+            const scale = Math.max(hero.width / sourceWidth, hero.height / sourceHeight);
+            const width = sourceWidth * scale, height = sourceHeight * scale;
             const x = hero.left - bounds.left + (hero.width - width) / 2;
             const y = hero.top - bounds.top + (hero.height - height) / 2;
-            for (const canvas of layers) {
-              const w = Math.round(bounds.width), h = Math.round(bounds.height);
-              if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
-              }
-              const ctx = canvas.getContext('2d');
-              ctx.clearRect(0, 0, w, h);
-              ctx.drawImage(video, x, y, width, height);
+            const w = Math.round(bounds.width), h = Math.round(bounds.height);
+            if (canvas.width !== w || canvas.height !== h) {
+              canvas.width = w;
+              canvas.height = h;
             }
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(source, x, y, width, height);
             card.classList.add('show-video-color');
           } else {
             card.classList.remove('show-video-color');
@@ -470,15 +473,6 @@ class Component extends PageLogic {
     svv.burgPath = mOpen ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14';
     svv.toggleMenu = function () { selfM.setState({ menu: !selfM.state.menu }); };
     svv.closeMenu = function () { selfM.setState({ menu: false }); };
-    var flS = this.state.fl || {}, selfF2 = this;
-    for (var fk = 0; fk < 3; fk++) (function (q) {
-      var on = !!flS[q];
-      svv['flC' + q] = 'flC' + (on ? ' on' : '');
-      svv['flExp' + q] = on ? 'true' : 'false';
-      svv['flFH' + q] = on ? 'true' : 'false';
-      svv['flBH' + q] = on ? 'false' : 'true';
-      svv['flPick' + q] = function () { var n = Object.assign({}, selfF2.state.fl || {}); n[q] = !n[q]; selfF2.setState({ fl: n }); };
-    })(fk);
     return Object.assign(formVals, svv, this.svVals(), { ctaA: true, ctaB: false, ctaC: false, abSplit: ab === 'Фото + список', abReel: ab === 'Лента', abBento: ab === 'Мозаика', abChain: ab === 'Цепочка производства', abPhoto: ab === 'Фото-плитки', abList: ab === 'Крупный список', abTiles: ab === 'Плитки (исходный)', vWrap: vWrap, heroTxt: heroTxt, rdStyle: rdStyle, scStyle: scStyle, tempTxt: tempTxt, zoneTxt: zoneTxt, scW: scW, scMk: scMk });
   }
 }
