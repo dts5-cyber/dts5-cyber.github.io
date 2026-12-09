@@ -629,6 +629,14 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 
 #xsell .xi3 + .xpVid{object-position:53% 50%} #xsell .xi5 + .xpVid{object-position:center}
 @media (min-width: 1101px){.coSec .coTop{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4vw}.coSec .coP{max-width:62ch}}
+
+/* Keep the photo visible above the service description. */
+#services .exC:nth-child(-n+2) .exBody {isolation:isolate}
+#services .exC:nth-child(-n+2) .exBody::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:-36px -100vw -60px;
+  background:linear-gradient(to bottom,transparent,rgba(10,10,12,.48) 44px,rgba(10,10,12,.55));
+}
 </style>
 </helmet>
 <div style="width: 100%; min-width: 1024px; background: #0D0D0E; position: relative;">
@@ -658,7 +666,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
   <path d="m48 14 28 11v19c0 17-10 31-28 39-18-8-28-22-28-39V25l28-11Z" fill="#D99D65" fill-opacity=".12" stroke="#D99D65" stroke-width="2.4"/>
   <path d="m48 23 20 8v13c0 12-7 23-20 30-13-7-20-18-20-30V31l20-8Z" stroke="#A36A44" stroke-width="1.8"/>
   <path d="m37 47 8 8 15-16" stroke="#D99D65" stroke-width="2.4"/>
-</svg><h3>48 часов отвечаем на заявку</h3><p>Уточняем объём и присылаем расчёт. Срок аттестации — от 7 рабочих дней.</p></article>
+</svg><h3>До 48 часов — прорабатываем заявку</h3><p>Уточняем объём и присылаем расчёт. Срок аттестации — от 7 рабочих дней.</p></article>
 <article><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" fill="none" stroke-linecap="round">
   <path d="M48 23v12m0 26v12M26 35l11 6.5m22 13L70 61m0-26-11 6.5m-22 13L26 61" stroke="#C68A57" stroke-width="1.8"/>
   <g fill="#D99D65" fill-opacity=".12" stroke="#D99D65" stroke-width="2.2">
@@ -688,7 +696,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </section>
 
 <!-- О КОМПАНИИ -->
-<section id="company" class="coSec" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><h2 class="coH" style="white-space: normal;">Метрологическая служба <span class="cu">Ростеха</span></h2></div><p class="coP">В 2021 году Госкорпорация «Ростех» создала Метрологическую службу. Служба проводит единую политику в области обеспечения единства измерений и координирует работу метрологических служб организаций корпорации.</p></div><div class="coStats"><div class="coS"><b>{{coN0}}+</b><em class="coLb">метрологических служб организаций Ростеха</em></div><div class="coS"><b>{{coN1}} млн</b><em class="coLb">единиц метрологического оборудования на предприятиях</em></div><div class="coS"><b>{{coN2}}</b><em class="coLb">организаций аккредитованы в 2025 году</em></div></div></div></section>
+<section id="company" class="coSec" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><h2 class="coH" style="white-space: normal;">Метрологическая служба <span class="cu">Ростеха</span></h2></div><p class="coP">Госкорпорация «Ростех» в 2021 году создала Метрологическую службу. Головной организацией назначена АО «РТ-Техприемка». Служба проводит единую политику в области обеспечения единства измерений и координирует работу метрологических служб организаций корпорации.</p></div><div class="coStats"><div class="coS"><b>{{coN0}}+</b><em class="coLb">метрологических служб организаций Ростеха</em></div><div class="coS"><b>{{coN1}} млн</b><em class="coLb">единиц метрологического оборудования на предприятиях</em></div><div class="coS"><b>{{coN2}}</b><em class="coLb">организаций аккредитованы в 2025 году</em></div></div></div></section>
 
 
 
