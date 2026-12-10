@@ -50,8 +50,8 @@ class Component extends PageLogic {
   }
   gClip(q) {
     var el = this.gEl, cc = document.getElementById('prCvC'); if (!el || !cc) return;
-    var r = el.getBoundingClientRect(), b = cc.getBoundingClientRect(), lift = 4;
-    var t = r.top - b.top - lift, lf = r.left - b.left, rt = b.right - r.right, bt = b.bottom - r.bottom + lift;
+    var r = el.getBoundingClientRect(), b = cc.getBoundingClientRect();
+    var t = r.top - b.top, lf = r.left - b.left, rt = b.right - r.right, bt = b.bottom - r.bottom;
     var cl = 'inset(' + Math.round(t) + 'px ' + Math.round(rt) + 'px ' + Math.round(bt) + 'px ' + Math.round(lf) + 'px round 20px)';
     this.gOnT = null;
     if (this.state.gH !== q || this.state.gCl !== cl) this.setState({ gH: q, gCl: cl });
@@ -144,7 +144,7 @@ class Component extends PageLogic {
     var still = !!st.M || !!this.reduced;
 
     // первый экран
-    var hp = st.hp || 0, out = clamp(hp / 0.22);
+    var hp = this.reduced ? 0 : (st.hp || 0), out = clamp(hp / 0.22);
     v.prTxtS = 'opacity: ' + r(1 - out) + '; transform: translateY(' + r(-out * 50) + 'px); pointer-events: ' + (hp < 0.15 ? 'auto' : 'none') + ';';
     // по скроллу снимок становится чёрно-белым и темнеет — на нём появляются карточки задач
     var g = this.reduced ? 1 : clamp((hp - 0.12) / 0.35);
@@ -158,10 +158,44 @@ class Component extends PageLogic {
     v.rvTk = 'rvS' + (rv.tasks ? ' rvIn' : ''); v.rvCs = 'rvS' + (rv.cases ? ' rvIn' : ''); v.rvSvc = 'rvS' + (rv.services ? ' rvIn' : ''); v.rvImp = 'rvS' + (rv.imp ? ' rvIn' : ''); v.rvCo = 'rvS' + (rv.company ? ' rvIn' : '');
     v.rvWhy = 'rvS' + (rv.why ? ' rvIn' : ''); v.rvFaq = 'rvS' + (rv.faq ? ' rvIn' : ''); v.rvCt = 'rvS' + (rv.contact ? ' rvIn' : '');
 
-    // кейсы (демо)
-    var CS = [{"ind": "Госкорпорация", "name": "Материалы к отраслевому форуму", "tag": "Конференции и выставки", "title": "Комплект для стенда и участников форума — одним заказом", "task": "Подготовить к одной дате каталоги, бейджи, пакеты и сувениры для стенда и участников.", "sol": "Макеты, печать, послепечатная обработка и сувенирные наборы — на одной площадке, в едином фирменном стиле.", "res": "Все материалы отгружены к дате мероприятия одной поставкой.", "m1": "12 дней", "m1t": "от согласования макета до отгрузки", "m2": "1", "m2t": "исполнитель вместо нескольких подрядчиков"}, {"ind": "Промышленное предприятие", "name": "Новогодние наборы для партнёров", "tag": "Сувенирные наборы", "title": "Подарочные наборы с фирменной упаковкой", "task": "Поздравить партнёров и сотрудников подарком, который связан с компанией, а не взят из каталога.", "sol": "Подобрали наполнение, разработали коробку на магните, вложили фирменную открытку и бирки.", "res": "Две линейки наборов — для партнёров и для сотрудников — в одной визуальной концепции.", "m1": "650", "m1t": "наборов в тираже", "m2": "2", "m2t": "линейки наборов"}, {"ind": "Издательство", "name": "Тираж учебных изданий", "tag": "Полиграфия", "title": "Печать и переплёт учебных изданий большим тиражом", "task": "Выпустить тираж в твёрдом переплёте со стабильным качеством на всём объёме.", "sol": "Печать и переплёт на собственном оборудовании.", "res": "Стабильный темп работы на протяжении всей смены, без влияния человеческого фактора.", "m1": "15 000", "m1t": "экземпляров в тираже", "m2": "18", "m2t": "рабочих дней"}], csA = st.cs || 0, MK = !!st.M;
+    // Кейсы Щербинской типографии
+    var CS = [
+      {
+            "client": "АО «РТ-Техприёмка»",
+            "title": "Юбилейное книжное издание",
+            "task": "Выпустить к юбилею компании корпоративное издание «Техприёмка: качество — вне времени. 1940–2026», посвящённое истории и развитию предприятия.",
+            "sol": "Комплексное выполнение работ: корректура текста, печать, изготовление книги в твёрдом переплёте с выборочным УФ-лакированием обложки и разделителями глав из дизайнерской бумаги, организация доставки тиража в регионы России.",
+            "details": [
+                  "1 500 — экземпляров в тираже.",
+                  "424 — страницы в издании."
+            ]
+      },
+      {
+            "client": "АО «РТ-Финанс»",
+            "title": "Производство и брендирование корпоративного мерча",
+            "task": "Изготовить корпоративный мерч для сотрудников компании, в том числе тематическую продукцию ко Дню финансиста.",
+            "sol": "Сшили жёлтые и чёрные футболки и нанесли принты методом DTF-печати. На бейсболках вышили логотип, а на пряжках сделали гравировку.",
+            "details": [
+                  "Собственное швейное производство.",
+                  "Индивидуальная кастомизация изделий.",
+                  "Три технологии брендирования: DTF-печать, вышивка и гравировка."
+            ]
+      },
+      {
+            "client": "Госкорпорация «Ростех»",
+            "title": "Изготовление премиальной подарочной упаковки",
+            "task": "Изготовить крупноформатную подарочную упаковку с фирменной символикой госкорпорации.",
+            "sol": "Производство жёсткой коробки из переплётного картона с двойным дном, фигурной вырубкой логотипа на крышке и верёвочными ручками золотистого цвета.",
+            "details": [
+                  "Нестандартная конструкция.",
+                  "Фигурная вырубка логотипа.",
+                  "Крупноформатная жёсткая упаковка."
+            ]
+      }
+], csA = st.cs || 0, MK = !!st.M;
     for (var ci = 0; ci < 3; ci++) (function (i) {
       var on = csA === i;
+      v['csHidden' + i] = String(!on);
       v['csSel' + i] = on ? 'true' : 'false';
       v['csPick' + i] = function () { if ((self.state.cs || 0) !== i) self.setState({ cs: i }); };
       v['csC' + i] = 'position: relative; min-height: ' + (MK ? '108px' : 'clamp(110px, 13vh, 150px)') + '; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: ' + (MK ? '40px 12px 14px 14px' : '22px 64px 22px 24px') + '; border: 1px solid ' + (on ? '#F4F3EF' : 'rgba(244,243,239,.14)') + '; border-radius: 16px; background: ' + (on ? '#F4F3EF' : 'rgba(244,243,239,.025)') + '; color: ' + (on ? '#0D0D0E' : '#F4F3EF') + '; font-family: inherit; text-align: left; cursor: pointer; transition: background .3s, border-color .3s;';
@@ -170,8 +204,9 @@ class Component extends PageLogic {
       v['csI' + i] = 'opacity: ' + (on ? 1 : 0) + '; transform: scale(' + (on ? 1 : 1.04) + '); transition: opacity .5s ease, transform .9s cubic-bezier(.2,.7,0,1);';
     })(ci);
     var cc = CS[csA];
-    v.csTag = cc.tag; v.csIndT = cc.ind; v.csTitle = cc.title; v.csTask = cc.task; v.csSol = cc.sol; v.csRes = cc.res;
-    v.csM1 = cc.m1; v.csM1t = cc.m1t; v.csM2 = cc.m2; v.csM2t = cc.m2t;
+    v.csTitle = cc.title; v.csTask = cc.task; v.csSol = cc.sol;
+    v.csNumbers = csA === 0;
+    v.csM1 = '1 500'; v.csM1t = 'экземпляров в тираже'; v.csM2 = '424'; v.csM2t = 'страницы в издании';
 
     // как работаем: 4 шага
     // шаги загораются по очереди по времени, как только блок появился на экране
