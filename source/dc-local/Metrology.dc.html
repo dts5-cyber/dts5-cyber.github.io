@@ -302,13 +302,13 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 @media (max-width: 1100px){.rmWrap{aspect-ratio:auto}.rmWrap::before,.rmSvg{display:none}.rmList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5vh 4vw}.rmL{position:static;width:auto;transform:none!important;opacity:1}.rmL:last-child,.rmL:last-child p{text-align:left}.rmL:last-child .rtG{align-items:flex-start}}
 @media (max-width: 767px){.rmList{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion: reduce){.rmL,.rmDot,.rmHalo{transition:none}}
-.xi1{background-image:url(../../assets/supply_da802266.webp)}
-.xp-bg.xi1{background-position:62% 50%}
-.xi2{background-image:url(../../assets/supply_8315e2f0.webp)}
-.xp-bg.xi2{background-position:62% 50%}
-.xi3{background-image:url(../../assets/supply_hero/f80.webp)}
-.xp-bg.xi3{background-position:25% 50%}
-.xi4{background-image:url(../../assets/supply_41295353.webp)}
+.xi1{background-image:url(../../assets/automation-welding.webp)}
+.xp-bg.xi1{background-position:24% 50%}
+.xi2{background-image:url(../../assets/certification-inspection.webp)}
+.xp-bg.xi2{background-position:78% 50%}
+.xi3{background-image:url(../../assets/supply-warehouse.webp)}
+.xp-bg.xi3{background-position:57% 50%}
+.xi4{background-image:url(../../assets/etalon-equipment.webp)}
 .xp-bg.xi4{background-position:72% 50%}
 .xi5{background-image:url(../../assets/supply_d44443b6.webp)}
 .xp-bg.xi5{background-position:40% 50%}
@@ -520,10 +520,16 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 @media(max-width:767px){.svC1 { --metro-display:clamp(28px,7.8vw,34px); }}
 @media(prefers-reduced-motion:no-preference){
   .metro-name span { animation:metro-name-settle .85s cubic-bezier(.2,.7,.2,1) 2.4s both; }
-  .svC1 .crumb,.svC1 .metro-detail,.svHint { animation:metro-details-in .65s ease 2.85s both; }
+  #hero .metro-directions { overflow:hidden; animation:metro-title-space .85s cubic-bezier(.2,.7,.2,1) 2.4s backwards; }
+  .svC1 .crumb,.svHint { animation:metro-details-in .65s ease 2.85s both; }
 }
+@keyframes metro-title-space {
+  from {max-height:0;visibility:hidden;margin-top:calc(-1 * var(--metro-gap,2.4vh))}
+  to {max-height:2.1em;visibility:visible;margin-top:0}
+}
+@media(max-width:767px){.svC1{--metro-gap:14px}}
 @keyframes metro-name-settle {
-  from {font-size:var(--metro-display);line-height:1.02;letter-spacing:-.045em;transform:translateY(.5em)}
+  from {font-size:var(--metro-display);line-height:1.02;letter-spacing:-.045em;transform:translateY(0)}
   to {font-size:var(--metro-label);line-height:1.2;letter-spacing:0;transform:translateY(0)}
 }
 @keyframes metro-details-in {
