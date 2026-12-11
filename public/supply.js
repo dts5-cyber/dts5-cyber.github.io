@@ -9,24 +9,79 @@ class Component extends PageLogic {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
     this.initHeroVideo();
+    this.initHeroScroll();
     this.initCardColor();
     this.rmInit();
-    const video = document.querySelector('#xsGrid .xpVid');
-    const card = video.closest('.xp');
-    const syncVideo = () => {
-      const active = card.matches(':hover, :focus-visible');
-      if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-        video.classList.remove('is-playing');
+    for (const video of document.querySelectorAll('#xsGrid .xpVid')) {
+      const card = video.closest('.xp');
+      const syncVideo = () => {
+        const active = card.matches(':hover, :focus-visible');
+        if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+          video.classList.remove('is-playing');
+        }
+      };
+      video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused));
+      for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+        card.addEventListener(event, syncVideo);
       }
-    };
-    video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused));
-    for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
-      card.addEventListener(event, syncVideo);
     }
     this.onScroll();
+  }
+  initHeroScroll() {
+    const tasks = document.getElementById('tasks');
+    const events = new AbortController();
+    const { signal } = events;
+    let frame = 0;
+    let touchY = null;
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const advance = event => {
+      if (!event.cancelable || event.defaultPrevented || this.motionPreference.matches || this.state.menu) return;
+      if (frame) {
+        event.preventDefault();
+        return;
+      }
+      const start = window.scrollY;
+      const distance = tasks.getBoundingClientRect().top;
+      if (start >= 40 || distance < 40) return;
+      event.preventDefault();
+      const duration = Math.max(650, Math.min(1150, distance));
+      const started = performance.now();
+      const step = now => {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+        window.scrollTo({ top: start + distance * eased, behavior: 'instant' });
+        frame = progress < 1 ? requestAnimationFrame(step) : 0;
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    window.addEventListener('wheel', event => {
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.deltaY > 0 || frame) advance(event);
+    }, { passive: false, signal });
+    window.addEventListener('touchstart', event => {
+      touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+    }, { passive: true, signal });
+    window.addEventListener('touchmove', event => {
+      if (event.touches.length === 1 && touchY !== null && (frame || touchY - event.touches[0].clientY > 8)) advance(event);
+    }, { passive: false, signal });
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') return stop();
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.target.closest?.('input, textarea, select, button, a, [contenteditable="true"]')) return;
+      if ([' ', 'PageDown', 'ArrowDown'].includes(event.key)) advance(event);
+      else if (frame && ['PageUp', 'ArrowUp', 'Home', 'End'].includes(event.key)) event.preventDefault();
+    }, { signal });
+    window.addEventListener('mousedown', stop, { signal });
+    this.motionPreference.addEventListener('change', stop, { signal });
+    this.stopHeroScroll = () => { stop(); events.abort(); };
   }
   initHeroVideo() {
     const video = document.getElementById('supply-hero-video');
@@ -108,6 +163,7 @@ class Component extends PageLogic {
     this.stopCardColor = () => { stop(); events.abort(); };
   }
   componentWillUnmount() {
+    this.stopHeroScroll();
     this.stopCardColor();
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
