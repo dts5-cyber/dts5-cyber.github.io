@@ -4,17 +4,21 @@ class Component extends PageLogic {
     super(props);
     this.state = { agree: false, ferr: {}, sent: false, hp: 0, tp: 0, rm: 0, xp: 0, coK: 0, inks: 0, rv: {} };
     this.onScroll = this.onScroll.bind(this);
+    this.onHeroWheel = this.onHeroWheel.bind(this);
   }
   componentDidMount() {
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
+    window.addEventListener('wheel', this.onHeroWheel, { passive: false });
     this.prInit();
     this.onScroll();
   }
   componentWillUnmount() {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
+    window.removeEventListener('wheel', this.onHeroWheel);
+    clearTimeout(this.heroWheelTimer);
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.prRaf) cancelAnimationFrame(this.prRaf);
     if (this.prVRaf) cancelAnimationFrame(this.prVRaf);
@@ -96,6 +100,27 @@ class Component extends PageLogic {
       if (cc.width !== cw || cc.height !== ch) { cc.width = cw; cc.height = ch; }
       cc.getContext('2d').drawImage(cv, 0, 0);
     }
+  }
+
+  onHeroWheel(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.shiftKey || !event.cancelable ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY) || this.state.menu || this.state.md != null) return;
+    if (event.deltaY < 0) {
+      clearTimeout(this.heroWheelTimer);
+      this.heroWheelTimer = 0;
+      return;
+    }
+
+    if (!this.heroWheelTimer) {
+      const section = document.getElementById('tasks');
+      if (!event.target.closest?.('#hero, header') || section.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+      section.scrollIntoView({ block: 'start', behavior: this.reduced ? 'instant' : 'smooth' });
+    }
+
+    // Consume the momentum of this gesture, then release the next wheel movement.
+    event.preventDefault();
+    clearTimeout(this.heroWheelTimer);
+    this.heroWheelTimer = setTimeout(() => { this.heroWheelTimer = 0; }, 160);
   }
 
   onScroll() {
