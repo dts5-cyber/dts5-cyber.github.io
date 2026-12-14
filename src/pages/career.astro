@@ -2,7 +2,7 @@
 import Base from '../layouts/CareerBase.astro';
 import Header from '../components/career/CareerHeader.astro';
 import Footer from '../components/career/CareerFooter.astro';
-import { careerConfig, heroImages, directions, exampleVacancies, stories, careBenefits } from '../data/career';
+import { careerConfig, heroImages, directions, exampleVacancies, careBenefits } from '../data/career';
 import CareerIcon from '../components/career/CareerIcon.astro';
 import { vacancyIcon } from '../data/career-icons';
 import '../styles/career.css';
@@ -110,30 +110,6 @@ const vacancies = careerConfig.demo ? exampleVacancies.slice(0, 3) : [];
       <p id="vacancy-empty" hidden={vacancies.length > 0}>Сейчас на сайте нет доступных вакансий. Посмотри предложения на странице работодателя.</p>
     </section>
 
-    <section class="career-section people-section" id="people" aria-labelledby="people-title">
-      <div class="section-heading people-heading">
-        <h2 class="h2" id="people-title">За каждым большим<br /> проектом <span class="cu">стоят люди</span></h2>
-      </div>
-      <div class="stories">
-        {stories.map((story, index) => (
-          <article class="story">
-            <div class="story-photo">
-              <img src={`/assets/career/${story.image}.webp`} alt="" loading="lazy" width="800" height="1000" />
-            </div>
-            <div class="story-copy">
-              <div class="story-author"><span>{story.name}</span><span>{story.role}</span></div>
-              <h3>{story.title}</h3>
-              <p>{story.summary}</p>
-              <button type="button" class="text-action" data-story={index} aria-haspopup="dialog" aria-controls="career-dialog" aria-label={`Читать историю «${story.title}»`}>
-                Читать историю <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-
     <section class="career-section resume-section" id="resume" aria-labelledby="resume-title"><div class="resume-intro"><p class="resume-kicker">Не нашёл подходящую вакансию?</p><h2 class="h2 resume-title" id="resume-title"><span class="cu">Оставь резюме</span> и расскажи,<br class="br-desk" /> в каком направлении хотел бы работать</h2><p class="resume-sub">Мы рассмотрим твою кандидатуру и подберём подходящую вакансию.</p><img src="/assets/career/career-cta-daylight.webp" alt="Металлургический цех: мостовой кран переносит ковш" loading="lazy" width="1664" height="1109" /></div>
       <div class="resume-form-wrap">
       <form id="career-resume" novalidate data-endpoint={careerConfig.resumeEndpoint}>
@@ -147,7 +123,6 @@ const vacancies = careerConfig.demo ? exampleVacancies.slice(0, 3) : [];
     <button type="button" class="dialog-close" aria-label="Закрыть">×</button>
     <span class="demo-label" id="career-dialog-label">Материалы для согласования</span>
     <h2 id="career-dialog-title"></h2>
-    <p class="dialog-byline" id="career-dialog-byline" hidden></p>
     <div id="career-dialog-text"></div>
   </dialog>
   <script>import '../scripts/career';</script>

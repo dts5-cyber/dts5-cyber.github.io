@@ -1,21 +1,13 @@
 import { careerIcons, vacancyIcon } from '../data/career-icons';
-import { stories, type Vacancy } from '../data/career';
+import type { Vacancy } from '../data/career';
 
 const dialog = document.querySelector<HTMLDialogElement>('#career-dialog')!;
-const dialogByline = document.querySelector<HTMLParagraphElement>('#career-dialog-byline')!;
-const dialogLabel = document.querySelector('#career-dialog-label')!;
 const dialogText = document.querySelector('#career-dialog-text')!;
-const openDialog = (title: string, text: string | string[], byline = '') => {
+const openDialog = (title: string, text: string) => {
   document.querySelector('#career-dialog-title')!.textContent = title;
-  dialogLabel.textContent = byline ? 'Вымышленная история' : 'Материалы для согласования';
-  dialogByline.textContent = byline;
-  dialogByline.hidden = !byline;
-  const paragraphs = Array.isArray(text) ? text : [text];
-  dialogText.replaceChildren(...paragraphs.map(content => {
-    const paragraph = document.createElement('p');
-    paragraph.textContent = content;
-    return paragraph;
-  }));
+  const paragraph = document.createElement('p');
+  paragraph.textContent = text;
+  dialogText.replaceChildren(paragraph);
   dialog.showModal();
 };
 dialog.querySelector('.dialog-close')!.addEventListener('click', () => dialog.close());
@@ -80,10 +72,6 @@ directionTabs.forEach((tab, index) => {
 });
 document.querySelectorAll<HTMLAnchorElement>('[data-select-direction]').forEach(a => a.addEventListener('click', () => {
   document.querySelector<HTMLSelectElement>('#resume-direction')!.value = a.dataset.selectDirection!;
-}));
-document.querySelectorAll<HTMLButtonElement>('[data-story]').forEach(button => button.addEventListener('click', () => {
-  const story = stories[Number(button.dataset.story)];
-  openDialog(story.title, story.paragraphs, `${story.name} · ${story.role}`);
 }));
 document.querySelector('[data-legal]')!.addEventListener('click', () => openDialog('Документы по обработке данных', 'Здесь будут ссылки на согласованные юридические документы: согласие на обработку персональных данных и политику их обработки. До подключения документов и обработчика форма работает только как макет.'));
 
