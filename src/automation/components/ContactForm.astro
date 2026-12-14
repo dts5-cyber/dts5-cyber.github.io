@@ -1,0 +1,80 @@
+---
+// Форма «Подберём решение под вашу задачу»: без шагов, валидация полей и согласия, экран «отправлено».
+// Обработчик заявок ещё не выбран (email/CRM) — см. src/scripts/contact-form.ts.
+interface Props {
+  title?: string;
+  phone?: string;
+  email?: string;
+  text?: string;
+  placeholder?: string;
+  /** home — подпись «Заявка»; aida — метка «A · Action · заявка» на страницах направлений */
+  eyebrow?: 'home' | 'aida';
+  source?: string;
+  demo?: boolean;
+}
+const {
+  title = 'Подберём решение под вашу задачу',
+  phone = '+7 495 927-07-55',
+  email = 'info@rt-techpriemka.ru',
+  text = 'Оставьте контакты — эксперт свяжется с вами, уточнит задачу и предложит решение.',
+  placeholder = 'Например: нужна приёмка продукции у поставщиков в двух регионах',
+  eyebrow = 'aida',
+  source = 'home',
+  demo = false,
+} = Astro.props;
+const sectionStyle = eyebrow === 'home'
+  ? 'padding: 18vh 4vw 16vh; border-top: 1px solid #2C2C2E; margin-top: 10vh;'
+  : 'padding: 16vh 4vw 16vh; border-top: 1px solid #2C2C2E;';
+const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
+---
+<section id="contact" style={sectionStyle}>
+<div style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 6vw; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 5vh; position: sticky; top: 120px;">
+{eyebrow === 'home'
+  ? <span class="cap" style="letter-spacing: .12em; text-transform: uppercase;">Заявка</span>
+  : <span class="aida"><b>A</b>Action · заявка</span>}
+<h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">{title}</h2>
+<p style="margin: 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; color: rgba(244,243,239,.7); max-width: 38ch;">{text}</p>
+<div style="display: flex; gap: 48px; flex-wrap: wrap;">
+<div style="display: flex; flex-direction: column; gap: 6px;"><span class="cap">Телефон</span><a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} style="font-size: 22px; font-weight: 500;">{phone}</a></div>
+<div style="display: flex; flex-direction: column; gap: 6px;"><span class="cap">Почта</span><a href={`mailto:${email}`} style="font-size: 22px; font-weight: 500;">{email}</a></div>
+</div>
+</div>
+
+<div data-contact data-source={source}>
+<form novalidate style="display: flex; flex-direction: column; gap: 5vh;">
+{demo && <p class="cap">Демонстрационная форма. Для обращения воспользуйтесь почтой или телефоном.</p>}
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.2vh 32px;">
+<label class="fld"><span class="fld-l">Имя *</span><input class="inp" name="fname" autocomplete="name" placeholder="Как к вам обращаться" aria-describedby={'err-n-' + source}><span class="err" id={'err-n-' + source} data-err="n"></span></label>
+<label class="fld"><span class="fld-l">Компания</span><input class="inp" name="fcompany" autocomplete="organization" placeholder="Название предприятия"><span class="err"></span></label>
+<label class="fld"><span class="fld-l">Телефон *</span><input class="inp" name="fphone" type="tel" autocomplete="tel" placeholder="+7" aria-describedby={'err-p-' + source}><span class="err" id={'err-p-' + source} data-err="p"></span></label>
+<label class="fld"><span class="fld-l">Почта</span><input class="inp" name="femail" type="email" autocomplete="email" placeholder="name@company.ru" aria-describedby={'err-m-' + source}><span class="err" id={'err-m-' + source} data-err="m"></span></label>
+<label class="fld" style="grid-column: 1 / -1;"><span class="fld-l">Коротко о задаче</span><textarea class="inp" name="fmsg" rows="3" placeholder={placeholder}></textarea></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<div style="display: flex; gap: 14px; align-items: flex-start;"><button type="button" role="checkbox" aria-checked="false" aria-label="Согласие на обработку персональных данных" class="cbx" data-agree><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg></button><span style="font-size: 14px; line-height: 1.5; color: rgba(244,243,239,.62);">Согласен на обработку персональных данных в соответствии с <a href="#" style="text-decoration: underline; text-underline-offset: 4px; color: rgba(244,243,239,.85);">политикой конфиденциальности</a></span></div>
+<span class="err" style="padding-left: 36px;" data-err="a"></span>
+</div>
+<div style="display: flex; align-items: center; gap: 28px; flex-wrap: wrap;">
+<button type="submit" class="ctaA" style="background: transparent; font-family: inherit; cursor: pointer;">Отправить заявку<span aria-hidden="true">→</span></button>
+<span class="cap">* — обязательные поля</span>
+</div>
+</form>
+<div role="status" data-sent hidden style="min-height: 60vh; border: 1px solid #2C2C2E; border-radius: 10px; padding: 6vh 3vw; flex-direction: column; justify-content: center; gap: 3vh;">
+<span style="width: 56px; height: 56px; border-radius: 4px; background: #F4F3EF; color: #0D0D0E; display: flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg></span>
+<h3 style="margin: 0; font-size: clamp(30px, 2.6vw, 44px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em;">{demo ? 'Форма заполнена' : 'Заявка отправлена'}</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; color: rgba(244,243,239,.7); max-width: 42ch;">{demo ? 'В демонстрационном режиме данные остаются на странице.' : 'Эксперт свяжется с вами, уточнит задачу и предложит программу работ.'}</p>
+<button type="button" data-reset class="ctaC" style="align-self: flex-start; background: transparent; border: 0; padding: 0; font-family: inherit; cursor: pointer;"><span class="ctaC-t">Отправить ещё одну заявку</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></button>
+</div>
+</div>
+</div>
+</section>
+
+<style is:global>
+[data-sent]:not([hidden]){display:flex}
+</style>
+
+<script>
+import { initContactForms } from '../scripts/contact-form';
+initContactForms();
+</script>

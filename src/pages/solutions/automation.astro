@@ -1,0 +1,90 @@
+---
+import Base from '../../automation/layouts/Base.astro';
+import Header from '../../automation/components/Header.astro';
+import Footer from '../../automation/components/Footer.astro';
+import Faq from '../../automation/components/Faq.astro';
+import AutomationServices from '../../automation/components/AutomationServices.astro';
+import AutomationCompany from '../../automation/components/AutomationCompany.astro';
+import AutomationProject from '../../automation/components/AutomationProject.astro';
+import AutomationCases from '../../automation/components/AutomationCases.astro';
+import AutomationRelated from '../../automation/components/AutomationRelated.astro';
+import ContactForm from '../../automation/components/ContactForm.astro';
+import { tasks, faq } from '../../automation/data/automation';
+import { ROUTES } from '../../automation/data/routes';
+import '../../automation/styles/automation.css';
+
+const poster = '/assets/automation/hero-poster.jpg';
+---
+<Base title="Автоматизация и роботизация производства | РТ-Техприёмка"
+  description="Автоматизация производственных участков и внедрение промышленных роботов. РТ-Центр инжиниринга подбирает и поставляет оборудование, обучает операторов и наладчиков."
+  ogImage={poster} pageClass="automation">
+  <Header />
+  <main id="main">
+    <div class="automation-intro">
+      <section class="auto-hero" aria-labelledby="hero-title">
+        <video muted loop playsinline preload="none" poster={poster} aria-hidden="true">
+          <source src="/assets/automation/hero-loop.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+        </video>
+        <div class="hero-copy">
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href={ROUTES.directions}>Решения</a> / Автоматизация</nav>
+          <h1 id="hero-title">Автоматизация<br />и роботизация<br /><span class="cu">производства</span></h1>
+          <p>Помогаем предприятиям автоматизировать участки, внедрять промышленных роботов и обучать людей работе с новой техникой.</p>
+          <a class="btnF" href="#contact">Обсудить проект <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-foot"><a href="#tasks">Какие задачи решаем <span aria-hidden="true">↓</span></a><button type="button" data-video-toggle hidden>Приостановить видео</button></div>
+      </section>
+    </div>
+
+    <section id="tasks" class="automation-tasks" aria-labelledby="tasks-heading">
+      <h2 class="h2" id="tasks-heading">Какие <span class="cu">задачи решаем</span></h2>
+      <div class="task-grid">{tasks.map((task, i) => <article class="task-card" style={`--order: ${i}`}>
+        <canvas aria-hidden="true"></canvas>
+        <span class="task-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{task.title}</h3>
+        <p>{task.text}</p>
+      </article>)}</div>
+    </section>
+
+    <AutomationServices />
+
+    <AutomationCompany />
+    <AutomationProject />
+
+    <AutomationCases />
+    <Faq items={faq} lead="Что потребуется для оценки проекта и как начать работу." />
+    <ContactForm phone="+7 495 927-07-56" email="robot@rt-ce.ru"
+      text="Опишите операцию, которую хотите автоматизировать, и оставьте контакты для связи."
+      placeholder="Какую операцию выполняете, на каком оборудовании и сколько деталей выпускаете за смену?" source="automation" demo={!import.meta.env.PUBLIC_FORM_ENDPOINT} />
+    <AutomationRelated />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { initAutomationIntro } from '../../automation/scripts/automation-intro';
+  const hero = document.querySelector<HTMLElement>('.auto-hero')!;
+  const video = hero.querySelector('video')!;
+  const toggle = hero.querySelector<HTMLButtonElement>('[data-video-toggle]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let pausedByUser = false;
+  let visible = true;
+
+  function syncPlayback() {
+    if (reduced.matches || !visible || pausedByUser) video.pause();
+    else video.play().catch(() => {});
+  }
+  function syncLabel() {
+    toggle.textContent = video.paused ? 'Воспроизвести видео' : 'Приостановить видео';
+    toggle.hidden = reduced.matches;
+  }
+  toggle.addEventListener('click', () => {
+    pausedByUser = !video.paused;
+    syncPlayback();
+  });
+  video.addEventListener('play', syncLabel);
+  video.addEventListener('pause', syncLabel);
+  reduced.addEventListener('change', () => { video.load(); syncPlayback(); syncLabel(); });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncPlayback(); }).observe(hero);
+  syncLabel();
+  initAutomationIntro(hero, video, reduced);
+</script>

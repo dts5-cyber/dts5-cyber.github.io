@@ -1,0 +1,195 @@
+---
+import { reasons } from '../data/automation';
+import team from '../assets/automation/engineering-team.svg?raw';
+import expertise from '../assets/automation/technology-expertise.svg?raw';
+import integration from '../assets/automation/project-integration.svg?raw';
+
+const icons = [team, expertise, integration];
+// Показатели из разделов «О компании» и «Наши решения» на https://rt-ce.ru/.
+const figures = [
+  { value: 150, label: 'реализованных проектов' },
+  { value: 50, label: 'промышленных партнёров' },
+  { value: 100, label: 'решений для автоматизации и роботизации' },
+];
+---
+<section id="advantages" aria-labelledby="advantages-title">
+  <h2 id="advantages-title" class="h2">
+    <span>Почему</span> <span>выбирают</span> <span class="cu">нас?</span>
+  </h2>
+  <div class="advantages-grid">
+    {reasons.map(([title, text], index) => (
+      <article>
+        <div class="icon" aria-hidden="true" set:html={icons[index]} />
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section id="company" aria-labelledby="company-title">
+  <div class="company-card">
+    <div class="overview">
+      <div class="identity">
+        <img src="/assets/automation/texx.svg" alt="ТехХ" width="1321" height="319" />
+        <h2 id="company-title"><span>АО «РТ-Центр</span> инжиниринга»</h2>
+      </div>
+      <div>
+        <p>Центр входит в группу «РТ-Техприёмка» и отвечает за промышленную автоматизацию и роботизацию. Его инженеры внедряют роботов на предприятиях и разрабатывают собственные комплексы для обслуживания станков.</p>
+        <a class="hbtn" href="https://rt-ce.ru/">Сайт компании <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="figures">
+      {figures.map(({value, label}) => (
+        <div class="figure">
+          <b data-value={value}>{value}+</b>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  #advantages {
+    --gap: 14px;
+    padding: max(0px, calc(clamp(72px, 9vw, 150px) - 10vh)) 4vw var(--gap);
+  }
+  #advantages h2 span { display: inline-block; }
+  .advantages-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-top: clamp(28px, 3.5vw, 56px);
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    min-height: 260px;
+    padding: clamp(22px, 2vw, 32px);
+    border: 1px solid rgba(244,243,239,.18);
+    border-radius: 14px;
+    background: rgba(17,17,19,.88);
+  }
+  .icon { width: 64px; height: 64px; flex-shrink: 0; }
+  h3 { margin: 18px 0 28px; font-size: clamp(23px,2vw,34px); font-weight: 500; line-height: 1.08; letter-spacing: -.025em; }
+  article p { margin: auto 0 0; color: #cfcecd; font-size: clamp(16px,1.1vw,18px); line-height: 1.48; }
+
+  #company { padding: 0 4vw 18vh; }
+  .company-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(244,243,239,.1);
+    border-radius: 24px;
+    padding: clamp(36px,5vw,72px);
+    background: radial-gradient(ellipse 60% 80% at 100% 0%,rgba(241,158,101,.12),transparent 60%),
+                linear-gradient(160deg,#17171a,#0f0f10);
+  }
+  .company-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(rgba(244,243,239,.06) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    mask-image: linear-gradient(90deg,transparent 40%,#000);
+  }
+  .overview { position: relative; display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap: 5vw; align-items: start; }
+  .identity { display: flex; flex-direction: column; align-items: start; gap: clamp(14px,1.4vw,26px); }
+  .identity img { width: clamp(118px,12vw,202px); height: auto; }
+  .identity h2 span { white-space: nowrap; }
+  .identity h2 { margin: 0; text-wrap: balance; font-size: clamp(28px,2.8vw,50px); line-height: 1.02; font-weight: 500; letter-spacing: -.045em; }
+  .overview p { margin: 0; font-size: clamp(17px,1.35vw,21px); line-height: 1.6; color: rgba(244,243,239,.78); max-width: 68ch; }
+  .overview a { margin-top: 24px; }
+  .figures {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    margin-top: clamp(40px,7vh,72px);
+    border-top: 1px solid rgba(244,243,239,.12);
+  }
+  .figure { display: flex; flex-direction: column; gap: 12px; padding: clamp(28px,4vh,40px) 2vw 0 0; }
+  .figure + .figure { padding-left: 2.4vw; border-left: 1px solid rgba(244,243,239,.12); }
+  .figure b {
+    font-size: clamp(56px,6vw,104px);
+    line-height: .9;
+    font-weight: 500;
+    letter-spacing: -.05em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(100deg,#fff1e2,#ffd190 45%,#f19e65);
+    background-clip: text;
+    color: transparent;
+  }
+  .figure span { font-size: 16px; line-height: 1.4; color: rgba(244,243,239,.6); max-width: 22ch; }
+  @media (max-width:900px) {
+    .overview, .figures { grid-template-columns: 1fr; }
+    .overview { gap: 24px; }
+    .figure { padding: 24px 0; }
+    .figure + .figure { padding-left: 0; border-left: 0; border-top: 1px solid rgba(244,243,239,.12); }
+  }
+  @media (max-width:767px) {
+    #advantages { --gap: 12px; padding: 0 16px var(--gap); }
+    .advantages-grid { grid-template-columns: 1fr; }
+    article { min-height: 0; }
+    .icon { width: 54px; height: 54px; }
+    h3 { margin: 12px 0 18px; }
+    #company { padding: 0 16px 80px; }
+    .company-card { padding: 28px 20px; }
+    .identity h2 { font-size: clamp(22px,6.3vw,32px); }
+  }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .pending h2 span, .pending article { opacity: 0; }
+    .entered h2 span { animation: word-in 1s var(--ease-out) backwards; }
+    .entered h2 span:nth-child(2) { animation-delay: 60ms; }
+    .entered h2 span:nth-child(3) { animation-delay: 120ms; }
+    article:first-child { --x: -120px; --y: 40px; --ry: 18deg; --delay: 0s; }
+    article:nth-child(2) { --y: -90px; --rx: -20deg; --delay: .12s; }
+    article:nth-child(3) { --y: 110px; --rx: 22deg; --delay: .24s; }
+    .entered article { animation: card-in 1.2s var(--ease-out) calc(.25s + var(--delay)) backwards; }
+    .entered article > * { animation: copy-in .8s var(--ease-out) calc(.75s + var(--delay)) backwards; }
+    .entered h3 { animation-delay: calc(.85s + var(--delay)); }
+    .entered article p { animation-delay: calc(.95s + var(--delay)); }
+  }
+  @keyframes word-in { from { opacity: 0; transform: translateY(.42em); filter: blur(10px); } }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: perspective(1200px) translate3d(var(--x,0px),var(--y),0)
+                 rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.92);
+    }
+  }
+  @keyframes copy-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+</style>
+
+<script>
+  const advantages = document.getElementById('advantages')!;
+  const company = document.getElementById('company')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (!reduced.matches && 'IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      advantages.classList.replace('pending', 'entered');
+      reveal.disconnect();
+    });
+    advantages.classList.add('pending');
+    reveal.observe(advantages);
+
+    const counters = Array.from(company.querySelectorAll<HTMLElement>('[data-value]'));
+    const count = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      count.disconnect();
+      const start = performance.now();
+      function update(now: number) {
+        const progress = reduced.matches ? 1 : Math.min(1, (now - start) / 1600);
+        const fraction = 1 - Math.pow(1 - progress, 3);
+        for (const counter of counters) {
+          counter.textContent = Math.round(Number(counter.dataset.value) * fraction) + '+';
+        }
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      update(start);
+    }, { rootMargin: '0px 0px -30% 0px' });
+    count.observe(company);
+  }
+</script>

@@ -1,0 +1,126 @@
+---
+import { services } from '../data/automation';
+---
+<section id="services" aria-labelledby="services-title">
+  <h2 class="h2" id="services-title">Направления <span class="cu">работы</span></h2>
+  <div class="row">
+    {services.map((service, i) => (
+      <article class:list={['card', { active: i === 0 }]}>
+        <div class="media-bg" aria-hidden="true">
+          <img src={'/assets/automation/services/' + service.image} alt="" loading="lazy" />
+          {service.video && <video src={service.video} muted playsinline loop preload="none" tabindex="-1"></video>}
+        </div>
+        <span class="number" aria-hidden="true">{String(i + 1).padStart(2,'0')}</span>
+        <div class="body">
+          <h3><button type="button" aria-label={service.title} aria-expanded={i === 0} aria-controls={'service-info-' + i}>
+            <span class="short">{service.short}</span><span class="full">{service.title}</span>
+          </button></h3>
+          <div class="more" id={'service-info-' + i}><div>
+            <p>{service.text}</p>
+            <a href="#contact" class="btnF">Обсудить задачу <span aria-hidden="true">→</span></a>
+          </div></div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  section { padding: 10vh 0; }
+  h2 { margin: 0 4vw 5vh; }
+  .row { display: flex; gap: 12px; padding: 0 4vw; height: clamp(460px,64vh,620px); }
+  .card { flex: 1 1 0; min-width: 0; position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; border: 1px solid rgba(244,243,239,.12); background: #0f0f10; cursor: pointer; transition: flex-grow .7s var(--ease-out), border-color .4s, box-shadow .4s; }
+  .card.active { flex-grow: 3.4; border-color: rgba(241,158,101,.7); box-shadow: 0 0 0 1px rgba(241,158,101,.25), 0 24px 70px rgba(0,0,0,.45), 0 0 50px rgba(241,158,101,.12); cursor: default; }
+  .media-bg, .media-bg img, video, .card::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .media-bg { z-index: -2; filter: saturate(.9) brightness(.72); transform: scale(1.04); transition: transform 1s var(--ease-out), filter .6s; }
+  .media-bg img, video { object-fit: cover; object-position: 62% center; }
+  .active .media-bg { filter: none; transform: scale(1); }
+  video { opacity: 0; transition: opacity .45s; }
+  video.playing { opacity: 1; }
+  .media-bg:has(video[src$="/audit.mp4"])::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(10,10,11,.68) 38%, transparent 72%);
+    opacity: 0; transition: opacity .45s;
+  }
+  .media-bg:has(video.playing)::after { opacity: 1; }
+  .card::after { content: ''; z-index: -1; background: linear-gradient(180deg,rgba(10,10,11,.35),rgba(10,10,11,.05) 30%,rgba(10,10,11,.75) 62%,rgba(10,10,11,.97)); }
+  .active::after { background: linear-gradient(90deg,rgba(10,10,11,.92),rgba(10,10,11,.68) 48%,transparent 82%),linear-gradient(0deg,rgba(10,10,11,.5),transparent 40%); }
+  .number { position: absolute; top: 20px; left: 22px; font-size: 13px; letter-spacing: .14em; color: var(--cu); }
+  .body { position: absolute; left: 18px; right: 16px; bottom: 24px; display: grid; gap: 14px; }
+  .active .body { left: clamp(26px,2.6vw,44px); right: clamp(26px,2.6vw,44px); bottom: clamp(26px,4vh,44px); }
+  h3 { margin: 0; font-weight: 500; font-size: clamp(14px,1.05vw,18px); line-height: 1.15; letter-spacing: -.01em; }
+  h3 button { padding: 0; border: none; background: transparent; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: inherit; }
+  .active h3 { font-size: clamp(28px,2.5vw,42px); letter-spacing: -.03em; line-height: 1.02; }
+  .full { display: none; }
+  .active .full { display: block; }
+  .active .short { display: none; }
+  .more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .6s var(--ease-out), opacity .35s; }
+  .active .more { grid-template-rows: 1fr; opacity: 1; transition-delay: 0s,.15s; }
+  .more > div { min-height: 0; overflow: hidden; }
+  p { margin: 0 0 22px; max-width: 58ch; color: rgba(244,243,239,.8); font-size: 16px; line-height: 1.5; }
+  .btnF { height: 52px; padding: 0 22px; }
+  @media (max-width:1100px) {
+    .row { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4vw; height: auto; padding-bottom: 8px; }
+    .card, .card.active { flex: 0 0 min(78vw,420px); height: clamp(420px,62vh,560px); scroll-snap-align: start; }
+    .card::after, .active::after { background: linear-gradient(180deg,rgba(10,10,11,.2),rgba(10,10,11,.95)); }
+    .card .body { left: 20px; right: 20px; bottom: 20px; }
+    .card h3 { font-size: 26px; line-height: 1.06; }
+    .card .more { grid-template-rows: 1fr; opacity: 1; }
+    .card .full { display: block; }
+    .card .short { display: none; }
+    .media-bg { filter: none; transform: none; }
+  }
+  @media (max-width:767px) {
+    section { padding: 64px 0; }
+    h2 { margin: 0 16px 28px; }
+    .row { padding-inline: 16px; scroll-padding-inline: 16px; }
+  }
+  @media (prefers-reduced-motion:reduce) { video { display: none; } }
+</style>
+
+<script>
+  const row = document.querySelector<HTMLElement>('#services .row')!;
+  const cards = Array.from(row.querySelectorAll<HTMLElement>('.card'));
+  const narrow = matchMedia('(max-width:1100px)');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  let selected = cards[0];
+
+  function select(card: HTMLElement) {
+    selected = card;
+    for (const item of cards) {
+      const active = item === card;
+      const expanded = active || narrow.matches;
+      item.classList.toggle('active', active);
+      item.querySelector('button')!.setAttribute('aria-expanded', String(expanded));
+      item.querySelector<HTMLElement>('.more')!.inert = !expanded;
+      if (!active) stop(item);
+    }
+  }
+  function stop(card: HTMLElement) {
+    const video = card.querySelector('video');
+    video?.pause();
+    video?.classList.remove('playing');
+  }
+  function preview(card: HTMLElement) {
+    select(card);
+    if (!narrow.matches && motion.matches) card.querySelector('video')?.play().catch(() => {});
+  }
+  cards.forEach(card => {
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') preview(card); });
+    card.addEventListener('pointerleave', () => stop(card));
+    card.addEventListener('focusin', () => preview(card));
+    card.addEventListener('focusout', e => { if (!card.contains(e.relatedTarget as Node)) stop(card); });
+    card.addEventListener('click', () => select(card));
+    const video = card.querySelector('video');
+    video?.addEventListener('playing', () => video.classList.toggle('playing', !video.paused));
+  });
+  const observer = new IntersectionObserver(entries => {
+    if (!narrow.matches) return;
+    const current = entries.find(entry => entry.intersectionRatio >= .85);
+    if (current) select(current.target as HTMLElement);
+  }, { root: row, threshold: .85 });
+  cards.forEach(card => observer.observe(card));
+  narrow.addEventListener('change', () => { stop(selected); select(selected); });
+  motion.addEventListener('change', () => stop(selected));
+  select(selected);
+</script>

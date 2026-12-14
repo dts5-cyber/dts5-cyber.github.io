@@ -1,0 +1,49 @@
+---
+// A · Action: частые вопросы. Аккордеон, первый вопрос открыт; слева «Задать вопрос».
+import { faqVals } from '../scripts/blocks';
+
+interface Props {
+  items: { q: string; a: string }[];
+  lead: string;
+}
+const { items, lead } = Astro.props;
+const v = faqVals(0, items.length);
+const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
+---
+<section id="faq" data-faq style="padding: 0 4vw 16vh;">
+<div style="display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 6vw; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 3vh; position: sticky; top: 120px;">
+<span class="aida"><b>A</b>Action · вопросы</span>
+<h2 class="h2">Частые вопросы</h2>
+<p class="lead" style="max-width: 32ch;">{lead}</p>
+<a href="#contact" class="ctaC" style="margin-top: 1vh;"><span class="ctaC-t">Задать вопрос</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
+</div>
+<div style="border-bottom: 1px solid #2C2C2E;">
+{items.map((it, i) => (
+<div style="border-top: 1px solid #2C2C2E;">
+<button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={'faq-a-' + i} id={'faq-q-' + i} data-q={i} style="width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 2vw; padding: 3vh 0; background: transparent; border: 0; color: #F4F3EF; font-family: inherit; text-align: left; cursor: pointer;"><span style="font-size: clamp(19px, 1.6vw, 26px); line-height: 1.2; font-weight: 500; letter-spacing: -.015em;">{it.q}</span><span data-s={'fqIco' + i} style={v['fqIco' + i]} aria-hidden="true"><svg data-s={'fqIcoS' + i} style={v['fqIcoS' + i]} width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M1 7h12"/></svg></span></button>
+<div id={'faq-a-' + i} role="region" aria-labelledby={'faq-q-' + i} data-s={'fqWrap' + i} style={v['fqWrap' + i]} inert={i !== 0}><div style="min-height: 0; overflow: hidden;"><p style="margin: 0; padding: 0 60px 3.4vh 0; font-size: 17px; line-height: 1.55; color: rgba(244,243,239,.72); max-width: 64ch;">{it.a}</p></div></div>
+</div>
+))}
+</div>
+</div>
+</section>
+
+<script>
+import { faqVals } from '../scripts/blocks';
+import { bindMap, applyStyles } from '../scripts/scene';
+
+document.querySelectorAll<HTMLElement>('[data-faq]').forEach((root) => {
+  const map = bindMap(root);
+  const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-q]'));
+  let fq = 0;
+  btns.forEach((b, i) => b.addEventListener('click', () => {
+    fq = fq === i ? -1 : i;
+    applyStyles(map, faqVals(fq, btns.length));
+    btns.forEach((x, j) => {
+      x.setAttribute('aria-expanded', j === fq ? 'true' : 'false');
+      (document.getElementById('faq-a-' + j) as HTMLElement).inert = j !== fq;
+    });
+  }));
+});
+</script>

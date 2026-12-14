@@ -1,0 +1,143 @@
+---
+import { steps } from '../data/automation';
+
+// Пиктограммы пяти этапов из блока #imp страницы снабжения.
+const icons = [
+  'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5M9 13h6M9 17h4',
+  'M12 3 3 8l9 5 9-5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',
+  'M4 5h16v11H9l-5 4z M9 10.5l2 2 4-4',
+  'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5M9 12h6 M9 17c1-1.2 1.8-1.2 2.4 0s1.4 1.2 2.6-.4',
+  'M12 3 4 7v10l8 4 8-4V7z M4 7l8 4 8-4M12 11v10M8 5l8 4',
+];
+---
+<section id="imp" aria-labelledby="project-title">
+  <div class="project">
+    <div class="intro">
+      <h2 class="h2" id="project-title"><span>Как</span> <span>реализуем</span> <span class="cu">проект</span></h2>
+      <p class="lead">Пять шагов от заявки до сервиса.</p>
+      <a class="btnF" href="#contact">Обсудить проект<span aria-hidden="true">→</span></a>
+    </div>
+    <ol class="project-steps">
+      {steps.map(([title, text], index) => (
+        <li style={`--delay: ${index * 120}ms`}>
+          <div class="top" aria-hidden="true">
+            <span class="step-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d={icons[index]} />
+              </svg>
+            </span>
+            <span class="step-number">{String(index + 1).padStart(2, '0')}</span>
+          </div>
+          <div class="step-copy"><h3>{title}</h3><p>{text}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  #imp {
+    overflow: clip;
+    padding: clamp(64px, 7vw, 112px) 4vw;
+    margin-bottom: var(--section-space);
+    background: linear-gradient(90deg, rgba(13,13,14,.92), rgba(13,13,14,.62) 58%, rgba(13,13,14,.58)),
+                url('/assets/pexels-hujason-27382493.jpg') center / cover;
+  }
+  .project {
+    display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.35fr);
+    gap: 6vw; align-items: center;
+  }
+  .intro { display: flex; flex-direction: column; gap: 2.6vh; }
+  h2 span { display: inline-block; }
+  .cu { background-image: linear-gradient(135deg,#fff1e2,#ffd190,#f19e65,#b05a33); }
+  .lead { max-width: 34ch; }
+  .btnF { align-self: flex-start; }
+  ol {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(16px,2vw,32px);
+    margin: 0; padding: 0; list-style: none;
+  }
+  li {
+    position: relative; display: flex; flex-direction: column;
+    min-height: clamp(198px,15vw,250px); padding: clamp(18px,1.7vw,28px);
+    border: 1px solid rgba(221,153,92,.45); border-radius: 20px;
+    background: linear-gradient(145deg,rgba(13,13,15,.95),rgba(22,23,24,.9));
+  }
+  li:nth-child(even) { translate: 0 50%; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .step-icon {
+    position: relative; display: grid; place-items: center; width: 48px; height: 48px;
+    color: #ffd7a8; background: #493221; border: 1.5px solid #efa362;
+    border-radius: 50%; box-shadow: 0 0 0 4px #d7965d1c, 0 0 22px #e29a6333;
+  }
+  .step-number { font-size: clamp(32px,3vw,48px); line-height: 1; font-variant-numeric: tabular-nums; color: #ffd29a; }
+  .step-copy { margin-top: auto; padding-top: 24px; }
+  h3 { margin: 0; font-size: clamp(20px,1.55vw,26px); font-weight: 500; letter-spacing: -.025em; }
+  li p { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #cecdcb; }
+  @media (max-width: 1000px) {
+    .project { grid-template-columns: minmax(0,1fr); gap: 36px; }
+  }
+  @media (max-width: 700px) {
+    #imp { padding: 64px 16px; }
+    ol { grid-template-columns: 1fr; gap: 12px; }
+    li { min-height: 160px; }
+    li:nth-child(even) { translate: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pending :is(.intro, li) { opacity: 0; }
+    .entered h2 span { animation: word-in 1s var(--ease-out) both; }
+    .entered h2 span:nth-child(2) { animation-delay: 60ms; }
+    .entered h2 span:nth-child(3) { animation-delay: 120ms; }
+    .entered .lead, .entered .btnF { animation: rise .9s var(--ease-out) .28s both; }
+    .entered .btnF { animation-delay: .36s; }
+    li { transition: border-color .5s; }
+    li:nth-child(1), li:nth-child(5) { --x: -120px; --y: 40px; --ry: 18deg; }
+    li:nth-child(2) { --y: -90px; --rx: -20deg; }
+    li:nth-child(3) { --y: 110px; --rx: 22deg; }
+    li:nth-child(4) { --x: 120px; --y: -30px; --ry: -18deg; }
+    .entered li { animation: card-in 1.2s var(--ease-out) calc(.25s + var(--delay)) both; }
+    .entered .top, .entered h3, .entered li p { animation: copy-in .8s var(--ease-out) calc(.75s + var(--delay)) both; }
+    .entered h3 { animation-delay: calc(.85s + var(--delay)); }
+    .entered li p { animation-delay: calc(.95s + var(--delay)); }
+    .entered li:not(.lit) { border-color: #414143; }
+    .entered li:not(.lit) .step-icon { background: #181819; box-shadow: none; border-color: #565657; color: #aaa; }
+    .entered li:not(.lit) .step-number { color: #737373; }
+    .entered li:not(.lit) .step-copy { color: #aaa; }
+    .step-icon { transition: color .5s, background .5s, box-shadow .5s, border-color .5s; }
+    .current .step-icon::after {
+      content: ''; position: absolute; inset: -1px; border: 1px solid #f19e65;
+      border-radius: 50%; animation: pulse 2.2s ease-out infinite;
+    }
+  }
+  @keyframes word-in { from { opacity: 0; transform: translateY(.42em); filter: blur(10px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(32px); filter: blur(8px); } }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: perspective(1200px) translate3d(var(--x,0),var(--y),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.92);
+    }
+  }
+  @keyframes copy-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+  @keyframes pulse { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.4); } }
+</style>
+
+<script>
+  const project = document.querySelector<HTMLElement>('#imp .project')!;
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cards = project.querySelectorAll('li');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      project.classList.replace('pending', 'entered');
+      cards.forEach((card, i) => {
+        setTimeout(() => {
+          cards[i - 1]?.classList.remove('current');
+          card.classList.add('lit', 'current');
+        }, 1526 + i * 728);
+      });
+    });
+    project.classList.add('pending');
+    observer.observe(project);
+  }
+</script>

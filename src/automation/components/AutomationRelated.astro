@@ -1,0 +1,96 @@
+---
+import { ROUTES } from '../data/routes';
+
+// Эти разделы доступны на опубликованном стенде, но отсутствуют в локальной сборке.
+const published = 'https://dts5-cyber.github.io/solutions/';
+const cards = [
+  { label: 'Полиграфия', title: 'Мерч, полиграфия на любой вкус!', href: published + 'printing/', photo: 'supply_d44443b6.webp', position: '40%', video: 'printing_hero.mp4' },
+  { label: 'Сертификация', title: 'Нужно сертифицировать продукцию? Экологическое сопровождение?', href: published + 'quality/', photo: 'certification-inspection.webp', position: '78%' },
+  { label: 'Снабжение', title: 'Ищете партнёра по поставке металлопроката и оборудования?', href: published + 'supply/', photo: 'supply-warehouse.webp', position: '57%', video: 'supply-hero-loop.mp4' },
+  { label: 'Оборудование «Эталон»', title: 'Нужны датчики температуры и поверочное оборудование?', href: ROUTES.etalon, photo: 'etalon-equipment.webp', position: '72%' },
+  { label: 'Метрология', title: 'Нужна метрологическая экспертиза или аттестация оборудования?', href: '/solutions/metrology', photo: 'metrology-probe.webp', position: '47%', video: 'metrology-hero-montage.mp4' },
+];
+const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
+---
+<section id="xsell" aria-labelledby="xsell-title">
+  <div class="top">
+    <h2 id="xsell-title">РТ-Техприёмка · другие направления</h2>
+    <a class="ctaC" href={ROUTES.directions}><span class="ctaC-t">Все решения для бизнеса</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
+  </div>
+  <div class="cards">
+    {cards.map((card,i) => <a class="direction" data-s={'xsC' + i} href={card.href}>
+      <img class="photo" src={'/assets/' + card.photo} alt="" loading="lazy" style={'object-position:' + card.position + ' center'} />
+      {card.video && <video src={'/assets/' + card.video} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>}
+      <span class="label">{card.label}<span class="xb-sq" aria-hidden="true" set:html={arrow} /></span>
+      <span class="question">{card.title}</span>
+    </a>)}
+  </div>
+  <div class="more"><span class="cap">Ещё направления</span>
+    <a class="pill" href={published + 'digital/'}>Цифровизация и AI</a>
+    <span class="pill unavailable" title="Раздел пока не подготовлен">Консалтинг</span>
+    <span class="pill unavailable" title="Раздел пока не подготовлен">Контроль качества</span>
+  </div>
+</section>
+
+<style>
+  section { display: flex; flex-direction: column; min-height: calc(100vh - 84px); padding: 7vh 4vw 6vh; border-top: 1px solid var(--line); }
+  .top, .label, .more { display: flex; align-items: center; }
+  .top { justify-content: space-between; gap: 4vw; margin-bottom: 4vh; }
+  h2 { margin: 0; font: 400 12px var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-mute); }
+  .cards { flex: 1; min-height: 52vh; display: flex; gap: 14px; }
+  .direction { position: relative; isolation: isolate; overflow: hidden; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2vh; padding: 24px 26px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; transition: flex-grow .7s var(--ease-out), border-color .3s; }
+  .photo, video, .direction::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .photo, video { z-index: -2; object-fit: cover; }
+  .photo { filter: saturate(.85); transition: transform .9s var(--ease-out); }
+  video { opacity: 0; object-position: 22% center; transition: opacity .5s; pointer-events: none; }
+  video.playing { opacity: 1; }
+  .direction::after { content: ''; z-index: -1; background: linear-gradient(180deg, rgba(10,10,11,.62), rgba(10,10,11,.12) 38%, rgba(10,10,11,.2) 55%, rgba(10,10,11,.9)); }
+  .direction:is(:hover,:focus-visible) { text-decoration: none; border-color: rgba(241,158,101,.6); }
+  .direction:is(:hover,:focus-visible) .photo { transform: scale(1.06); }
+  .direction:is(:hover,:focus-visible) .xb-sq { opacity: 1; background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .label { justify-content: space-between; gap: 16px; font-size: 13px; letter-spacing: .02em; color: rgba(244,243,239,.75); }
+  .xb-sq { flex-shrink: 0; color: var(--fg); }
+  .question { font-size: clamp(20px,1.55vw,28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .more { flex-wrap: wrap; gap: 12px; margin-top: 3vh; }
+  .more .cap { margin-right: 8px; }
+  .unavailable { opacity: .55; }
+  @media (min-width:1101px) and (hover:hover) { .direction:is(:hover,:focus-visible) { flex-grow: 1.9; } }
+  @media (max-width:1100px) {
+    section { min-height: 0; padding: 56px 16px 40px; }
+    .cards { flex-direction: column; min-height: 0; }
+    .direction { flex: auto; min-height: 180px; }
+    .top { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion:reduce) { video { display: none; } }
+</style>
+
+<script>
+  import { xsellVals } from '../scripts/blocks';
+  import { applyStyles, bindMap, clamp, onFrame } from '../scripts/scene';
+  const grid = document.querySelector<HTMLElement>('#xsell .cards')!;
+  const map = bindMap(grid);
+  const slots = Array(grid.children.length).fill('');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  function reveal() {
+    const height = window.innerHeight;
+    const progress = motion.matches ? clamp((height * .95 - grid.getBoundingClientRect().top) / (height * .5)) : 1;
+    applyStyles(map, xsellVals(progress, slots));
+  }
+  onFrame(reveal);
+  motion.addEventListener('change', reveal);
+
+  grid.querySelectorAll('video').forEach(video => {
+    const card = video.closest('a')!;
+    const sync = () => {
+      if (motion.matches && (card.matches(':focus-visible') || (matchMedia('(hover:hover)').matches && card.matches(':hover')))) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.classList.remove('playing');
+      }
+    };
+    video.addEventListener('playing', () => video.classList.toggle('playing', !video.paused));
+    for (const event of ['pointerenter','pointerleave','focus','blur']) card.addEventListener(event, sync);
+    motion.addEventListener('change', sync);
+  });
+</script>
