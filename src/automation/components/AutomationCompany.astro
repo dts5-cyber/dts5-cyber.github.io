@@ -32,12 +32,9 @@ const figures = [
     <div class="overview">
       <div class="identity">
         <img src="/assets/automation/texx.svg" alt="ТехХ" width="1321" height="319" />
-        <h2 id="company-title"><span>АО «РТ-Центр</span> инжиниринга»</h2>
+        <h2 id="company-title">АО «РТ-Центр инжиниринга»</h2>
       </div>
-      <div>
-        <p>Центр входит в группу «РТ-Техприёмка» и отвечает за промышленную автоматизацию и роботизацию. Его инженеры внедряют роботов на предприятиях и разрабатывают собственные комплексы для обслуживания станков.</p>
-        <a class="hbtn" href="https://rt-ce.ru/">Сайт компании <span aria-hidden="true">↗</span></a>
-      </div>
+      <p><strong>Инженерный партнёр в переходе к автоматизированному производству. Мы проектируем, внедряем и сопровождаем решения для промышленной автоматизации и роботизации — от аудита до запуска производства.</strong></p>
     </div>
     <div class="figures">
       {figures.map(({value, label}) => (
@@ -94,12 +91,10 @@ const figures = [
     mask-image: linear-gradient(90deg,transparent 40%,#000);
   }
   .overview { position: relative; display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap: 5vw; align-items: start; }
-  .identity { display: flex; flex-direction: column; align-items: start; gap: clamp(14px,1.4vw,26px); }
+  .identity { container-type: inline-size; display: flex; flex-direction: column; align-items: start; gap: clamp(14px,1.4vw,26px); }
   .identity img { width: clamp(118px,12vw,202px); height: auto; }
-  .identity h2 span { white-space: nowrap; }
-  .identity h2 { margin: 0; text-wrap: balance; font-size: clamp(28px,2.8vw,50px); line-height: 1.02; font-weight: 500; letter-spacing: -.045em; }
+  .identity h2 { margin: 0; white-space: nowrap; font-size: min(7.1cqw,36px); line-height: 1.02; font-weight: 500; letter-spacing: -.045em; }
   .overview p { margin: 0; font-size: clamp(17px,1.35vw,21px); line-height: 1.6; color: rgba(244,243,239,.78); max-width: 68ch; }
-  .overview a { margin-top: 24px; }
   .figures {
     position: relative;
     display: grid;
@@ -123,6 +118,7 @@ const figures = [
   @media (max-width:900px) {
     .overview, .figures { grid-template-columns: 1fr; }
     .overview { gap: 24px; }
+    .identity h2 { font-size: min(7.1cqw,26px); }
     .figure { padding: 24px 0; }
     .figure + .figure { padding-left: 0; border-left: 0; border-top: 1px solid rgba(244,243,239,.12); }
   }
@@ -134,7 +130,6 @@ const figures = [
     h3 { margin: 12px 0 18px; }
     #company { padding: 0 16px 80px; }
     .company-card { padding: 28px 20px; }
-    .identity h2 { font-size: clamp(22px,6.3vw,32px); }
   }
 
   @media (prefers-reduced-motion:no-preference) {

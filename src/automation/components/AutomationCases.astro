@@ -4,7 +4,7 @@ import { cases } from '../data/automation';
 <section id="cases" aria-labelledby="cases-title">
   <div class="heading">
     <h2 class="h2" id="cases-title">Кейсы</h2>
-    <p class="lead">Три демонстрационных примера автоматизации. Выберите задачу, чтобы посмотреть решение.</p>
+    <p class="lead">Загрузка станков с ЧПУ — проект на предприятии Ростеха. Сварка и проверка геометрии — демонстрационные примеры.</p>
   </div>
   <div class="choices" role="group" aria-label="Выбор кейса">
     {cases.map((item, i) => <button type="button" aria-pressed={i === 0} aria-controls={'automation-case-' + i}>
