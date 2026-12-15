@@ -44,14 +44,14 @@ export function navigation(page: Page) {
   ];
   const action = {
     label: career ? 'Оставить резюме' : 'Подобрать решение',
-    href: career ? '#resume' : page === 'Material' ? ROUTES.metrology + '/#contact' : '#contact',
+    href: career ? '#resume' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
   };
   const solutions: NavLink[] = [
-    { label: 'Автоматизация', href: page === 'Automation' ? ROUTES.automation.replace(/\/$/, '') : ROUTES.automation },
-    { label: 'Цифровизация и AI', href: page === 'Digital' ? ROUTES.digital : undefined, active: page === 'Digital' },
+    { label: 'Автоматизация', href: ROUTES.automation },
+    { label: 'Цифровизация и AI', href: ROUTES.digital, active: page === 'Digital' },
     { label: 'Консалтинг' },
     { label: 'Контроль качества' },
-    { label: 'Метрологическая служба', href: usesHashPlaceholders ? undefined : ROUTES.metrology, active: page === 'Metrology' },
+    { label: 'Метрологическая служба', href: ROUTES.metrology, active: page === 'Metrology' },
     { label: 'Сертификация', href: ROUTES.quality },
     { label: 'Оборудование «Эталон»', href: ROUTES.etalon },
     { label: 'Снабжение', href: ROUTES.supply },

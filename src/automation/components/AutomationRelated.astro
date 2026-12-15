@@ -1,14 +1,12 @@
 ---
 import { ROUTES } from '../../data/routes';
 
-// Эти разделы доступны на опубликованном стенде, но отсутствуют в локальной сборке.
-const published = 'https://dts5-cyber.github.io/solutions/';
 const cards = [
-  { label: 'Полиграфия', title: 'Мерч, полиграфия на любой вкус!', href: published + 'printing/', photo: 'supply_d44443b6.webp', position: '40%', video: 'printing_hero.mp4' },
-  { label: 'Сертификация', title: 'Нужно сертифицировать продукцию? Экологическое сопровождение?', href: published + 'quality/', photo: 'certification-inspection.webp', position: '78%' },
-  { label: 'Снабжение', title: 'Ищете партнёра по поставке металлопроката и оборудования?', href: published + 'supply/', photo: 'supply-warehouse.webp', position: '57%', video: 'supply-hero-loop.mp4' },
+  { label: 'Полиграфия', title: 'Мерч, полиграфия на любой вкус!', href: ROUTES.printing + '/', photo: 'supply_d44443b6.webp', position: '40%', video: 'printing_hero.mp4' },
+  { label: 'Сертификация', title: 'Нужно сертифицировать продукцию? Экологическое сопровождение?', href: ROUTES.quality, photo: 'certification-inspection.webp', position: '78%' },
+  { label: 'Снабжение', title: 'Ищете партнёра по поставке металлопроката и оборудования?', href: ROUTES.supply, photo: 'supply-warehouse.webp', position: '57%', video: 'supply-hero-loop.mp4' },
   { label: 'Оборудование «Эталон»', title: 'Нужны датчики температуры и поверочное оборудование?', href: ROUTES.etalon, photo: 'etalon-equipment.webp', position: '72%' },
-  { label: 'Метрология', title: 'Нужна метрологическая экспертиза или аттестация оборудования?', href: '/solutions/metrology', photo: 'metrology-probe.webp', position: '47%', video: 'metrology-hero-montage.mp4' },
+  { label: 'Метрология', title: 'Нужна метрологическая экспертиза или аттестация оборудования?', href: ROUTES.metrology, photo: 'metrology-probe.webp', position: '47%', video: 'metrology-hero-montage.mp4' },
 ];
 const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
 ---
@@ -26,7 +24,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     </a>)}
   </div>
   <div class="more"><span class="cap">Ещё направления</span>
-    <a class="pill" href={published + 'digital/'}>Цифровизация и AI</a>
+    <a class="pill" href={ROUTES.digital}>Цифровизация и AI</a>
     <span class="pill unavailable" title="Раздел пока не подготовлен">Консалтинг</span>
     <span class="pill unavailable" title="Раздел пока не подготовлен">Контроль качества</span>
   </div>

@@ -3,17 +3,19 @@ export const ROUTES = {
   home: '/',
   career: '/career',
   directions: '/#directions',
-  automation: '/solutions/automation/',
-  digital: '/solutions/digital',
-  metrology: '/solutions/metrology',
+  automation: '/activities/automation/',
+  digital: '/activities/digital-products-and-services/',
+  metrology: '/activities/metrolog-service/',
   printing: '/solutions/printing',
   etalon: '/solutions/etalon',
-  quality: '/solutions/quality',
-  supply: '/solutions/supply',
+  quality: '/activities/certification/',
+  supply: '/activities/mto/',
 } as const;
 
 /** Ссылка на направление по его названию в макете. */
 export function directionHref(name: string): string {
+  if (name === 'Цифровизация и AI') return ROUTES.digital;
+  if (name === 'Метрологическая служба') return ROUTES.metrology;
   if (name === 'Автоматизация') return ROUTES.automation;
   if (name.includes('Эталон')) return ROUTES.etalon;
   if (name === 'Сертификация') return ROUTES.quality;

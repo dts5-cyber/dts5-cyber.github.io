@@ -11,7 +11,7 @@ interface Props {
 
 const { title, description, ogImage = '/assets/logo_poster.jpg', pageClass } = Astro.props;
 const siteUrl = Astro.site ?? 'https://dts5-cyber.github.io';
-const canonical = new URL('/solutions/automation/', siteUrl);
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), siteUrl);
 const ogUrl = new URL(ogImage, siteUrl);
 ---
 <!doctype html>

@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {parseHTML} from 'linkedom';
-const routes={Main:'/',Etalon:'/solutions/etalon',Quality:'/solutions/quality',Supply:'/solutions/supply',Metrology:'/solutions/metrology',Digital:'/solutions/digital',Printing:'/solutions/printing'};
+import { ROUTES } from '../src/data/routes.ts';
+const routes={Main:ROUTES.home,Etalon:ROUTES.etalon,Quality:ROUTES.quality,Supply:ROUTES.supply,Metrology:ROUTES.metrology,Digital:ROUTES.digital,Printing:ROUTES.printing};
 const titles={Main:'РТ-Техприёмка — решения для промышленности',Etalon:'Эталон — датчики и оборудование',Quality:'Кволити+ — сертификация, экология и обучение',Supply:'РТ-Техпоставка — снабжение предприятий',Metrology:'Метрологическая служба Ростеха | РТ-Техприёмка',Digital:'Цифровизация и ИИ для промышленных предприятий | РТ-Техприёмка',Printing:'Типография для предприятий: полиграфия, мерч, сувениры | РТ-Техприёмка'};
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const name of Object.keys(routes)){
  // Supply and Metrology use the approved page data in src/generated and scripts in public/.
  if (name === "Supply" || name === "Metrology") continue;
  let source=fs.readFileSync(`source/dc-local/${name}.dc.html`,'utf8').replaceAll('../../assets/','/assets/');
- for(const [n,r] of Object.entries(routes)) source=source.replaceAll(`${n}.dc.html`,r);
+ for(const [n,r] of Object.entries({...routes,Automation:ROUTES.automation})) source=source.replaceAll(`${n}.dc.html`,r);
 
  const {document}=parseHTML(source);const script=document.querySelector('script[data-dc-script]');
  const props=Object.fromEntries(Object.entries(JSON.parse(script.getAttribute('data-props')||'{}')).filter(([k,v])=>v.default!==undefined).map(([k,v])=>[k,v.default]));
@@ -41,7 +42,7 @@ for(const name of Object.keys(routes)){
  for(const form of root.querySelectorAll('form')){const note=document.createElement('p');note.className='form-demo';note.textContent='Демонстрационная форма: заявки не отправляются. Приём заявок ещё не подключён.';form.prepend(note);}
  fs.writeFileSync(`src/generated/${name}.json`,JSON.stringify({html:root.innerHTML,css,bindings,props}));
  fs.writeFileSync(`public/${name.toLowerCase()}.js`,logic.replace('extends DCLogic','extends PageLogic')+`\nexport default Component;\n`);
- const file=name==='Main'?'src/pages/index.astro':`src/pages/solutions/${name.toLowerCase()}.astro`;
+ const file=name==='Main'?'src/pages/index.astro':`src/pages${routes[name].replace(/\/$/, '')}.astro`;
  const prefix=name==='Main'?'../':'../../';
  fs.writeFileSync(file,`---\nimport Page from '${prefix}components/Page.astro';\nimport data from '${prefix}generated/${name}.json';\n---\n<Page data={data} title=${JSON.stringify(titles[name])} name=${JSON.stringify(name)} />\n`);
  console.log(`${routes[name]}: ${bindings.length} reactive bindings; approved defaults`,props);
