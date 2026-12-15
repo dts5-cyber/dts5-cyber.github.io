@@ -4,7 +4,6 @@ export function initAutomationIntro(hero: HTMLElement, video: HTMLVideoElement, 
   const scene = hero.parentElement!;
   const tasks = document.getElementById('tasks')!;
   const copy = hero.querySelector<HTMLElement>('.hero-copy')!;
-  const footer = hero.querySelector<HTMLElement>('.hero-foot')!;
 
   const update = () => {
     const bounds = scene.getBoundingClientRect();
@@ -13,12 +12,9 @@ export function initAutomationIntro(hero: HTMLElement, video: HTMLVideoElement, 
       (scene.offsetTop - bounds.top) / Math.max(1, bounds.height - frameHeight)
     );
     const fade = clamp(progress / .22);
-    const hint = clamp(progress / .06);
     hero.style.setProperty('--fade', String(fade));
-    hero.style.setProperty('--hint-fade', String(hint));
     hero.style.setProperty('--gray', String(clamp((progress - .12) / .35)));
     copy.inert = progress >= .15;
-    footer.inert = hint === 1;
     if (tasks.getBoundingClientRect().top < innerHeight * .88) tasks.classList.add('entered');
   };
   onFrame(update);

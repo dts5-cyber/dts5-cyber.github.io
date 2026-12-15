@@ -25,16 +25,18 @@ const poster = '/assets/automation/hero-poster.jpg';
         <video muted loop playsinline preload="none" poster={poster} aria-hidden="true">
           <source src="/assets/automation/hero-loop.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
         </video>
-        <div class="hero-copy">
+        <div class="hero-copy solution-hero">
           <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href={ROUTES.directions}>Решения</a> / Автоматизация</nav>
-          <h1 id="hero-title">Автоматизация<br />и роботизация<br /><span class="cu">производства</span></h1>
-          <p>Помогаем предприятиям автоматизировать участки, внедрять промышленных роботов и обучать людей работе с новой техникой.</p>
+          <hgroup>
+            <p class="hero-company eyebrow">АО «РТ-Центр инжиниринга»</p>
+            <h1 id="hero-title">Автоматизация<br />и роботизация<br /><span class="cu">производства</span></h1>
+          </hgroup>
+          <p class="lead">Проектируем и запускаем системы автоматизации — от робота для загрузки одного станка до целой производственной линии.</p>
           <div class="hero-actions">
             <a class="btnF" href="#contact">Обсудить проект <span aria-hidden="true">→</span></a>
             <a class="ctaA" href="https://rt-ce.ru/" target="_blank" rel="noopener noreferrer">Сайт компании <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="hero-foot"><a href="#tasks">Какие задачи решаем <span aria-hidden="true">↓</span></a><button type="button" data-video-toggle hidden>Приостановить видео</button></div>
       </section>
     </div>
 
@@ -67,27 +69,14 @@ const poster = '/assets/automation/hero-poster.jpg';
   import { initAutomationIntro } from '../../automation/scripts/automation-intro';
   const hero = document.querySelector<HTMLElement>('.auto-hero')!;
   const video = hero.querySelector('video')!;
-  const toggle = hero.querySelector<HTMLButtonElement>('[data-video-toggle]')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let pausedByUser = false;
   let visible = true;
 
   function syncPlayback() {
-    if (reduced.matches || !visible || pausedByUser) video.pause();
+    if (reduced.matches || !visible) video.pause();
     else video.play().catch(() => {});
   }
-  function syncLabel() {
-    toggle.textContent = video.paused ? 'Воспроизвести видео' : 'Приостановить видео';
-    toggle.hidden = reduced.matches;
-  }
-  toggle.addEventListener('click', () => {
-    pausedByUser = !video.paused;
-    syncPlayback();
-  });
-  video.addEventListener('play', syncLabel);
-  video.addEventListener('pause', syncLabel);
-  reduced.addEventListener('change', () => { video.load(); syncPlayback(); syncLabel(); });
+  reduced.addEventListener('change', () => { video.load(); syncPlayback(); });
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncPlayback(); }).observe(hero);
-  syncLabel();
   initAutomationIntro(hero, video, reduced);
 </script>
