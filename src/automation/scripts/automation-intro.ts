@@ -1,9 +1,65 @@
 import { clamp, onFrame } from './scene';
 
+// Как на «Снабжении», первый жест доводит закреплённую сцену до блока задач.
+function initHeroScroll(tasks: HTMLElement, reduced: MediaQueryList) {
+  let frame = 0;
+  let touchY: number | null = null;
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function advance(event: Event) {
+    if (!event.cancelable || event.defaultPrevented || reduced.matches) return;
+    if (frame) {
+      event.preventDefault();
+      return;
+    }
+    const start = window.scrollY;
+    if (start >= 40) return;
+    const distance = tasks.getBoundingClientRect().top;
+    if (distance < 40) return;
+
+    event.preventDefault();
+    const duration = Math.max(650, Math.min(1150, distance));
+    const started = performance.now();
+    function step(now: number) {
+      const progress = clamp((now - started) / duration);
+      const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+      window.scrollTo({ top: start + distance * eased, behavior: 'instant' });
+      frame = progress < 1 ? requestAnimationFrame(step) : 0;
+    }
+    frame = requestAnimationFrame(step);
+  }
+
+  window.addEventListener('wheel', event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (event.deltaY > 0 || frame) advance(event);
+  }, { passive: false });
+  window.addEventListener('touchstart', event => {
+    touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+  }, { passive: true });
+  window.addEventListener('touchmove', event => {
+    if (event.touches.length !== 1 || touchY === null) return;
+    if (frame || touchY - event.touches[0].clientY > 8) advance(event);
+  }, { passive: false });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') return stop();
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+    if ([' ', 'PageDown', 'ArrowDown'].includes(event.key)) advance(event);
+    else if (frame && ['PageUp', 'ArrowUp', 'Home', 'End'].includes(event.key)) event.preventDefault();
+  });
+  window.addEventListener('mousedown', stop);
+  reduced.addEventListener('change', stop);
+}
+
 export function initAutomationIntro(hero: HTMLElement, video: HTMLVideoElement, reduced: MediaQueryList) {
   const scene = hero.parentElement!;
   const tasks = document.getElementById('tasks')!;
   const copy = hero.querySelector<HTMLElement>('.hero-copy')!;
+  initHeroScroll(tasks, reduced);
 
   const update = () => {
     const bounds = scene.getBoundingClientRect();
