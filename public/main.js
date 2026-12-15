@@ -4,6 +4,7 @@ class Component extends PageLogic {
     super(props);
     this.state = { y: 0, vh: 900, vw: 1440, geoP: 0, mode: 0, auto: true, regHover: -1, geoSeen: false, geoTop: 99999, clTop: 99999, caseSel: 0, agree: false, ferr: {}, sent: false };
     this.runCount = this.runCount.bind(this);
+    this.cardStarts = [4.6, 5.9, 7.2];
     this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
@@ -11,50 +12,93 @@ class Component extends PageLogic {
     window.addEventListener('resize', this.onScroll);
     var v = document.getElementById('heroVideo');
     if (v) { v.pause(); v.addEventListener('loadedmetadata', this.onScroll); }
+    this.films = Array.from(document.querySelectorAll('#hero1 .card-film'));
+    this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.motion.addEventListener('change', this.onScroll);
+    this.onVisibility = () => this.syncFilms(window.scrollY / window.innerHeight);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    for (const film of this.films) {
+      film.muted = true;
+      film.addEventListener('playing', () => film.classList.add('is-ready'));
+      film.addEventListener('error', () => film.classList.remove('is-ready'));
+    }
     this.autoInit();
     this.onScroll();
   }
-  // Первый скролл вниз с самого верха плавно проигрывает вступительную сцену до текста «Решения для бизнеса»
+  // Вступление и переходы между карточками используют одну анимацию прокрутки.
   autoInit() {
     var self = this;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var busy = false, ty0 = null;
-    // конец вступительной сцены: видео → логотип в шапке → «Решения для бизнеса» полностью проявлен
-    function target() { return Math.round(4.1 * (window.innerHeight || 900)); }
+    var busy = false, ty0 = null, tx0 = null, touchTaken = false;
+    var lastWheel = -Infinity;
+    const introEnd = 4.1;
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
-    function run() {
-      var y0 = window.scrollY, d = target() - y0;
-      if (d < 40) return false;
-      var dur = Math.max(2600, Math.min(6000, d * 1.15)), t0 = performance.now();
+    function run(direction) {
+      if (self.motion.matches || self.state.menu) return false;
+      const vh = window.innerHeight, y0 = window.scrollY, pos = y0 / vh;
+      const intro = direction > 0 && y0 < 40;
+      let target = introEnd;
+      if (!intro) {
+        if (pos < introEnd - 1 / vh || pos > 9) return false;
+        const starts = self.cardStarts;
+        // Фон раскрывается за .85 экрана, текст и кнопки — за 1.05.
+        const next = direction > 0
+          ? starts.findIndex(start => pos < start + .85 - 1 / vh)
+          : starts.findLastIndex(start => pos > start + 1 / vh) - 1;
+        if (next < 0) return false;
+        target = starts[next] + 1.06;
+      }
+      const d = Math.round(target * vh) - y0;
+      const dur = intro ? Math.max(2600, Math.min(6000, d * 1.15)) : 1000;
+      const t0 = performance.now();
       busy = true;
       function step(t) {
         if (!busy) return;
-        var k = Math.min(1, (t - t0) / dur);
-        go(y0 + d * ease(k));
+        const k = Math.max(0, Math.min(1, (t - t0) / dur));
+        // У раскрытия карточек уже есть своё плавное ускорение и замедление.
+        go(y0 + d * (intro ? ease(k) : k));
         if (k < 1) self.autoRaf = requestAnimationFrame(step); else busy = false;
       }
       self.autoRaf = requestAnimationFrame(step);
       return true;
     }
-    function armed() { return window.scrollY < 40; }
     function typing(e) { return /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || ''); }
     var KEYS = [' ', 'PageDown', 'ArrowDown', 'PageUp', 'ArrowUp', 'Home', 'End'];
     this.onAutoWheel = function (e) {
-      if (busy) { e.preventDefault(); return; }
-      if (e.deltaY > 0 && armed() && run()) e.preventDefault();
+      if (e.ctrlKey || e.metaKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const now = performance.now();
+      // Импульсы инерционной прокрутки принадлежат тому же жесту.
+      if (busy || now - lastWheel < 160 || run(Math.sign(e.deltaY))) {
+        lastWheel = now;
+        e.preventDefault();
+      }
     };
-    this.onAutoTS = function (e) { ty0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
+    this.onAutoTS = function (e) {
+      touchTaken = false;
+      ty0 = e.touches[0].clientY;
+      tx0 = e.touches[0].clientX;
+    };
     this.onAutoTM = function (e) {
-      if (busy) { e.preventDefault(); return; }
-      if (ty0 != null && e.touches && e.touches[0] && ty0 - e.touches[0].clientY > 8 && armed() && run()) e.preventDefault();
+      if (e.touches.length !== 1 || ty0 == null) return;
+      if (busy || touchTaken) { touchTaken = true; e.preventDefault(); return; }
+      const dy = ty0 - e.touches[0].clientY;
+      if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(tx0 - e.touches[0].clientX)) return;
+      touchTaken = run(Math.sign(dy));
+      if (touchTaken) e.preventDefault();
+      else ty0 = null;
     };
     this.onAutoKey = function (e) {
-      if (typing(e)) return;
-      if (busy) { if (e.key === 'Escape') busy = false; else if (KEYS.indexOf(e.key) >= 0) e.preventDefault(); return; }
-      if ((e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') && armed() && run()) e.preventDefault();
+      if (typing(e) || e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button,summary,[contenteditable]')) return;
+      if (busy) { if (e.key === 'Escape') self.onAutoStop(); else if (KEYS.includes(e.key)) e.preventDefault(); return; }
+      const dir = e.key === ' ' ? (e.shiftKey ? -1 : 1)
+        : ['PageDown','ArrowDown'].includes(e.key) ? 1 : ['PageUp','ArrowUp'].includes(e.key) ? -1 : 0;
+      if (dir && !e.repeat && run(dir)) e.preventDefault();
     };
-    this.onAutoStop = function () { busy = false; };
+    this.onAutoStop = function () {
+      busy = false;
+      cancelAnimationFrame(self.autoRaf);
+      lastWheel = -Infinity;
+    };
     window.addEventListener('wheel', this.onAutoWheel, { passive: false });
     window.addEventListener('touchstart', this.onAutoTS, { passive: true });
     window.addEventListener('touchmove', this.onAutoTM, { passive: false });
@@ -62,6 +106,9 @@ class Component extends PageLogic {
     window.addEventListener('mousedown', this.onAutoStop);
   }
   componentWillUnmount() {
+    this.motion.removeEventListener('change', this.onScroll);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.films.forEach(film => film.pause());
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
@@ -75,6 +122,21 @@ class Component extends PageLogic {
       window.removeEventListener('mousedown', this.onAutoStop);
     }
   }
+  syncFilms(progress) {
+    const enabled = !document.hidden && !this.motion.matches;
+    this.films.forEach((film, i) => {
+      const start = this.cardStarts[i];
+      // Предыдущая карточка видна, пока следующая не закрыла её полностью.
+      const end = this.cardStarts[i + 1] ? this.cardStarts[i + 1] + .85 : 10;
+      if (enabled && progress > start - .65 && progress < end && !film.hasAttribute('src')) {
+        film.preload = 'auto';
+        film.src = film.dataset.src;
+      }
+      if (enabled && progress > start && progress < end) {
+        if (film.paused && !film.error) film.play().catch(() => film.classList.remove('is-ready'));
+      } else if (!film.paused) film.pause();
+    });
+  }
   onScroll() {
     if (this.raf) return;
     var self = this;
@@ -82,6 +144,7 @@ class Component extends PageLogic {
       self.raf = 0;
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       var h = window.innerHeight || 900;
+      self.syncFilms(y / h);
       var v = document.getElementById('heroVideo');
       if (v && v.duration && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         var t = Math.max(0, Math.min(1, y / h / 1.3)) * (v.duration - 0.05);
@@ -181,7 +244,7 @@ class Component extends PageLogic {
     // КАРТОЧКИ
     var variant = this.props.cards || 'C — фото на всю карточку';
     var isA = variant.indexOf('A') === 0, isB = variant.indexOf('B') === 0, isC = variant.indexOf('C') === 0, isR = !isA && !isB && !isC;
-    var starts = [4.6, 5.9, 7.2];
+    var starts = this.cardStarts;
     var data = [
       { title: 'РАЗВИВАТЬ', label: 'Развитие производства', text: 'Роботизируем участки, внедряем цифровые решения и ИИ, консультируем по развитию производства.', links: ['Автоматизация', 'Цифровизация и AI', 'Консалтинг'], caption: 'Кадр: роботизированная ячейка «Кибермодуль» в цеху', g: '160deg' },
       { title: 'КОНТРОЛИРОВАТЬ', label: 'Качество и соответствие', text: 'Контролируем качество продукции и поставщиков, обеспечиваем единство измерений, сертифицируем системы менеджмента.', links: ['Контроль качества', 'Метрологическая служба', 'Сертификация'], caption: 'Кадр: метролог за аттестацией испытательного оборудования', g: '200deg' },
@@ -204,7 +267,7 @@ class Component extends PageLogic {
       });
       return {
         img: 'img' + (i + 1), e: e, idx: '0' + (i + 1), title: d.title, label: d.label, text: d.text, caption: '', links: links,
-        // C — фото на всю карточку
+        film: '/assets/home/' + ['develop','control','supply'][i] + '.mp4',
         cWrap: 'position: absolute; ' + (M ? 'left: 12px; right: 12px; top: 74px; bottom: 14px;' : 'left: 4vw; right: 4vw; top: calc(84px + 2vh); bottom: 3vh;') + ' border-radius: 16px; overflow: hidden; background: #141415; z-index: ' + (i + 3) + '; clip-path: inset(' + r((1 - e) * 100) + '% 0 0 0 round 16px); filter: brightness(' + r(1 - p * 0.55) + ');',
         cMedia: media + ' transform: scale(' + r(1.14 - 0.14 * e) + ');',
         cTitle: 'margin: 0; font-size: ' + (M ? '34px' : 'clamp(52px, 6.4vw, 124px)') + '; line-height: .92; font-weight: 500; letter-spacing: -.05em; white-space: nowrap; transform: translateY(' + r((1 - late) * 40) + 'px); opacity: ' + r(late) + ';',
