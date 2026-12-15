@@ -29,6 +29,9 @@ for(const name of Object.keys(routes)){
   if(node.localName==='sc-if'){const template=node.getAttribute('value');node.setAttribute('data-bind',String(++id));bindings.push({id,kind:'if',template,paths});node.hidden=!get(template.match(/{{\s*(.*?)\s*}}/)[1],scope);node.removeAttribute('value');}
   for(const attr of [...node.attributes]){if(attr.name.startsWith('hint-')){node.removeAttribute(attr.name);continue;}if(attr.value.includes('{{')){let bid=node.getAttribute('data-bind');if(!bid){bid=String(++id);node.setAttribute('data-bind',bid);}const event=attr.name.toLowerCase().startsWith('on')?attr.name.slice(2).toLowerCase():null;bindings.push({id:Number(bid),kind:event?'event':'attr',attr:attr.name,event,template:attr.value,paths});if(event)node.removeAttribute(attr.name);else node.setAttribute(attr.name,replace(attr.value,scope));}}
   if(node.localName==='a'&&node.textContent.trim()==='Карьера'){node.setAttribute('href','/career');node.removeAttribute('aria-disabled');node.removeAttribute('title');node.classList.remove('placeholder-link');}
+  if(node.localName==='a' && node.closest('footer') && node.textContent.trim()==='Автоматизация'){
+   node.setAttribute('href','/solutions/automation/');
+  }
   if(node.localName==='a'&&node.getAttribute('href')==='#'){node.removeAttribute('href');node.setAttribute('aria-disabled','true');node.setAttribute('title','Раздел пока не подготовлен');node.classList.add('placeholder-link');}
   if(node.localName==='header'){const logo=node.querySelector('a');if(logo){logo.setAttribute('href','/');logo.removeAttribute('aria-disabled');logo.classList.remove('placeholder-link');}}
   if(node.localName==='img'&&!node.hasAttribute('alt'))node.setAttribute('alt','Иллюстрация (ИИ)');

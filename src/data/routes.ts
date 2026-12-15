@@ -3,6 +3,7 @@ export const ROUTES = {
   home: '/',
   career: '/career',
   directions: '/#directions',
+  automation: '/solutions/automation/',
   etalon: '/solutions/etalon',
   quality: '/solutions/quality',
   supply: '/solutions/supply',
