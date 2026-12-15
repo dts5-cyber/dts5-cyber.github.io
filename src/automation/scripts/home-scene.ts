@@ -1,7 +1,7 @@
 // Главная: сцена 1000vh — hero-видео → распад кадра на 6 квадратов знака → сборка шапки →
 // интро с медными глаголами → три карточки направлений (вариант C). Математика 1:1 из Main.dc.html.
 import { clamp, r, lerp, easeInOutCubic as ease } from './scene';
-import { directionHref } from '../data/routes';
+import { directionHref } from '../../data/routes';
 
 export const INTRO_TEXT =
   'Развиваем производство, контролируем качество, обеспечиваем предприятия всем необходимым — для технологического будущего промышленности.';

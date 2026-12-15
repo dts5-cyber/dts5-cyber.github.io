@@ -4,6 +4,9 @@ export const ROUTES = {
   career: '/career',
   directions: '/#directions',
   automation: '/solutions/automation/',
+  digital: '/solutions/digital',
+  metrology: '/solutions/metrology',
+  printing: '/solutions/printing',
   etalon: '/solutions/etalon',
   quality: '/solutions/quality',
   supply: '/solutions/supply',
@@ -11,6 +14,7 @@ export const ROUTES = {
 
 /** Ссылка на направление по его названию в макете. */
 export function directionHref(name: string): string {
+  if (name === 'Автоматизация') return ROUTES.automation;
   if (name.includes('Эталон')) return ROUTES.etalon;
   if (name === 'Сертификация') return ROUTES.quality;
   if (name === 'Снабжение') return ROUTES.supply;

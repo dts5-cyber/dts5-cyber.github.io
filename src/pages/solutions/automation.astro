@@ -1,7 +1,6 @@
 ---
 import Base from '../../automation/layouts/Base.astro';
-import Header from '../../automation/components/Header.astro';
-import Footer from '../../automation/components/Footer.astro';
+import BaseLayout from '../../layouts/Base.astro';
 import Faq from '../../automation/components/Faq.astro';
 import AutomationServices from '../../automation/components/AutomationServices.astro';
 import AutomationCompany from '../../automation/components/AutomationCompany.astro';
@@ -10,7 +9,7 @@ import AutomationCases from '../../automation/components/AutomationCases.astro';
 import AutomationRelated from '../../automation/components/AutomationRelated.astro';
 import ContactForm from '../../automation/components/ContactForm.astro';
 import { tasks, faq } from '../../automation/data/automation';
-import { ROUTES } from '../../automation/data/routes';
+import { ROUTES } from '../../data/routes';
 import '../../automation/styles/automation.css';
 
 const poster = '/assets/automation/hero-poster.jpg';
@@ -18,7 +17,7 @@ const poster = '/assets/automation/hero-poster.jpg';
 <Base title="Автоматизация и роботизация производства | РТ-Техприёмка"
   description="Автоматизация производственных участков и внедрение промышленных роботов. РТ-Центр инжиниринга подбирает и поставляет оборудование, обучает операторов и наладчиков."
   ogImage={poster} pageClass="automation">
-  <Header />
+  <BaseLayout page="Automation">
   <main id="main">
     <div class="automation-intro">
       <section class="auto-hero" aria-labelledby="hero-title">
@@ -62,7 +61,7 @@ const poster = '/assets/automation/hero-poster.jpg';
       placeholder="Какую операцию выполняете, на каком оборудовании и сколько деталей выпускаете за смену?" source="automation" demo={!import.meta.env.PUBLIC_FORM_ENDPOINT} />
     <AutomationRelated />
   </main>
-  <Footer />
+  </BaseLayout>
 </Base>
 
 <script>

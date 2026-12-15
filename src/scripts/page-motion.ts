@@ -13,7 +13,6 @@ const CONFIG: Record<string, Cfg> = {
     split: '#imp .rtH2, #company .coH, #contact h2',
     single: [
       '#services .aida',
-      '#imp .vHead > .aida, #imp .vHead > .lead, #imp .vHead > .btnF',
       '#company .coMark, #company .coP',
       '#contact .aida, #contact h2 + p, #contact h2 + p + div, #contact .form-demo',
       '#contact .fld, #contact .cbx, #contact form .ctaA',

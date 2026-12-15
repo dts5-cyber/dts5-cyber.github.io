@@ -5,8 +5,7 @@ const routes={Main:'/',Etalon:'/solutions/etalon',Quality:'/solutions/quality',S
 const titles={Main:'РТ-Техприёмка — решения для промышленности',Etalon:'Эталон — датчики и оборудование',Quality:'Кволити+ — сертификация, экология и обучение',Supply:'РТ-Техпоставка — снабжение предприятий',Metrology:'Метрологическая служба Ростеха | РТ-Техприёмка',Digital:'Цифровизация и ИИ для промышленных предприятий | РТ-Техприёмка',Printing:'Типография для предприятий: полиграфия, мерч, сувениры | РТ-Техприёмка'};
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const name of Object.keys(routes)){
- // Supply is maintained as a standalone page in public/solutions/supply/.
- // Metrology uses the reviewed Astro page data and runtime from the local preview.
+ // Supply and Metrology use the approved page data in src/generated and scripts in public/.
  if (name === "Supply" || name === "Metrology") continue;
  let source=fs.readFileSync(`source/dc-local/${name}.dc.html`,'utf8').replaceAll('../../assets/','/assets/');
  for(const [n,r] of Object.entries(routes)) source=source.replaceAll(`${n}.dc.html`,r);
@@ -29,19 +28,18 @@ for(const name of Object.keys(routes)){
   if(node.localName==='sc-if'){const template=node.getAttribute('value');node.setAttribute('data-bind',String(++id));bindings.push({id,kind:'if',template,paths});node.hidden=!get(template.match(/{{\s*(.*?)\s*}}/)[1],scope);node.removeAttribute('value');}
   for(const attr of [...node.attributes]){if(attr.name.startsWith('hint-')){node.removeAttribute(attr.name);continue;}if(attr.value.includes('{{')){let bid=node.getAttribute('data-bind');if(!bid){bid=String(++id);node.setAttribute('data-bind',bid);}const event=attr.name.toLowerCase().startsWith('on')?attr.name.slice(2).toLowerCase():null;bindings.push({id:Number(bid),kind:event?'event':'attr',attr:attr.name,event,template:attr.value,paths});if(event)node.removeAttribute(attr.name);else node.setAttribute(attr.name,replace(attr.value,scope));}}
   if(node.localName==='a'&&node.textContent.trim()==='Карьера'){node.setAttribute('href','/career');node.removeAttribute('aria-disabled');node.removeAttribute('title');node.classList.remove('placeholder-link');}
-  if(node.localName==='a' && node.closest('footer') && node.textContent.trim()==='Автоматизация'){
-   node.setAttribute('href','/solutions/automation/');
-  }
   if(node.localName==='a'&&node.getAttribute('href')==='#'){node.removeAttribute('href');node.setAttribute('aria-disabled','true');node.setAttribute('title','Раздел пока не подготовлен');node.classList.add('placeholder-link');}
-  if(node.localName==='header'){const logo=node.querySelector('a');if(logo){logo.setAttribute('href','/');logo.removeAttribute('aria-disabled');logo.classList.remove('placeholder-link');}}
   if(node.localName==='img'&&!node.hasAttribute('alt'))node.setAttribute('alt','Иллюстрация (ИИ)');
   if(['svcStack','abSceneSec','whyKinPin','impPin'].includes(node.id))node.classList.add('mobile-flow');
   if(node.getAttribute('style')?.includes('min-width: 1024px'))node.setAttribute('style',node.getAttribute('style').replace('min-width: 1024px;',''));
   [...node.childNodes].forEach(child=>walk(child,scope,paths));
  }
+ // Keep the original header bindings for the scroll scene and the mobile menu.
+ root.querySelector('footer')?.remove();
  [...root.childNodes].forEach(n=>walk(n));
+ root.querySelector('header')?.remove();
  for(const form of root.querySelectorAll('form')){const note=document.createElement('p');note.className='form-demo';note.textContent='Демонстрационная форма: заявки не отправляются. Приём заявок ещё не подключён.';form.prepend(note);}
- const header=root.querySelector('header')?.outerHTML||'';const footer=root.querySelector('footer')?.outerHTML||'';root.querySelector('header')?.remove();root.querySelector('footer')?.remove();fs.writeFileSync(`src/generated/${name}.json`,JSON.stringify({html:root.innerHTML,header,footer,css,bindings,props}));
+ fs.writeFileSync(`src/generated/${name}.json`,JSON.stringify({html:root.innerHTML,css,bindings,props}));
  fs.writeFileSync(`public/${name.toLowerCase()}.js`,logic.replace('extends DCLogic','extends PageLogic')+`\nexport default Component;\n`);
  const file=name==='Main'?'src/pages/index.astro':`src/pages/solutions/${name.toLowerCase()}.astro`;
  const prefix=name==='Main'?'../':'../../';

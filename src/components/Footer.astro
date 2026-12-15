@@ -1,4 +1,48 @@
 ---
-const {html}=Astro.props;
+import { contacts } from '../data/contacts';
+import { footerLinks as links, type navigation } from '../data/navigation';
+
+interface Props { nav: ReturnType<typeof navigation> }
+const { nav } = Astro.props;
+const { link, logoSize, solutions } = nav;
+const standalone = 'display: block; font-size: 18px; font-weight: 500;';
+const heading = standalone + ' margin-bottom: 14px;';
+const value = 'font-size: 26px; font-weight: 500; letter-spacing: -.01em;';
 ---
-<Fragment set:html={html}/>
+<footer style="padding: 10vh 4vw 40px; background: #0A0A0B; border-top: 1px solid #242425; display: flex; flex-direction: column; gap: 9vh;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <img src="/assets/logo_white.png" alt="Ростех Техприёмка" {...logoSize} style="height: 52px; width: auto; align-self: flex-start;" />
+      <span style="font-size: 15px; color: rgba(244,243,239,.62); max-width: 40ch; line-height: 1.5;">АО «РТ-Техприемка» — центр компетенций системы управления качеством, роботизации и автоматизации Государственной корпорации «Ростех».</span>
+    </div>
+    <div style="display: flex; gap: 48px; align-items: flex-end; flex-wrap: wrap;">
+      <div style="display: flex; flex-direction: column; gap: 6px;"><span class="cap">Телефон</span><a {...link(nav.phone)} style={value}>{contacts.phone}</a></div>
+      <div style="display: flex; flex-direction: column; gap: 6px;"><span class="cap">Почта</span><a {...link(nav.email)} style={value}>{contacts.email}</a></div>
+    </div>
+  </div>
+  <nav aria-label="Карта сайта" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 5vh; border-top: 1px solid #242425;">
+    <div>
+      <a {...link(links.company.href)} style={heading}>{links.company.label}</a>
+      {links.about.map(item => <a {...link(item.href, 'fl')}>{item.label}</a>)}
+    </div>
+    <div style="grid-column: span 2;">
+      <a {...link(nav.directions.href)} style={heading}>{nav.directions.label}</a>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 32px;">
+        {solutions.map(item => <a {...link(item.href, 'fl')} aria-current={item.active ? 'page' : undefined}>{item.label}</a>)}
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 28px;">
+      <div><a {...link(nav.press.href)} style={heading}>{nav.press.label}</a><a {...link(links.news.href, 'fl')}>{links.news.label}</a></div>
+      <a {...link(nav.jobs.href)} style={standalone}>{nav.jobs.label}</a>
+      <a {...link(links.contacts.href)} style={standalone}>{links.contacts.label}</a>
+    </div>
+  </nav>
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid #242425; font-size: 14px; color: #8C8B87;">
+    <span>© 2026 АО «РТ-Техприёмка» · Государственная корпорация «Ростех»</span>
+    <span>{contacts.address}</span>
+    <a {...link(links.privacy.href)} style="color: #8C8B87; text-decoration: underline; text-underline-offset: 4px;">{links.privacy.label}</a>
+    <div style="display: flex; gap: 8px;">
+      {links.social.map(item => <a {...link(item.href, 'chip')} style="height: 36px; display: inline-flex; align-items: center; font-size: 14px;">{item.label}</a>)}
+    </div>
+  </div>
+</footer>

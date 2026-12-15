@@ -1,0 +1,15 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { navigation, type Page } from '../data/navigation';
+
+interface Props {
+  page: Page;
+  bindings?: { id: number; template: string }[];
+}
+const { page, bindings } = Astro.props;
+const nav = navigation(page);
+---
+<Header {page} {nav} {bindings} />
+<slot />
+<Footer {nav} />

@@ -1,11 +1,9 @@
 ---
-import Header from './Header.astro';
-import Footer from './Footer.astro';
+import BaseLayout from '../layouts/Base.astro';
 import data from '../generated/Metrology.json';
 import '../styles/tokens.css';
 const materials = '/solutions/metrology/#metro-materials';
 const { title } = Astro.props;
-const header = data.header.replaceAll('href="#contact"', 'href="/solutions/metrology/#contact"').replace(' aria-current="page"', '');
 ---
 <!doctype html>
 <html lang="ru">
@@ -16,7 +14,7 @@ const header = data.header.replaceAll('href="#contact"', 'href="/solutions/metro
   <style set:html={data.css} />
 </head>
 <body>
-  <Header html={header} />
+  <BaseLayout page="Material" bindings={data.bindings}>
   <main class="paper">
     <article>
       <a class="back" href={materials}>← Материалы по метрологии</a>
@@ -24,7 +22,7 @@ const header = data.header.replaceAll('href="#contact"', 'href="/solutions/metro
       <slot />
     </article>
   </main>
-  <Footer html={data.footer.replaceAll(' aria-current="page"', '')} />
+  </BaseLayout>
   <script>
     const toggle = document.querySelector<HTMLButtonElement>('header .mburg');
     const menu = document.querySelector<HTMLElement>('header sc-if');
