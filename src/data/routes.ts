@@ -3,6 +3,7 @@ export const ROUTES = {
   home: '/',
   career: '/career',
   directions: '/#directions',
+  consulting: '/activities/konsalting/',
   automation: '/activities/automation/',
   digital: '/activities/digital-products-and-services/',
   metrology: '/activities/metrolog-service/',
@@ -14,6 +15,7 @@ export const ROUTES = {
 
 /** Ссылка на направление по его названию в макете. */
 export function directionHref(name: string): string {
+  if (name === 'Консалтинг') return ROUTES.consulting;
   if (name === 'Цифровизация и AI') return ROUTES.digital;
   if (name === 'Метрологическая служба') return ROUTES.metrology;
   if (name === 'Автоматизация') return ROUTES.automation;

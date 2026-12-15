@@ -1,6 +1,14 @@
 ---
 import { ROUTES } from '../../data/routes';
 
+interface Props {
+  current?: 'automation' | 'consulting';
+  title?: string;
+}
+
+const { current = 'automation', title = 'РТ-Техприёмка · другие направления' } = Astro.props;
+const isConsulting = current === 'consulting';
+
 const cards = [
   { label: 'Полиграфия', title: 'Мерч, полиграфия на любой вкус!', href: ROUTES.printing + '/', photo: 'supply_d44443b6.webp', position: '40%', video: 'printing_hero.mp4' },
   { label: 'Сертификация', title: 'Нужно сертифицировать продукцию? Экологическое сопровождение?', href: ROUTES.quality, photo: 'certification-inspection.webp', position: '78%' },
@@ -12,7 +20,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 ---
 <section id="xsell" aria-labelledby="xsell-title">
   <div class="top">
-    <h2 id="xsell-title">РТ-Техприёмка · другие направления</h2>
+    <h2 id="xsell-title">{title}</h2>
     <a class="ctaC" href={ROUTES.directions}><span class="ctaC-t">Все решения для бизнеса</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
   </div>
   <div class="cards">
@@ -25,7 +33,9 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
   </div>
   <div class="more"><span class="cap">Ещё направления</span>
     <a class="pill" href={ROUTES.digital}>Цифровизация и AI</a>
-    <span class="pill unavailable" title="Раздел пока не подготовлен">Консалтинг</span>
+    {isConsulting
+      ? <a class="pill" href={ROUTES.automation}>Автоматизация</a>
+      : <a class="pill" href={ROUTES.consulting}>Консалтинг</a>}
     <span class="pill unavailable" title="Раздел пока не подготовлен">Контроль качества</span>
   </div>
 </section>

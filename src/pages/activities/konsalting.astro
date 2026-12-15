@@ -1,0 +1,197 @@
+---
+import Base from '../../automation/layouts/Base.astro';
+import BaseLayout from '../../layouts/Base.astro';
+import Faq from '../../automation/components/Faq.astro';
+import AutomationRelated from '../../automation/components/AutomationRelated.astro';
+import ContactForm from '../../automation/components/ContactForm.astro';
+import ProjectSteps from '../../automation/components/AutomationProject.astro';
+import ConsultingCompany from '../../components/ConsultingCompany.astro';
+import { ROUTES } from '../../data/routes';
+import { company, meta, areas, projects, groups, steps, stepIcons, faq } from '../../data/consulting';
+import '../../automation/styles/automation.css';
+import '../../styles/consulting.css';
+
+const services = groups.flatMap(group => group.services);
+---
+<Base {...meta}>
+  <BaseLayout page="Consulting">
+  <main id="main">
+    <div class="automation-intro">
+      <section class="auto-hero" aria-labelledby="hero-title">
+        <video muted loop playsinline preload="none" poster={meta.ogImage} aria-hidden="true">
+          <source src="/assets/consulting/hero-mobile.mp4" type="video/mp4" media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" />
+          <source src="/assets/consulting/hero.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+        </video>
+        <div class="hero-copy solution-hero">
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href={ROUTES.directions}>Решения</a> / Консалтинг</nav>
+          <hgroup>
+            <p class="hero-company eyebrow">АО «РТ-Глобалконсалт»</p>
+            <h1 id="hero-title">Комплексный<br />консалтинг<br /><span class="cu">для бизнеса</span></h1>
+          </hgroup>
+          <p class="lead">Помогаем предприятиям защищать свои интересы, привлекать финансирование и налаживать работу производства.</p>
+          <div class="hero-actions">
+            <a class="btnF" href="#contact">Обсудить задачу <span aria-hidden="true">→</span></a>
+            <a class="ctaA" href={company} target="_blank" rel="noopener noreferrer">Сайт компании <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="automation-tasks" id="tasks" aria-labelledby="tasks-title">
+      <h2 class="h2" id="tasks-title">От производственных процессов <span class="cu">до правовой защиты</span></h2>
+      <div class="task-grid">
+        {areas.map((area, i) => (
+          <article class="task-card" style={`--order: ${i}`}>
+            <canvas aria-hidden="true"></canvas>
+            <span class="task-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{area.title}</h3>
+            <p>{area.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="expertise" id="services" aria-labelledby="services-title">
+      <h2 class="h2" id="services-title">Направления <span class="cu">консалтинга</span></h2>
+      <div class="service-filters" role="group" aria-label="Группы услуг" hidden>
+        {groups.map((group, index) => (
+          <button type="button" aria-controls={'group-' + index} aria-pressed={index === 0}>
+            {group.name}<sup>{group.services.length}</sup>
+          </button>
+        ))}
+      </div>
+      {groups.map((group, index) => (
+        <div class="service-group" id={'group-' + index} role="group" aria-label={group.name}>
+          {group.services.map((service, i) => (
+            <article class="service-card">
+              <div class="service-art" aria-hidden="true">
+                <span class="cu">0{i + 1}</span>
+                <img src={'/assets/consulting/icons/' + service.id + '.webp?v=copper'} alt="" loading="lazy" width="100" height="100" />
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.text}</p>
+              <a href={company + 'services/' + service.id + '/'} target="_blank" rel="noopener noreferrer">
+                Подробнее об услуге<span class="sr-only"> «{service.title}»</span> <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      ))}
+    </section>
+
+    <ConsultingCompany />
+
+    <section id="cases" aria-labelledby="results-title">
+      <div class="results-head">
+        <h2 class="h2" id="results-title">Результаты <span class="cu">проектов</span></h2>
+        <a class="ctaC" href={company + 'results/'} target="_blank" rel="noopener noreferrer">
+          <span class="ctaC-t">Все проекты</span><span class="ctaC-sq" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="results-list" role="group" aria-label="Выбор проекта">
+        {projects.map((project, index) => (
+          <button type="button" class="project" aria-pressed={index === 0} aria-controls={project.id + '-case'}>
+            <span class="project-label">{project.metric}</span>
+            <span class="project-title">{project.title}</span>
+            <span class="project-arrow" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 14 14 4M6 4h8v8" />
+              </svg>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div class="project-body">
+        <div class="project-photo" aria-hidden="true">
+          {projects.map((project, index) => (
+            <img src={'/assets/consulting/case-' + project.id + '.webp'} alt="" loading="lazy" class:list={{ active: index === 0 }} />
+          ))}
+        </div>
+        <div aria-live="polite">
+          {projects.map((project, index) => (
+            <article id={project.id + '-case'} aria-labelledby={project.id + '-title'} hidden={index !== 0}>
+              <h3 id={project.id + '-title'}>{services.find(service => service.id === project.id)?.title}</h3>
+              <dl>
+                <div><dt>Задача</dt><dd>{project.task}</dd></div>
+                <div><dt>Что сделали</dt><dd>{project.work}</dd></div>
+              </dl>
+              <p><strong>{project.metric}</strong>{project.result}</p>
+              <a class="ctaA" href={company + 'services/' + project.id + '/'} target="_blank" rel="noopener noreferrer">
+                Подробнее об услуге <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <ProjectSteps
+      heading={['Как', 'мы', 'работаем']}
+      lead="Пять шагов от первого разговора до оценки результата."
+      action="Обсудить задачу"
+      steps={steps}
+      icons={stepIcons}
+    />
+
+    <Faq items={faq} lead="С чего начать и каких результатов ждать от консультации." />
+
+    <ContactForm
+      source="consulting"
+      phone="+7 495 927-07-58"
+      email="info@rt-globalconsult.ru"
+      text="Расскажите, с чем столкнулась ваша компания и какого результата вы хотите добиться."
+      placeholder="Например, нужно оценить налоговые риски перед сделкой."
+      policyUrl={company + 'files/policy_20250602090630.pdf'}
+      demo={!import.meta.env.PUBLIC_FORM_ENDPOINT}
+    >
+      <span slot="demo-notice">
+        Демонстрационная форма. <a href={company + '#contact'} target="_blank" rel="noopener noreferrer">Оставить заявку на сайте РТ‑Глобалконсалт ↗</a>
+      </span>
+    </ContactForm>
+    <AutomationRelated current="consulting" title="Другие наши направления" />
+  </main>
+  </BaseLayout>
+</Base>
+
+<script>
+  import { initAutomationIntro } from '../../automation/scripts/automation-intro';
+
+  const hero = document.querySelector<HTMLElement>('.auto-hero')!;
+  const video = hero.querySelector('video')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+  function syncPlayback() {
+    if (visible && !reduced.matches && !document.hidden) video.play().catch(() => {});
+    else video.pause();
+  }
+  reduced.addEventListener('change', () => { video.load(); syncPlayback(); });
+  document.addEventListener('visibilitychange', syncPlayback);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncPlayback(); }).observe(hero);
+  // На низком экране текст первого блока должен прокручиваться вместе со страницей.
+  initAutomationIntro(hero, video, matchMedia('(prefers-reduced-motion: reduce), (max-height: 540px)'));
+
+  const projectButtons = document.querySelectorAll<HTMLButtonElement>('#cases .project');
+  const projectPhotos = document.querySelectorAll('#cases .project-photo img');
+  projectButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      projectButtons.forEach((item, index) => {
+        const selected = item === button;
+        item.setAttribute('aria-pressed', String(selected));
+        document.getElementById(item.getAttribute('aria-controls')!)!.hidden = !selected;
+        projectPhotos[index].classList.toggle('active', selected);
+      });
+    });
+  });
+
+  const filters = document.querySelector<HTMLElement>('.service-filters')!;
+  const buttons = filters.querySelectorAll('button');
+  function selectGroup(active: HTMLButtonElement) {
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button === active));
+      document.getElementById(button.getAttribute('aria-controls')!)!.hidden = button !== active;
+    });
+  }
+  buttons.forEach(button => button.addEventListener('click', () => selectGroup(button)));
+  selectGroup(buttons[0]);
+  filters.hidden = false;
+</script>

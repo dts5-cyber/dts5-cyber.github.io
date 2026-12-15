@@ -1,0 +1,141 @@
+---
+import { company } from '../data/consulting';
+
+// Показатели практики — https://rt-globalconsult.ru/results/
+const figures = [
+  { value: 97, prefix: '', suffix: '%', label: 'Положительных решений по заявкам на банковские гарантии' },
+  { value: 90, prefix: '', suffix: '%', label: 'Клиентов работают с нами повторно' },
+  { value: 15, prefix: 'Более ', suffix: ' лет', label: 'Опыт работы консультантов' },
+];
+---
+<section id="company" aria-labelledby="company-title">
+  <div class="coCard">
+    <div class="coTop">
+      <h2 id="company-title">
+        <a href={company + 'company/'} target="_blank" rel="noopener noreferrer">
+          <img src="/assets/consulting/logo-mark.svg" width="60" height="61" alt="" />
+          АО «РТ-Глобалконсалт»
+        </a>
+      </h2>
+      <p>АО «РТ‑Глобалконсалт» входит в состав АО «РТ‑Техприемка» и оказывает комплексные консультационные услуги промышленным предприятиям. Мы помогаем заказчикам управлять рисками, выстраивать надёжные цепочки поставок и эффективно использовать ресурсы.</p>
+    </div>
+    <div class="coStats">
+      {figures.map(({ value, prefix, suffix, label }) => (
+        <div class="coS">
+          <b><span>{prefix}</span><span data-count={value}>{value}</span><span>{suffix}</span></b>
+          <span class="coLb">{label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  #company {
+    padding: 0 var(--gutter) var(--section-space);
+    scroll-margin-top: calc(var(--header-h) + 5vh);
+  }
+  .coCard {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(36px, 5vw, 72px);
+    border: 1px solid rgba(244,243,239,.1);
+    border-radius: 24px;
+    background: radial-gradient(ellipse 60% 80% at 100% 0%, rgba(241,158,101,.12), transparent 60%),
+                linear-gradient(160deg, #17171a, #0f0f10);
+  }
+  .coCard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(rgba(244,243,239,.06) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    mask-image: linear-gradient(90deg, transparent 40%, #000);
+  }
+  .coTop {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,5fr) minmax(0,7fr);
+    gap: 5vw;
+    align-items: start;
+  }
+  h2 { margin: 0; container-type: inline-size; }
+  h2 a {
+    display: flex;
+    align-items: center;
+    gap: 4cqw;
+    width: fit-content;
+    font-size: min(8.05cqw, 50px);
+    line-height: 1.06;
+    font-weight: 500;
+    letter-spacing: -.045em;
+    white-space: nowrap;
+  }
+  img { width: min(8cqw, 46px); height: auto; flex: none; }
+  p { margin: 0; font-size: clamp(17px,1.35vw,21px); line-height: 1.6; color: rgba(244,243,239,.78); max-width: 68ch; }
+  .coStats {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    margin-top: clamp(40px,7vh,72px);
+    border-top: 1px solid rgba(244,243,239,.12);
+  }
+  .coS {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(28px,4vh,40px) 2vw 0 0;
+  }
+  .coS + .coS { padding-left: 2.4vw; border-left: 1px solid rgba(244,243,239,.12); }
+  .coS:last-child { padding-right: 0; }
+  b {
+    display: block;
+    font-size: clamp(56px,6vw,104px);
+    line-height: .98;
+    font-weight: 500;
+    letter-spacing: -.05em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(100deg,#fff1e2,#ffd190 45%,#f19e65);
+    background-clip: text;
+    color: transparent;
+  }
+  .coS:last-child b span:not([data-count]) { font-size: .49em; letter-spacing: -.04em; }
+  .coLb { font-size: 16px; line-height: 1.4; color: rgba(244,243,239,.6); max-width: 22ch; }
+  @media (max-width: 900px) {
+    .coTop, .coStats { grid-template-columns: 1fr; }
+    .coTop { gap: 24px; }
+    h2 a { gap: min(4cqw,14px); font-size: min(8.05cqw,32px); }
+    img { width: min(8cqw,32px); }
+    .coS { padding: 24px 0; }
+    .coS + .coS { padding-left: 0; border-left: 0; border-top: 1px solid rgba(244,243,239,.12); }
+    .coS:last-child { padding-bottom: 0; }
+    .coLb { max-width: 36ch; }
+  }
+  @media (max-width: 767px) {
+    .coCard { padding: 28px 20px; }
+  }
+</style>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('#company .coCard')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reduced.matches && 'IntersectionObserver' in window) {
+    const counters = panel.querySelectorAll<HTMLElement>('[data-count]');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      function tick(now: number) {
+        const progress = reduced.matches ? 1 : Math.min(1, (now - start) / 1600);
+        const fraction = 1 - Math.pow(1 - progress, 3);
+        counters.forEach(counter => {
+          counter.textContent = String(Math.round(Number(counter.dataset.count) * fraction));
+        });
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      tick(start);
+    });
+    observer.observe(panel);
+  }
+</script>

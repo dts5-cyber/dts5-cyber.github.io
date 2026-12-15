@@ -2,7 +2,7 @@
 import { ROUTES } from '../../data/routes';
 
 export function getStaticPaths() {
-  return (['automation', 'digital', 'supply', 'quality', 'metrology'] as const).map(legacy => ({
+  return (['consulting', 'automation', 'digital', 'supply', 'quality', 'metrology'] as const).map(legacy => ({
     params: { legacy },
     props: { target: ROUTES[legacy] },
   }));

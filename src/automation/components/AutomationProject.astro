@@ -1,21 +1,36 @@
 ---
-import { steps } from '../data/automation';
+import { steps as automationSteps } from '../data/automation';
 
 // Пиктограммы пяти этапов из блока #imp страницы снабжения.
-const icons = [
+const automationIcons = [
   'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5M9 13h6M9 17h4',
   'M12 3 3 8l9 5 9-5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',
   'M4 5h16v11H9l-5 4z M9 10.5l2 2 4-4',
   'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5M9 12h6 M9 17c1-1.2 1.8-1.2 2.4 0s1.4 1.2 2.6-.4',
   'M12 3 4 7v10l8 4 8-4V7z M4 7l8 4 8-4M12 11v10M8 5l8 4',
 ];
+
+interface Props {
+  heading?: [string, string, string];
+  lead?: string;
+  action?: string;
+  steps?: string[][];
+  icons?: string[];
+}
+const {
+  heading = ['Как', 'реализуем', 'проект'],
+  lead = 'Пять шагов от заявки до сервиса.',
+  action = 'Обсудить проект',
+  steps = automationSteps,
+  icons = automationIcons,
+} = Astro.props;
 ---
 <section id="imp" aria-labelledby="project-title">
   <div class="project">
     <div class="intro">
-      <h2 class="h2" id="project-title"><span>Как</span> <span>реализуем</span> <span class="cu">проект</span></h2>
-      <p class="lead">Пять шагов от заявки до сервиса.</p>
-      <a class="btnF" href="#contact">Обсудить проект<span aria-hidden="true">→</span></a>
+      <h2 class="h2" id="project-title"><span>{heading[0]}</span> <span>{heading[1]}</span> <span class="cu">{heading[2]}</span></h2>
+      <p class="lead">{lead}</p>
+      <a class="btnF" href="#contact">{action}<span aria-hidden="true">→</span></a>
     </div>
     <ol class="project-steps">
       {steps.map(([title, text], index) => (
@@ -42,7 +57,7 @@ const icons = [
     padding: clamp(64px, 7vw, 112px) 4vw;
     margin-bottom: var(--section-space);
     background: linear-gradient(90deg, rgba(13,13,14,.92), rgba(13,13,14,.62) 58%, rgba(13,13,14,.58)),
-                url('/assets/automation/project-sparks.webp') center / cover;
+                var(--steps-background, url('/assets/automation/project-sparks.webp')) center / cover;
   }
   .project {
     display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.35fr);

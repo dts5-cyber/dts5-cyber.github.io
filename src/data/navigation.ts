@@ -2,7 +2,7 @@ import { ROUTES } from './routes';
 import { contacts } from './contacts';
 
 export type Page = 'Main' | 'Career' | 'Automation' | 'Material' | 'Quality'
-  | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing';
+  | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
 interface NavLink {
   label: string;
@@ -34,7 +34,7 @@ export const footerLinks: {
 export function navigation(page: Page) {
   const home = page === 'Main';
   const career = page === 'Career';
-  const usesHashPlaceholders = career || page === 'Automation';
+  const usesHashPlaceholders = career || page === 'Automation' || page === 'Consulting';
   const jobs = { label: 'Карьера', href: ROUTES.career, active: career, mobileDisabled: true };
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
@@ -49,7 +49,7 @@ export function navigation(page: Page) {
   const solutions: NavLink[] = [
     { label: 'Автоматизация', href: ROUTES.automation },
     { label: 'Цифровизация и AI', href: ROUTES.digital, active: page === 'Digital' },
-    { label: 'Консалтинг' },
+    { label: 'Консалтинг', href: ROUTES.consulting, active: page === 'Consulting' },
     { label: 'Контроль качества' },
     { label: 'Метрологическая служба', href: ROUTES.metrology, active: page === 'Metrology' },
     { label: 'Сертификация', href: ROUTES.quality },

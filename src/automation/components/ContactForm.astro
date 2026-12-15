@@ -11,6 +11,7 @@ interface Props {
   eyebrow?: 'home' | 'aida';
   source?: string;
   demo?: boolean;
+  policyUrl?: string;
 }
 const {
   title = 'Подберём решение под вашу задачу',
@@ -21,6 +22,7 @@ const {
   eyebrow = 'aida',
   source = 'home',
   demo = false,
+  policyUrl = '#',
 } = Astro.props;
 const sectionStyle = eyebrow === 'home'
   ? 'padding: 18vh 4vw 16vh; border-top: 1px solid #2C2C2E; margin-top: 10vh;'
@@ -43,7 +45,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 
 <div data-contact data-source={source}>
 <form novalidate style="display: flex; flex-direction: column; gap: 5vh;">
-{demo && <p class="cap">Демонстрационная форма. Для обращения воспользуйтесь почтой или телефоном.</p>}
+{demo && <p class="cap"><slot name="demo-notice">Демонстрационная форма. Для обращения воспользуйтесь почтой или телефоном.</slot></p>}
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.2vh 32px;">
 <label class="fld"><span class="fld-l">Имя *</span><input class="inp" name="fname" autocomplete="name" placeholder="Как к вам обращаться" aria-describedby={'err-n-' + source}><span class="err" id={'err-n-' + source} data-err="n"></span></label>
 <label class="fld"><span class="fld-l">Компания</span><input class="inp" name="fcompany" autocomplete="organization" placeholder="Название предприятия"><span class="err"></span></label>
@@ -52,7 +54,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 <label class="fld" style="grid-column: 1 / -1;"><span class="fld-l">Коротко о задаче</span><textarea class="inp" name="fmsg" rows="3" placeholder={placeholder}></textarea></label>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px;">
-<div style="display: flex; gap: 14px; align-items: flex-start;"><button type="button" role="checkbox" aria-checked="false" aria-label="Согласие на обработку персональных данных" class="cbx" data-agree><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg></button><span style="font-size: 14px; line-height: 1.5; color: rgba(244,243,239,.62);">Согласен на обработку персональных данных в соответствии с <a href="#" style="text-decoration: underline; text-underline-offset: 4px; color: rgba(244,243,239,.85);">политикой конфиденциальности</a></span></div>
+<div style="display: flex; gap: 14px; align-items: flex-start;"><button type="button" role="checkbox" aria-checked="false" aria-label="Согласие на обработку персональных данных" class="cbx" data-agree><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg></button><span style="font-size: 14px; line-height: 1.5; color: rgba(244,243,239,.62);">Согласен на обработку персональных данных в соответствии с <a href={policyUrl} target={policyUrl === '#' ? undefined : '_blank'} rel={policyUrl === '#' ? undefined : 'noopener noreferrer'} style="text-decoration: underline; text-underline-offset: 4px; color: rgba(244,243,239,.85);">политикой конфиденциальности</a></span></div>
 <span class="err" style="padding-left: 36px;" data-err="a"></span>
 </div>
 <div style="display: flex; align-items: center; gap: 28px; flex-wrap: wrap;">
