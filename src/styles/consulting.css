@@ -1,3 +1,8 @@
+.consulting #hero-title .cu { background-size: 9.5em 100%; }
+@media (max-width: 767px) {
+  .consulting #hero-title { font-size: min(34px, 9.2vw); }
+}
+
 .consulting #tasks-title { text-wrap: balance; }
 .consulting .task-card h3 { max-width: none; min-height: 0; text-wrap: balance; }
 .consulting .task-card p { color: rgba(244,243,239,.86); }

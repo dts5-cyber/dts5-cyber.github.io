@@ -23,13 +23,18 @@ const services = groups.flatMap(group => group.services);
           <source src="/assets/consulting/hero.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
         </video>
         <div class="hero-copy solution-hero">
-          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href={ROUTES.directions}>Решения</a> / Консалтинг</nav>
+          <nav class="crumb up" style="animation-delay: .1s" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href={ROUTES.directions}>Решения</a> / Консалтинг</nav>
           <hgroup>
-            <p class="hero-company eyebrow">АО «РТ-Глобалконсалт»</p>
-            <h1 id="hero-title">Комплексный<br />консалтинг<br /><span class="cu">для бизнеса</span></h1>
+            <p class="hero-company eyebrow up" style="animation-delay: .2s">АО «РТ-Глобалконсалт»</p>
+            <h1 id="hero-title" aria-label="Комплексный консалтинг для промышленности">
+              <span class="wd"><span style="animation-delay: .30s">Комплексный</span></span><br />
+              <span class="wd"><span style="animation-delay: .42s">консалтинг</span></span><br />
+              <span class="wd"><span class="cu" style="animation-delay: .48s">для</span></span>{' '}
+              <span class="wd"><span class="cu" style="animation-delay: .54s; background-position: right">промышленности</span></span>
+            </h1>
           </hgroup>
-          <p class="lead">Помогаем предприятиям защищать свои интересы, привлекать финансирование и налаживать работу производства.</p>
-          <div class="hero-actions">
+          <p class="lead up" style="animation-delay: .85s">Помогаем предприятиям защищать свои интересы, привлекать финансирование и налаживать работу производства.</p>
+          <div class="hero-actions up" style="animation-delay: 1s">
             <a class="btnF" href="#contact">Обсудить задачу <span aria-hidden="true">→</span></a>
             <a class="ctaA" href={company} target="_blank" rel="noopener noreferrer">Сайт компании <span aria-hidden="true">↗</span></a>
           </div>
