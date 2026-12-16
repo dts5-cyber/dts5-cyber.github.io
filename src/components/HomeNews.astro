@@ -1,0 +1,22 @@
+---
+import { latestNews, newsDate } from '../data/news';
+---
+<section id="news" aria-labelledby="news-title">
+  <h2 id="news-title">Новости</h2>
+  <div class="news-grid">
+    {latestNews.map(item => (
+      <a class="story" href={`/news/${item.id}`}>
+        <div class="cover">
+          <img src={`/assets/news/${item.id}.webp`} alt="" loading="lazy" decoding="async" width="1123" height="632" />
+        </div>
+        <div class="story-meta">
+          <time datetime={item.date}>{newsDate(item.date)}</time>
+          <svg aria-hidden="true" viewBox="0 0 18 18" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 15 15 3M4 3h11v11" />
+          </svg>
+        </div>
+        <h3>{item.title}</h3>
+      </a>
+    ))}
+  </div>
+</section>

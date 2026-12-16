@@ -1,0 +1,25 @@
+---
+import Material from '../../components/Material.astro';
+import { news, newsDate } from '../../data/news';
+
+export function getStaticPaths() {
+  return news.map(item => ({ params: { id: item.id }, props: { item } }));
+}
+const { item } = Astro.props;
+---
+<Material title={item.title} newsDate={{ iso: item.date, label: newsDate(item.date) }}>
+  <img src={`/assets/news/${item.id}.webp`} alt={item.alt} width="1123" height="632" />
+  <div class="copy">
+    {item.paragraphs.map((text, index) => <p class:list={{intro: index === 0}}>{text}</p>)}
+    <p class="source"><a href={`https://rttec.ru/media/news/${item.id}/`}>Полная публикация на rttec.ru</a></p>
+  </div>
+</Material>
+<style>
+  :global(main.paper.news) {background:#fff;color:#151516}
+  :global(main.paper.news article) {max-width:960px}
+  :global(main.paper.news .news-meta) {display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:#585859}
+  :global(main.paper.news .back) {color:#151516}
+  :global(main.paper.news h1) {font-size:clamp(30px,4.1vw,60px);line-height:1.08;overflow-wrap:anywhere;margin:clamp(24px,3vw,44px) 0}
+  img {display:block;width:100%;height:auto}
+  .copy {max-width:740px;margin:clamp(24px,3vw,48px) auto 0}
+</style>

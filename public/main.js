@@ -1,10 +1,88 @@
 
+// Демонстрационные данные. Компании и показатели вымышлены.
+const CASES = {
+  1: { name: 'Осевик', logo: '/assets/clients/osevik.svg', tile: 0, ind: 'Машиностроение',
+       title: 'Проверка подшипников до сборки редукторов',
+       task: 'При сборке редукторов часть подшипников не вставала на вал. Приходилось разбирать узел и подбирать замену.',
+       sol: 'На заводе поставщика проверили размеры колец. Подшипники с отклонениями отложили до отгрузки.',
+       res: 'Поставщик заменил детали до отправки. Весь заказ собрали без повторной разборки.',
+       m1: '640', m1t: 'подшипников проверили', m2: '18', m2t: 'деталей заменили' },
+  2: { name: 'Магнитро', logo: '/assets/clients/magnitro.svg', tile: 1, ind: 'Электротехника',
+       title: 'Приёмка статоров для электродвигателей',
+       task: 'После монтажа статора в корпус проверить изоляцию обмотки было сложно. Заказчик хотел перенести проверку на более ранний этап.',
+       sol: 'Специалисты проверили обмотки на стенде поставщика. К каждому статору приложили протокол с его серийным номером.',
+       res: 'Три статора вернули на доработку. После повторных испытаний заказчик принял всю партию.',
+       m1: '120', m1t: 'статоров в партии', m2: '3', m2t: 'статора доработали' },
+  3: { name: 'Люмера', logo: '/assets/clients/lumera.svg', tile: 2, ind: 'Стекольная промышленность',
+       title: 'Осмотр фасадного стекла перед упаковкой',
+       task: 'Сколы на кромках стекла замечали только на стройплощадке. Замена одного листа задерживала монтаж целой секции.',
+       sol: 'На заводе осмотрели кромки и поверхность каждого листа при боковом освещении. Сверили размеры с картой раскроя.',
+       res: 'Завод заменил повреждённые листы до упаковки. На площадку приехал полный комплект для монтажа.',
+       m1: '360', m1t: 'листов осмотрели', m2: '7', m2t: 'листов заменили' },
+  4: { name: 'Вольтра', logo: '/assets/clients/voltra.svg', tile: 3, ind: 'Кабельная промышленность',
+       title: 'Контроль длины и маркировки кабеля',
+       task: 'Монтажникам требовались отрезки кабеля заданной длины. На двух барабанах маркировка не совпадала с ведомостью.',
+       sol: 'При перемотке сверили длину каждого отрезка с заказом. Номер барабана и назначение кабеля внесли в ведомость.',
+       res: 'До отправки поставщик исправил маркировку. Монтажники распределили барабаны по участкам без повторного обмера.',
+       m1: '24', m1t: 'барабана проверили', m2: '2', m2t: 'ошибки исправили' },
+  6: { name: 'Аквадин', logo: '/assets/clients/aquadine.svg', tile: 4, ind: 'Насосное оборудование',
+       title: 'Стендовые испытания насосов для молочного завода',
+       task: 'До остановки линии на плановый ремонт заводу нужно было убедиться, что новые насосы обеспечат нужную подачу.',
+       sol: 'На стенде изготовителя измерили подачу и напор каждого насоса. Показания сравнили с рабочими режимами линии.',
+       res: 'Один насос прошёл повторные испытания после регулировки. Завод получил весь комплект к началу ремонта.',
+       m1: '8', m1t: 'насосов приняли', m2: '3', m2t: 'режима проверили на каждом' },
+  7: { name: 'Линзора', logo: '/assets/clients/linzora.svg', tile: 5, ind: 'Оптика',
+       title: 'Проверка линз для лабораторных микроскопов',
+       task: 'Царапины на просветляющем покрытии обнаруживали после сборки объективов. Для замены линз приходилось разбирать оправы.',
+       sol: 'На участке упаковки осмотрели линзы в отражённом свете. Для каждого лотка отметили ячейки с повреждёнными деталями.',
+       res: 'Поставщик заменил линзы до отправки. При сборке первой партии объективов все оправы укомплектовали с первого раза.',
+       m1: '480', m1t: 'линз осмотрели', m2: '6', m2t: 'линз заменили' },
+  8: { name: 'Крафтель', logo: '/assets/clients/kraftel.svg', tile: 6, ind: 'Упаковка',
+       title: 'Проверка картонных заготовок для упаковочной линии',
+       task: 'Часть коробок застревала в автомате при складывании. Заказчик попросил проверить первые заготовки нового тиража.',
+       sol: 'Специалисты собрали пробные коробки и сравнили линии сгиба с чертежом. Типография скорректировала положение штампа.',
+       res: 'После настройки все коробки из контрольной партии прошли через автомат без остановок.',
+       m1: '200', m1t: 'коробок в пробном запуске', m2: '0', m2t: 'остановок линии' },
+  9: { name: 'Рельсон', logo: '/assets/clients/relson.svg', tile: 7, ind: 'Железнодорожный транспорт',
+       title: 'Сверка колёсных пар с заводскими паспортами',
+       task: 'Депо получало колёсные пары из нескольких цехов. Расхождения в номерах задерживали передачу комплектов в ремонт.',
+       sol: 'Перед отгрузкой специалисты сопоставили маркировку каждой пары с паспортом и протоколом измерений.',
+       res: 'Изготовитель уточнил записи в четырёх паспортах. Депо приняло поставку без дополнительных запросов в цеха.',
+       m1: '56', m1t: 'колёсных пар проверили', m2: '4', m2t: 'паспорта уточнили' },
+  11: { name: 'Терморебро', logo: '/assets/clients/termorebro.svg', tile: 8, ind: 'Теплотехника',
+       title: 'Контроль алюминиевых радиаторов для светильников',
+       task: 'Из-за разной ширины основания часть радиаторов не помещалась в корпус светильника. Сборщики подгоняли детали вручную.',
+       sol: 'Перед отправкой проверили ширину профиля и расположение крепёжных отверстий по согласованному шаблону.',
+       res: 'Поставщик заменил радиаторы с отклонениями. На сборке весь комплект установили без подгонки.',
+       m1: '900', m1t: 'радиаторов проверили', m2: '14', m2t: 'деталей заменили' },
+  0: { name: 'Аэрокон', logo: '/assets/logo_aerokon.png', w: 'clamp(150px, 13vw, 210px)', p: 1, ind: 'Авиастроение',
+       title: 'Входной контроль деталей двигателя от 12 поставщиков',
+       task: 'Детали двигателя поступали от 12 поставщиков, несоответствия выявлялись уже на сборке.',
+       sol: 'Техническую приёмку перенесли на площадки поставщиков: контроль по согласованной программе до отгрузки.',
+       res: 'Брак отсекается у поставщика, сборка идёт по графику.',
+       m1: '−38%', m1t: 'возвратов поставщикам', m2: '12', m2t: 'поставщиков под приёмкой' },
+  5: { name: 'Сталь-Меридиан', logo: '/assets/logo_stal.png', w: 'clamp(140px, 12vw, 196px)', p: 2, ind: 'Металлургия',
+       title: 'Приёмка проката для гособоронзаказа',
+       task: 'Подтверждать соответствие каждой партии проката требованиям заказчика по ГОЗ.',
+       sol: 'Постоянное представительство технической приёмки на заводе: контроль партий, документации и маркировки.',
+       res: 'Партии уходят с подтверждённым качеством, без повторных проверок у заказчика.',
+       m1: '4 200 т', m1t: 'проката принято за год', m2: '0', m2t: 'рекламаций за год' },
+  10: { name: 'Кварта-Электроника', logo: '/assets/logo_kvarta.png', w: 'clamp(134px, 11.5vw, 186px)', p: 3, ind: 'Электроника',
+       title: 'Приёмка печатных плат для приборостроения',
+       task: 'Сократить цикл приёмки плат без потери глубины контроля.',
+       sol: 'Контроль по критическим параметрам, визуальный и микроскопический осмотр, единый протокол приёмки.',
+       res: 'Цикл приёмки короче, соответствие стабильно выше 99%.',
+       m1: '99,7%', m1t: 'соответствия', m2: '−21 день', m2t: 'цикла приёмки' }
+};
+
 class Component extends PageLogic {
   constructor(props) {
     super(props);
-    this.state = { y: 0, vh: 900, vw: 1440, geoP: 0, mode: 0, auto: true, regHover: -1, geoSeen: false, geoTop: 99999, clTop: 99999, caseSel: 0, agree: false, ferr: {}, sent: false };
-    this.runCount = this.runCount.bind(this);
+    this.state = { y: 0, vh: 900, vw: 1440, clTop: 99999, caseSel: 0, agree: false, ferr: {}, sent: false };
+    // Сохраняем содержимое каждого ряда до конца анимации закрытия.
+    this.rowCases = [0, 5, 10];
     this.cardStarts = [4.6, 5.9, 7.2];
+    this.sceneEnd = 10;
     this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
@@ -15,6 +93,7 @@ class Component extends PageLogic {
     this.films = Array.from(document.querySelectorAll('#hero1 .card-film'));
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.motion.addEventListener('change', this.onScroll);
+    this.initEcoDots();
     this.onVisibility = () => this.syncFilms(window.scrollY / window.innerHeight);
     document.addEventListener('visibilitychange', this.onVisibility);
     for (const film of this.films) {
@@ -25,12 +104,190 @@ class Component extends PageLogic {
     this.autoInit();
     this.onScroll();
   }
+  initEcoDots() {
+    const canvas = document.querySelector('.eco-dots');
+    const ctx = canvas?.getContext('2d');
+    if (!ctx) return;
+    const section = canvas.closest('.eco');
+    const title = section.querySelector('.eco-title');
+    const map = section.querySelector('.eco-map');
+    const network = canvas.closest('.eco-network');
+    // Центр холста 1000 × 554 совпадает с центром неподвижного знака.
+    const cx = 500, cy = 277;
+    const points = canvas.dataset.points.split(' ').map((pair, i) => {
+      const [x, y] = pair.split(',').map(Number);
+      const distance = Math.hypot(x - cx, y - cy);
+      // Разброс старта до 144 мс размыкает плотное кольцо на краю волны.
+      const delay = 210 + distance * .92 + (i * 79 % 145);
+      return {x, y, delay, duration:360 + distance * 1.1, heat:0};
+    });
+    const style = getComputedStyle(canvas);
+    const accent = style.getPropertyValue('--copper').trim() || '#F19E65';
+    let cursor, previous, frame = 0, last = 0, scale, radius, base;
+    let started = null, ready = this.motion.matches, visible = false;
+    const syncLines = () => network.style.setProperty('--play', visible && ready ? 'running' : 'paused');
+    // Соседние ячейки одного ряда образуют маску суши. В проливах и за берегом точек нет.
+    const land = new Path2D();
+    for (let i = 0; i < points.length; i++) {
+      const first = points[i];
+      while (points[i+1]?.y === first.y && points[i+1].x - points[i].x < 8.3) i++;
+      land.rect(first.x - 4.1, first.y - 3.55, points[i].x - first.x + 8.2, 7.1);
+    }
+    const spread = elapsed => {
+      ctx.clearRect(0, 0, 1000, 554);
+      ctx.save();
+      ctx.clip(land);
+      ctx.fillStyle = style.color;
+      ctx.globalAlpha = .22;
+      ctx.beginPath();
+      for (const {x, y, delay, duration} of points) {
+        // Сначала расходятся ближние точки, дальние продолжают движение к краям.
+        const t = Math.min(1, (elapsed - delay) / duration);
+        if (t <= 0) continue;
+        const k = 1 - (1 - t) ** 2;
+        const px = cx + (x - cx) * k, py = cy + (y - cy) * k;
+        const size = radius * (.35 + .65 * k);
+        ctx.moveTo(px + size, py);
+        ctx.arc(px, py, size, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.restore();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = style.color;
+      ctx.globalAlpha = .22;
+      ctx.fill(base);
+      ctx.fillStyle = accent;
+      for (const dot of points) {
+        if (!dot.heat) continue;
+        ctx.globalAlpha = dot.heat;
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = last = 0;
+      cursor = previous = null;
+      const {width, height} = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      scale = width / 1000;
+      ctx.scale(dpr * scale, dpr * scale);
+      radius = Math.max(.7 / scale, 1.55);
+      base = new Path2D();
+      for (const dot of points) {
+        dot.heat = 0;
+        base.moveTo(dot.x + radius, dot.y);
+        base.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+      }
+      if (ready) draw();
+      else if (started !== null) frame = requestAnimationFrame(tick);
+    };
+    const tick = time => {
+      if (!ready) {
+        if (time - started < 1700) {
+          spread(time - started);
+          frame = requestAnimationFrame(tick);
+          return;
+        }
+        ready = true;
+        syncLines();
+      }
+      const dt = last ? Math.min(48, time - last) : 16;
+      last = time;
+      const warm = 1 - Math.exp(-dt / 35), cool = 1 - Math.exp(-dt / 155);
+      const reach = Math.min(105 / scale, 105);
+      // Ближайшая точка на пути мыши между кадрами, чтобы быстрый взмах не оставлял пропусков.
+      const from = previous || cursor;
+      const vx = cursor ? cursor.x - from.x : 0, vy = cursor ? cursor.y - from.y : 0;
+      const length2 = vx * vx + vy * vy;
+      let moving = false;
+      for (const dot of points) {
+        let target = 0;
+        if (cursor) {
+          const x = dot.x - from.x, y = dot.y - from.y;
+          const t = length2 ? Math.max(0, Math.min(1, (x * vx + y * vy) / length2)) : 0;
+          const rx = x - t * vx, ry = y - t * vy;
+          const falloff = Math.max(0, 1 - (rx * rx + ry * ry) / (reach * reach));
+          target = falloff * falloff;
+        }
+        const delta = target - dot.heat;
+        if (Math.abs(delta) > .004) {
+          dot.heat += delta * (delta > 0 ? warm : cool);
+          moving = true;
+        } else {
+          dot.heat = target;
+        }
+      }
+      previous = cursor;
+      draw();
+      frame = moving || length2 ? requestAnimationFrame(tick) : 0;
+      if (!frame) last = 0;
+    };
+    const point = e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      cursor = e.type === 'pointermove' ? {x:e.offsetX / scale, y:e.offsetY / scale} : null;
+      if (!cursor) previous = null;
+      if (ready && !frame) frame = requestAnimationFrame(tick);
+    };
+    const motionChange = () => {
+      if (this.motion.matches) {
+        ready = true;
+        section.classList.remove('entering');
+        syncLines();
+      }
+      reset();
+    };
+    if (!ready) section.classList.add('entering');
+    const observer = new ResizeObserver(reset);
+    observer.observe(canvas);
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const inView = entry.intersectionRatio >= .15;
+        if (entry.target === title) {
+          if (inView) {
+            title.classList.add('in');
+            visibility.unobserve(title);
+          }
+          continue;
+        }
+        visible = inView;
+        if (visible && !ready && started === null) {
+          map.classList.add('in');
+          started = performance.now();
+          frame = requestAnimationFrame(tick);
+        }
+        syncLines();
+      }
+    }, {threshold:.15, rootMargin:'0px 0px -6% 0px'});
+    visibility.observe(title);
+    visibility.observe(network);
+    const events = ['pointermove', 'pointerleave', 'pointercancel'];
+    events.forEach(type => canvas.addEventListener(type, point));
+    window.addEventListener('blur', point);
+    this.motion.addEventListener('change', motionChange);
+    this.disposeEcoDots = () => {
+      observer.disconnect();
+      visibility.disconnect();
+      cancelAnimationFrame(frame);
+      events.forEach(type => canvas.removeEventListener(type, point));
+      window.removeEventListener('blur', point);
+      this.motion.removeEventListener('change', motionChange);
+    };
+  }
   // Вступление и переходы между карточками используют одну анимацию прокрутки.
   autoInit() {
     var self = this;
     var busy = false, ty0 = null, tx0 = null, touchTaken = false;
     var lastWheel = -Infinity;
     const introEnd = 4.1;
+    const cardStops = this.cardStarts.map(start => start + 1.06);
+    const ecosystem = document.getElementById('ecosystem');
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
     function run(direction) {
@@ -38,15 +295,20 @@ class Component extends PageLogic {
       const vh = window.innerHeight, y0 = window.scrollY, pos = y0 / vh;
       const intro = direction > 0 && y0 < 40;
       let target = introEnd;
+      let easeScroll = intro;
       if (!intro) {
-        if (pos < introEnd - 1 / vh || pos > 9) return false;
-        const starts = self.cardStarts;
-        // Фон раскрывается за .85 экрана, текст и кнопки — за 1.05.
-        const next = direction > 0
-          ? starts.findIndex(start => pos < start + .85 - 1 / vh)
-          : starts.findLastIndex(start => pos > start + 1 / vh) - 1;
-        if (next < 0) return false;
-        target = starts[next] + 1.06;
+        const mapTop = ecosystem.getBoundingClientRect().top;
+        if (pos < introEnd - 1 / vh || mapTop < -1) return false;
+        if (direction > 0) {
+          const next = self.cardStarts.findIndex(start => pos < start + .85 - 1 / vh);
+          if (next < 0 && mapTop <= 1) return false;
+          easeScroll = next < 0;
+          target = next < 0 ? pos + mapTop / vh : cardStops[next];
+        } else {
+          if (pos <= introEnd + 1 / vh) return false;
+          target = cardStops.findLast(stop => stop < pos - 1 / vh) ?? introEnd;
+          easeScroll = target === cardStops.at(-1);
+        }
       }
       const d = Math.round(target * vh) - y0;
       const dur = intro ? Math.max(2600, Math.min(6000, d * 1.15)) : 1000;
@@ -56,7 +318,7 @@ class Component extends PageLogic {
         if (!busy) return;
         const k = Math.max(0, Math.min(1, (t - t0) / dur));
         // У раскрытия карточек уже есть своё плавное ускорение и замедление.
-        go(y0 + d * (intro ? ease(k) : k));
+        go(y0 + d * (easeScroll ? ease(k) : k));
         if (k < 1) self.autoRaf = requestAnimationFrame(step); else busy = false;
       }
       self.autoRaf = requestAnimationFrame(step);
@@ -106,13 +368,13 @@ class Component extends PageLogic {
     window.addEventListener('mousedown', this.onAutoStop);
   }
   componentWillUnmount() {
+    this.disposeEcoDots?.();
     this.motion.removeEventListener('change', this.onScroll);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.films.forEach(film => film.pause());
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
-    if (this.tour) clearInterval(this.tour);
     if (this.autoRaf) cancelAnimationFrame(this.autoRaf);
     if (this.onAutoWheel) {
       window.removeEventListener('wheel', this.onAutoWheel);
@@ -127,7 +389,7 @@ class Component extends PageLogic {
     this.films.forEach((film, i) => {
       const start = this.cardStarts[i];
       // Предыдущая карточка видна, пока следующая не закрыла её полностью.
-      const end = this.cardStarts[i + 1] ? this.cardStarts[i + 1] + .85 : 10;
+      const end = this.cardStarts[i + 1] ? this.cardStarts[i + 1] + .85 : this.sceneEnd;
       if (enabled && progress > start - .65 && progress < end && !film.hasAttribute('src')) {
         film.preload = 'auto';
         film.src = film.dataset.src;
@@ -150,26 +412,11 @@ class Component extends PageLogic {
         var t = Math.max(0, Math.min(1, y / h / 1.3)) * (v.duration - 0.05);
         if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
       }
-      var g = document.getElementById('geo'), cl = document.getElementById('clients');
-      var gt = g ? g.getBoundingClientRect().top : 99999, ct = cl ? cl.getBoundingClientRect().top : 99999;
+      var cl = document.getElementById('clients');
+      var ct = cl ? cl.getBoundingClientRect().top : 99999;
       var vwN = window.innerWidth || 1440;
-      self.setState({ y: y, vh: h, vw: vwN, geoTop: gt, clTop: ct, menu: vwN < 768 ? self.state.menu : false });
-      if (!self.state.geoSeen && gt < h * 0.55) { self.setState({ geoSeen: true }); self.runCount(); }
+      self.setState({ y: y, vh: h, vw: vwN, clTop: ct, menu: vwN < 768 ? self.state.menu : false });
     });
-  }
-  runCount() {
-    var self = this, start = null;
-    if (this.countRaf) cancelAnimationFrame(this.countRaf);
-    function stepFn(ts) {
-      if (start === null) start = ts;
-      var t = Math.min(1, (ts - start) / 1400), e = 1 - Math.pow(1 - t, 3);
-      self.setState({ geoP: e });
-      if (t < 1) self.countRaf = requestAnimationFrame(stepFn);
-    }
-    this.countRaf = requestAnimationFrame(stepFn);
-    if (!this.tour) this.tour = setInterval(function () {
-      if (self.state.auto && self.state.regHover < 0) self.setState({ mode: (self.state.mode + 1) % 3 });
-    }, 5400);
   }
   renderVals() {
     var accent = this.props.accent || '#F4F3EF';
@@ -224,7 +471,14 @@ class Component extends PageLogic {
     var txt = 'Развиваем производство, контролируем качество, обеспечиваем предприятия всем необходимым — для технологического будущего промышленности.';
     var parts = txt.split(' ');
     var reveal = seg(3.1, 4.1);
-    var out = ease(seg(4.25, 4.6));
+    const eco = {
+      // Координаты узлов в двух зеркальных SVG. На десктопе обе половины привязаны к ширине карты.
+      sides: [
+        {cls:'eco-left', top:M?132:175, middle:M?64:116, bottom:M?157:212},
+        {cls:'eco-right', top:M?132:216, middle:M?64:179, bottom:M?157:223}
+      ]
+    };
+
     var N = parts.length;
     // Три глагола-направления выделены; вариант выделения — в Tweaks («Акцент глаголов»)
     var KEY = ['развиваем', 'контролируем', 'обеспечиваем'];
@@ -239,6 +493,7 @@ class Component extends PageLogic {
       if (key && grad) ks += ' background: linear-gradient(100deg, ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
       return { text: w, ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.34) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
     });
+    const out = ease(seg(this.cardStarts[0] - .05, this.cardStarts[0] + .65));
     var introStyle = 'position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ' + (M ? '24px; padding: 0 20px;' : '36px; padding: 0 8vw;') + ' opacity: ' + r(seg(2.95, 3.2) * (1 - out)) + '; transform: translateY(' + r(-out * 80) + 'px); pointer-events: none;';
 
     // КАРТОЧКИ
@@ -288,99 +543,57 @@ class Component extends PageLogic {
         rTitle: 'position: absolute; left: 0; right: 0; top: 0; transform: translateY(-60%); margin: 0; text-align: center; font-size: clamp(56px, 8.4vw, 160px); line-height: 1; font-weight: 500; letter-spacing: -.05em; white-space: nowrap; background: linear-gradient(180deg, #F4F3EF 0 60%, ' + accent + ' 60% 100%); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: ' + r(clamp(1 - p * 1.8)) + ';'
       };
     });
-    // ГЕОГРАФИЯ: режимы 0 — приёмки, 1 — регионы, 2 — представительства
-    var seen = this.state.geoSeen, gp = this.state.geoP, mode = this.state.mode, rh = this.state.regHover, selfG = this;
-    var regs = ["Москва", "Московская область", "Санкт-Петербург", "Республика Башкортостан", "Республика Татарстан", "Удмуртская Республика", "Чувашская Республика", "Красноярский край", "Пермский край", "Владимирская область", "Волгоградская область", "Кировская область", "Нижегородская область", "Пензенская область", "Ростовская область", "Самарская область", "Саратовская область", "Свердловская область", "Челябинская область"];
-    var rc = [[150.2, 236.8], [147, 236.2], [167.1, 161.6], [238.5, 350], [214.6, 311.7], [240.6, 302.4], [194.8, 290.9], [526.2, 298.7], [275.1, 297.3], [167.6, 251.2], [122.4, 328.2], [238.1, 273.7], [189.5, 270.5], [159.8, 298.7], [87.5, 325.9], [193.6, 330.1], [156.8, 326], [300.9, 323.6], [264.1, 365.1]];
-    var px = [155.8, 153, 149.6, 152.7, 147.9, 143.6, 147.9, 152.3, 166.5, 168.9, 165.3, 296.3, 266, 312, 219.3, 217.2, 257.7, 241.1, 182.1, 203.1, 208.4, 210.8, 273.1, 283.4, 287.6, 299.2, 486, 509.8, 231.4, 244, 176.9, 147.2, 99, 78.8, 165.7, 177.8, 191.2, 103.2, 232.2, 150.6];
-    var Z = [0.7062, 148.3, 4.9];
-    var geo = {
-      zoom: 'transform: ' + (mode === 2 ? 'translate(' + Z[1] + 'px, ' + Z[2] + 'px) scale(' + Z[0] + ')' : 'translate(0px, 0px) scale(1)') + '; transform-origin: 0 0; transition: transform 1.3s cubic-bezier(.65,0,.35,1);',
-      clip: 'transform: scaleX(' + (seen ? 1 : 0) + '); transform-origin: 0 0; transition: transform 2s cubic-bezier(.45,0,.2,1);',
-      scan: 'transform: translateX(' + (seen ? 1080 : 0) + 'px); opacity: ' + (seen ? 0 : 1) + '; transition: transform 2s cubic-bezier(.45,0,.2,1), opacity .4s ease 1.8s;',
-      byS: 'opacity: ' + (mode === 2 ? 0.5 : 0) + '; transition: opacity .8s ease ' + (mode === 2 ? '1s' : '0s') + ';',
-      cnS: 'opacity: ' + (mode === 2 ? 0.36 : 0) + '; transition: opacity .8s ease ' + (mode === 2 ? '1.1s' : '0s') + ';',
-      rl: function () { selfG.setState({ regHover: -1 }); },
-      tip: 'opacity: ' + (rh >= 0 && mode !== 2 ? 1 : 0) + '; transform: translate(' + (rh >= 0 ? rc[rh][0] : 0) + 'px, ' + (rh >= 0 ? rc[rh][1] : 0) + 'px); transition: opacity .2s ease; pointer-events: none;',
-      tipText: rh >= 0 ? regs[rh] : '',
-      stats: [[40, 'технических приёмок'], [19, 'регионов присутствия'], [2, 'зарубежных представительства']].map(function (m, i) {
-        var on = i === mode;
-        return {
-          v: Math.round(m[0] * gp), l: m[1], sel: on ? 'true' : 'false',
-          pick: function () { selfG.setState({ mode: i, auto: false, geoSeen: true }); },
-          style: 'position: relative; display: flex; align-items: center; gap: 20px; padding: 2.2vh 0; background: none; border: 0; color: #F4F3EF; cursor: pointer; font-family: Onest, sans-serif; text-align: left; opacity: ' + (on ? 1 : 0.42) + '; transition: opacity .35s ease;',
-          bar: 'position: absolute; left: 0; top: 0; height: 2px; background: #F4F3EF; width: ' + (on ? '100%' : '0') + '; transition: width ' + (on ? (selfG.state.auto ? '5.4s linear' : '.4s ease') : '0s') + ';'
-        };
-      }),
-      list: regs.map(function (n, i) {
-        var on = mode === 1 || rh === i;
-        return { n: n, hover: function () { selfG.setState({ regHover: i }); },
-          style: 'font-size: 15px; line-height: 1.35; cursor: default; color: #F4F3EF; transition: opacity .3s; opacity: ' + (rh === i ? 1 : on ? 0.85 : 0.4) + ';' };
-      })
-    };
-    regs.forEach(function (n, i) {
-      var on = seen && mode === 1, hov = rh === i;
-      geo['r' + i] = 'stroke-dasharray: 1; stroke-dashoffset: ' + (on ? 0 : 1) + '; fill-opacity: ' + (on ? (hov ? 0.34 : 0.1) : (hov ? 0.18 : 0)) + '; stroke-opacity: ' + (on || hov ? 1 : 0) + '; transition: stroke-dashoffset 1.4s ease ' + r(on ? i * 0.05 : 0) + 's, fill-opacity .5s ease ' + r(on && !hov ? 0.6 + i * 0.05 : 0) + 's, stroke-opacity .3s ease; cursor: pointer;';
-      geo['rh' + i] = function () { selfG.setState({ regHover: i }); };
-    });
-    px.forEach(function (x, i) {
-      var on = seen && mode === 0, dl = on ? 0.1 + x / 1000 * 2 : 0;
-      geo['p' + i] = 'opacity: ' + (on ? 1 : (seen ? 0.28 : 0)) + '; transform: scale(' + (on ? 1 : 0.7) + '); transform-box: fill-box; transform-origin: center; transition: opacity .45s ease ' + r(dl) + 's, transform .6s cubic-bezier(.2,.7,0,1) ' + r(dl) + 's;';
-    });
-    [0, 1].forEach(function (j) {
-      var on = mode === 2;
-      geo['oa' + j] = 'stroke-dasharray: 1; stroke-dashoffset: ' + (on ? 0 : 1) + '; transition: stroke-dashoffset 1.2s ease ' + (on ? 1.3 + j * 0.2 : 0) + 's;';
-      geo['ol' + j] = 'opacity: ' + (on ? 1 : 0) + '; transition: opacity .6s ease ' + (on ? 2 + j * 0.2 : 0) + 's;';
-    });
-    // Клиенты + кейсы: 12 ячеек, у части есть кейс; выбранный кейс раскрывается под своим рядом
+    // Под каждым рядом раскрывается одна панель с выбранным кейсом.
     var clTop = this.state.clTop, sel = this.state.caseSel, selfC = this;
-    var withCase = [0, 5, 10];
-    var CASES = {
-      0: { name: 'Аэрокон', logo: '/assets/logo_aerokon.png', w: 'clamp(150px, 13vw, 210px)', p: 1, ind: 'Авиастроение',
-           title: 'Входной контроль деталей двигателя от 12 поставщиков',
-           task: 'Детали двигателя поступали от 12 поставщиков, несоответствия выявлялись уже на сборке.',
-           sol: 'Техническую приёмку перенесли на площадки поставщиков: контроль по согласованной программе до отгрузки.',
-           res: 'Брак отсекается у поставщика, сборка идёт по графику.',
-           m1: '−38%', m1t: 'возвратов поставщикам', m2: '12', m2t: 'поставщиков под приёмкой' },
-      5: { name: 'Сталь-Меридиан', logo: '/assets/logo_stal.png', w: 'clamp(140px, 12vw, 196px)', p: 2, ind: 'Металлургия',
-           title: 'Приёмка проката для гособоронзаказа',
-           task: 'Подтверждать соответствие каждой партии проката требованиям заказчика по ГОЗ.',
-           sol: 'Постоянное представительство технической приёмки на заводе: контроль партий, документации и маркировки.',
-           res: 'Партии уходят с подтверждённым качеством, без повторных проверок у заказчика.',
-           m1: '4 200 т', m1t: 'проката принято за год', m2: '0', m2t: 'рекламаций за год' },
-      10: { name: 'Кварта-Электроника', logo: '/assets/logo_kvarta.png', w: 'clamp(134px, 11.5vw, 186px)', p: 3, ind: 'Электроника',
-           title: 'Приёмка печатных плат для приборостроения',
-           task: 'Сократить цикл приёмки плат без потери глубины контроля.',
-           sol: 'Контроль по критическим параметрам, визуальный и микроскопический осмотр, единый протокол приёмки.',
-           res: 'Цикл приёмки короче, соответствие стабильно выше 99%.',
-           m1: '99,7%', m1t: 'соответствия', m2: '−21 день', m2t: 'цикла приёмки' }
-    };
     var cellsAll = [];
     for (var j = 0; j < 12; j++) {
       (function (j) {
         var o = clamp(((vh - clTop) / vh - 0.18 - j * 0.035) / 0.3);
-        var has = withCase.indexOf(j) >= 0, on = sel === j;
+        var item = CASES[j], on = sel === j;
         cellsAll.push({
-          name: has ? CASES[j].name : '[Логотип]', hasCase: has, noCase: !has, sel: on ? 'true' : 'false',
-          logo: has ? CASES[j].logo : '',
-          logoStyle: 'display: block; width: ' + (has ? CASES[j].w : '0') + '; height: auto; opacity: ' + (on ? 1 : 0.62) + '; transition: opacity .3s;',
-          aria: 'Кейс: ' + (has ? CASES[j].name : 'логотип ' + (j + 1)),
-          pick: function () { selfC.setState({ caseSel: selfC.state.caseSel === j ? -1 : j }); },
-          style: 'position: relative; height: clamp(130px, 17vh, 190px); display: flex; align-items: center; justify-content: center; border: 0; border-right: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E; background: ' + (on ? 'rgba(244,243,239,.06)' : 'transparent') + '; color: #F4F3EF; font-family: Onest, sans-serif; cursor: ' + (has ? 'pointer' : 'default') + '; transition: background .3s, opacity .5s, transform .5s; opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 18) + 'px);',
-          nameStyle: 'font-size: clamp(18px, 1.6vw, 26px); font-weight: 600; opacity: ' + (has ? (on ? 0.95 : 0.6) : 0.25) + '; transition: opacity .3s;',
+          name: item.name, sel: on ? 'true' : 'false',
+          logo: item.logo,
+          logoStyle: 'display: block; width: ' + (item.w || 'clamp(140px, 12vw, 196px)') + '; height: auto; opacity: ' + (on ? 1 : 0.62) + '; transition: opacity .3s;',
+          aria: 'Кейс: ' + item.name,
+          pick: function (event) {
+            var button = event.currentTarget;
+            var top = button.getBoundingClientRect().top;
+            var opening = selfC.state.caseSel !== j;
+            selfC.rowCases[Math.floor(j / 4)] = j;
+            selfC.setState({ caseSel: opening ? j : -1 });
+            if (!opening) return;
+            // После сворачивания верхнего ряда удерживаем выбранный логотип в окне.
+            requestAnimationFrame(function () {
+              var panel = document.getElementById(button.getAttribute('aria-controls'));
+              var offset = button.getBoundingClientRect().top;
+              var header = window.innerWidth < 768 ? 64 : 84;
+              var limit = window.innerHeight - (panel.getBoundingClientRect().top - offset) - 180;
+              var target = Math.max(header, Math.min(top, limit));
+              if (Math.abs(offset - target) > 1) window.scrollBy({ top: offset - target, behavior: 'instant' });
+            });
+          },
+          style: 'position: relative; height: clamp(130px, 17vh, 190px); display: flex; align-items: center; justify-content: center; border: 0; border-right: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E; background: ' + (on ? 'rgba(244,243,239,.06)' : 'transparent') + '; color: #F4F3EF; font-family: Onest, sans-serif; cursor: pointer; transition: background .3s, opacity .5s, transform .5s; opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 18) + 'px);',
           markStyle: 'position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 3px; display: flex; align-items: center; justify-content: center; transition: background .3s, color .3s; ' + (on ? 'background: #F4F3EF; color: #0D0D0E;' : 'border: 1px solid rgba(244,243,239,.45); color: #F4F3EF;'),
           lineStyle: 'position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #F4F3EF; transform: scaleX(' + (on ? 1 : 0) + '); transition: transform .4s cubic-bezier(.2,.7,0,1);'
         });
       })(j);
     }
-    var rows = [0, 1, 2].map(function (ri) {
+    var rows = this.rowCases.map(function (index, ri) {
       var open = sel >= ri * 4 && sel < ri * 4 + 4;
-      var c = CASES[withCase[ri]];
+      var c = CASES[index];
+      var position = '';
+      if (c.tile != null) {
+        var x = [0.58, 50, 99.42][c.tile % 3];
+        var y = [2.03, 50, 97.97][Math.floor(c.tile / 3)];
+        position = 'background-position:' + x + '% ' + y + '%;';
+      }
       return {
-        p1: c.p === 1, p2: c.p === 2, p3: c.p === 3, ind: c.ind, title: c.title, task: c.task, sol: c.sol, res: c.res,
+        panelId: 'client-case-' + ri, hidden: open ? 'false' : 'true', above: sel >= (ri + 1) * 4,
+        imageClass: c.p ? 'cimg' + c.p : 'cimg-grid',
+        imageStyle: position,
+        ind: c.ind, title: c.title, task: c.task, sol: c.sol, res: c.res,
         m1: c.m1, m1t: c.m1t, m2: c.m2, m2t: c.m2t,
-        cells: cellsAll.slice(ri * 4, ri * 4 + 4),
-        panelWrap: 'display: grid; grid-template-rows: ' + (open ? '1fr' : '0fr') + '; opacity: ' + (open ? 1 : 0) + '; transition: grid-template-rows .55s cubic-bezier(.2,.7,0,1), opacity .35s ease;'
+        cells: cellsAll.slice(ri * 4, ri * 4 + 4)
       };
     });
     var closeCase = function () { selfC.setState({ caseSel: -1 }); };
@@ -393,7 +606,7 @@ class Component extends PageLogic {
         style: 'width: 10px; height: 10px; padding: 0; border-radius: 50%; cursor: pointer; border: 1.5px solid ' + (on ? accent : 'rgba(244,243,239,.75)') + '; background: ' + (on ? accent : 'transparent') + ';'
       };
     });
-    var dotsStyle = 'position: absolute; right: ' + (M ? '20px' : '2vw') + '; top: 50%; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; gap: 22px; opacity: ' + r(seg(4.5, 4.9)) + ';';
+    var dotsStyle = 'position: absolute; right: ' + (M ? '20px' : '2vw') + '; top: 50%; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; gap: 22px; opacity: ' + r(seg(starts[0]-.1, starts[0]+.3)) + '; visibility: ' + (D > starts[0]-.1 ? 'visible' : 'hidden') + ';';
 
     var cta = this.props.cta || 'Контур';
     // Форма заявки: валидация, экран «отправлено»
@@ -415,7 +628,7 @@ class Component extends PageLogic {
       toggleAgree: function () { selfF.setState({ agree: !selfF.state.agree }); },
       resetForm: function () { selfF.setState({ sent: false, agree: false, ferr: {} }); }
     };
-    return Object.assign(formVals, mv, { hMark: hMark, hWord: hWord, hNav0: hNav[0], hNav1: hNav[1], hNav2: hNav[2], hNav3: hNav[3], hNav4: hNav[4], hcText: this.props.headerCta === 'Текст', hcIcon: (this.props.headerCta || 'Квадрат') === 'Квадрат', hcExp: this.props.headerCta === 'Квадрат с раскрытием', rows: rows, closeCase: closeCase, ctaA: cta === 'Контур', ctaB: cta === 'Контур + квадрат', ctaC: cta === 'Ссылка + квадрат', geo: geo, gradStyle: gradStyle, accent: accent, isA: isA, isB: isB, isC: isC, isR: isR, cards: cards, headerBg: headerBg, heroText: heroText, frameStyle: frameStyle, words: words, introStyle: introStyle, dots: dots, dotsStyle: dotsStyle });
+    return Object.assign(formVals, mv, { eco:eco, hMark: hMark, hWord: hWord, hNav0: hNav[0], hNav1: hNav[1], hNav2: hNav[2], hNav3: hNav[3], hNav4: hNav[4], hcText: this.props.headerCta === 'Текст', hcIcon: (this.props.headerCta || 'Квадрат') === 'Квадрат', hcExp: this.props.headerCta === 'Квадрат с раскрытием', rows: rows, closeCase: closeCase, ctaA: cta === 'Контур', ctaB: cta === 'Контур + квадрат', ctaC: cta === 'Ссылка + квадрат', gradStyle: gradStyle, accent: accent, isA: isA, isB: isB, isC: isC, isR: isR, cards: cards, headerBg: headerBg, heroText: heroText, frameStyle: frameStyle, words: words, introStyle: introStyle, dots: dots, dotsStyle: dotsStyle });
   }
 }
 

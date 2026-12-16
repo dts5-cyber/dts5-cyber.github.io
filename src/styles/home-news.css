@@ -1,0 +1,88 @@
+html:has(#news:target) { scroll-behavior:auto }
+#news {
+  background:var(--background);
+  border-top:1px solid var(--line);
+  padding:clamp(56px,6vw,112px) 4vw clamp(80px,8vw,150px);
+  scroll-margin-top:84px;
+}
+#news h2 {
+  margin:0 0 clamp(40px,4.6vw,90px);
+  font-size:clamp(42px,4.2vw,76px);
+  font-weight:500;
+  line-height:1;
+  letter-spacing:-.04em;
+}
+#news .news-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(16px,1.75vw,40px);
+}
+#news .story {
+  --inset:clamp(18px,1.9vw,38px);
+  display:block;
+  overflow:hidden;
+  border-radius:16px;
+  background:#141415;
+  border:1px solid var(--line);
+  color:var(--text);
+  text-decoration:none;
+  transition:border-color .3s;
+}
+#news .story:focus-visible { outline:3px solid var(--copper); outline-offset:4px }
+#news .cover {
+  aspect-ratio:16/10;
+  overflow:hidden;
+  mask-image:linear-gradient(to bottom,#000 35%,rgba(0,0,0,.85) 55%,transparent 100%);
+}
+#news img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:saturate(.6) contrast(1.06) brightness(.86);
+  transition:transform .6s cubic-bezier(.22,.61,.36,1);
+}
+#news .story-meta {
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:calc(-1 * var(--inset) - 10px) var(--inset) 0;
+}
+#news time {
+  margin-block:-5px;
+  padding:5px 14px;
+  border-radius:999px;
+  background:#fff;
+  color:var(--background);
+  font-size:clamp(13px,1vw,17px);
+  line-height:22px;
+  white-space:nowrap;
+  letter-spacing:.02em;
+  font-weight:500;
+}
+#news svg { transition:color .25s,transform .3s }
+#news h3 {
+  margin:clamp(14px,1.15vw,24px) var(--inset) calc(1.2 * var(--inset));
+  font-size:clamp(17px,1.6vw,31px);
+  font-weight:500;
+  line-height:1.18;
+  letter-spacing:-.03em;
+  text-wrap:pretty;
+}
+@media (hover:hover) {
+  #news .story:hover { border-color:#555557 }
+  #news .story:hover svg { color:var(--copper) }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #news .story:hover img { transform:scale(1.045) }
+  #news .story:hover svg { transform:translate(2px,-2px) }
+}
+@media (max-width:767px) {
+  #news { padding:52px 16px 68px; scroll-margin-top:64px }
+  #news h2 { font-size:36px; margin-bottom:32px }
+  #news .news-grid { grid-template-columns:1fr; gap:20px }
+  #news .story { --inset:clamp(20px,5vw,28px) }
+  #news time { font-size:clamp(14px,3.3vw,17px) }
+  #news h3 { font-size:clamp(18px,4.9vw,26px) }
+}

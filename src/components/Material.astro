@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/Base.astro';
 import data from '../generated/Metrology.json';
 import '../styles/tokens.css';
 const materials = '/activities/metrolog-service/#metro-materials';
-const { title } = Astro.props;
+const { title, newsDate } = Astro.props;
 ---
 <!doctype html>
 <html lang="ru">
@@ -14,10 +14,15 @@ const { title } = Astro.props;
   <style set:html={data.css} />
 </head>
 <body>
-  <BaseLayout page="Material" bindings={data.bindings}>
-  <main class="paper">
+  <BaseLayout page={newsDate ? 'News' : 'Material'} bindings={data.bindings}>
+  <main class={newsDate ? "paper news" : "paper"}>
     <article>
-      <a class="back" href={materials}>← Материалы по метрологии</a>
+      {newsDate ? (
+        <div class="news-meta">
+          <a class="back" href="/#news">← К новостям</a>
+          <time datetime={newsDate.iso}>{newsDate.label}</time>
+        </div>
+      ) : <a class="back" href={materials}>← Материалы по метрологии</a>}
       <h1>{title}</h1>
       <slot />
     </article>

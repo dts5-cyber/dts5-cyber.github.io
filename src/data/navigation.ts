@@ -1,7 +1,7 @@
 import { ROUTES } from './routes';
 import { contacts } from './contacts';
 
-export type Page = 'Main' | 'Career' | 'Automation' | 'Material' | 'Quality'
+export type Page = 'Main' | 'Career' | 'Automation' | 'Material' | 'News' | 'Quality'
   | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
 interface NavLink {
@@ -39,12 +39,12 @@ export function navigation(page: Page) {
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
     { label: 'РТ-Техприёмка', href: home ? undefined : ROUTES.home },
-    { label: 'Решения', href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' },
+    { label: 'Решения', href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
     jobs, press,
   ];
   const action = {
     label: career ? 'Оставить резюме' : 'Подобрать решение',
-    href: career ? '#resume' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
+    href: career ? '#resume' : page === 'News' ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
   };
   const solutions: NavLink[] = [
     { label: 'Автоматизация', href: ROUTES.automation },
