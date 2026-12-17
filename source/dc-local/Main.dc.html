@@ -204,7 +204,7 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 .eco-top{display:flex;align-items:center;justify-content:center;text-align:center}
 .eco-title{font-size:min(4.24vw,6.8vh);font-weight:400;line-height:1.08;letter-spacing:-.032em;margin:0}
 @media (forced-colors:none){
- .eco-title .eco-accent{
+ .eco-title .eco-accent,.eco-facts strong{
   background:linear-gradient(90deg,#D45535,#E7713B,#F38B49);
   -webkit-background-clip:text;background-clip:text;color:transparent
  }
@@ -226,6 +226,7 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 .eco-light{fill:url(#eco-copper);opacity:0}
 .eco-hub{position:relative;pointer-events:none;margin-top:max(-2.35vw,-3.9vh)}
 .eco-brand{margin:0;font-size:min(4.33vw,7vh);font-weight:500;line-height:1.12;letter-spacing:-.042em}
+.eco-facts{display:none}
 .eco-trace{stroke-width:1.4;stroke-dasharray:1 1.01;opacity:.7}
 .eco-spark{stroke-width:7;stroke-dasharray:.001 1.1;opacity:0}
 .eco-ring{opacity:0;stroke-width:1.15;transform-box:fill-box;transform-origin:center}
@@ -303,6 +304,37 @@ header>a[aria-label]{width:144px!important;height:32px!important}
  .eco-map{--map-gap:18.5vw}
  .eco-hub{margin-top:18.5vw}
  .eco-dots,.eco-network::before{mask-image:none}
+}
+@media(max-width:767px) and (max-aspect-ratio:4/5){
+ .eco{
+  grid-template-rows:auto auto;align-content:center;
+  row-gap:clamp(20px,7dvh,72px);padding-block:64px max(44px,8dvh)
+ }
+ .eco-top{padding:0}
+ .eco-title{font-size:min(10vw,5.8dvh);line-height:1.09}
+ .eco-map{margin-inline:calc(1.5vw - 16px);padding-top:0}
+ .eco-network{height:auto;aspect-ratio:1000/554}
+ .eco-side{top:50%;bottom:auto;translate:0 -50%;height:18.81vw}
+ .eco-hub{margin-top:clamp(16px,4dvh,44px)}
+ .eco-brand{font-size:min(9vw,5.4dvh)}
+}
+@media(max-width:767px) and (max-aspect-ratio:4/5) and (min-height:540px){
+ .eco{padding-block:76px max(20px,4dvh);row-gap:clamp(16px,15dvh - 20vw,64px)}
+ .eco-facts{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:clamp(20px,4.5dvh,46px) 0 0;
+  padding:0;list-style:none;color:rgba(244,243,239,.76);font-size:clamp(12px,3.55vw,16px);line-height:1.25
+ }
+ .eco-facts strong{
+  display:block;width:fit-content;margin:0 auto 6px;font-size:clamp(30px,9.2vw,46px);
+  font-weight:500;line-height:1;letter-spacing:-.04em
+ }
+ @media (min-aspect-ratio:3/5){
+  .eco-title{font-size:min(7.4vw,5dvh)}
+  .eco-map{width:min(97vw,66dvh);justify-self:center;margin:0}
+  .eco-side{height:35%}
+  .eco-hub{margin-top:12px}
+  .eco-facts{margin-top:16px}
+ }
 }
 @media(max-height:540px) and (orientation:landscape){
  .eco{grid-template-rows:20vh minmax(0,1fr);padding-bottom:34px}
@@ -447,6 +479,11 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 </div>
 <div class="eco-hub">
 <h3 class="eco-brand">РТ-Техприёмка</h3>
+<ul class="eco-facts" role="list">
+<li><strong>86</strong> лет опыта</li>
+<li><strong>9</strong> направлений</li>
+<li><strong>19</strong> регионов</li>
+</ul>
 </div>
 </div>
 </section>
@@ -839,10 +876,12 @@ class Component extends DCLogic {
       while (points[i+1]?.y === first.y && points[i+1].x - points[i].x < 8.3) i++;
       land.rect(first.x - 4.1, first.y - 3.55, points[i].x - first.x + 8.2, 7.1);
     }
+    const outline = canvas.dataset.outline && new Path2D(canvas.dataset.outline);
+    let mobileOutline;
     const spread = elapsed => {
       ctx.clearRect(0, 0, 1000, 554);
       ctx.save();
-      ctx.clip(land);
+      ctx.clip(mobileOutline || land);
       ctx.fillStyle = style.color;
       ctx.globalAlpha = .22;
       ctx.beginPath();
@@ -894,6 +933,8 @@ class Component extends DCLogic {
       ctx.drawImage(base, 0, 0);
       ctx.restore();
       if (!cursor && !cooling) return;
+      ctx.save();
+      if (mobileOutline) ctx.clip(mobileOutline);
       ctx.fillStyle = hoverGradient;
       for (const dot of points) {
         if (!dot.heat) continue;
@@ -902,6 +943,7 @@ class Component extends DCLogic {
         ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     };
     const reset = () => {
       cancelAnimationFrame(frame);
@@ -922,6 +964,8 @@ class Component extends DCLogic {
       base.height = canvas.height;
       const mask = base.getContext('2d');
       mask.scale(dpr * scale, dpr * scale);
+      mobileOutline = window.innerWidth < 768 ? outline : null;
+      if (mobileOutline) mask.clip(mobileOutline);
       for (const dot of points) {
         dot.heat = 0;
         mask.moveTo(dot.x + radius, dot.y);
@@ -1234,8 +1278,8 @@ class Component extends DCLogic {
     const eco = {
       // Координаты узлов в двух зеркальных SVG. На десктопе обе половины привязаны к ширине карты.
       sides: [
-        {cls:'eco-left', top:M?132:175, middle:M?64:116, bottom:M?157:212},
-        {cls:'eco-right', top:M?132:216, middle:M?64:179, bottom:M?157:223}
+        {cls:'eco-left', top:M?132:175, middle:M?110:116, bottom:M?195:212},
+        {cls:'eco-right', top:M?152:216, middle:M?180:179, bottom:M?204:223}
       ]
     };
 

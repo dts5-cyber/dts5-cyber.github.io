@@ -17,6 +17,12 @@ for(const name of Object.keys(routes)){
  const context={DCLogic:class{constructor(props){this.props=props;}setState(s){Object.assign(this.state,s);}},window:{innerHeight:900,innerWidth:1440,scrollY:0,addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})},document:{getElementById:()=>null,querySelectorAll:()=>[]},console,requestAnimationFrame:()=>0,cancelAnimationFrame(){},setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},Image:class{}};
  vm.createContext(context);vm.runInContext(logic+';globalThis.Page=Component',context);const page=new context.Page(props);const vals=page.renderVals();
  const css=document.querySelector('style').textContent;const root=document.querySelector('x-dc');root.querySelector('helmet')?.remove();root.querySelector('script')?.remove();
+ if (name === 'Main') {
+  // Один контур для медной обводки и всех кадров анимации точек.
+  const outline = parseHTML(fs.readFileSync('public/assets/home/map-outline.svg', 'utf8')).document;
+  const path = outline.querySelector('path').getAttribute('d');
+  root.querySelector('.eco-dots').setAttribute('data-outline', path.trim());
+ }
  const staticFlags=/^(is[A-Z]|hc[A-Z]|cta[A-Z]|ab(Split|Reel|Scene|Bento|Tiles|Chain|Photo|List)|sv(Head|Rows|Tabs|Acc|Cols|Stack)|imp[A-E]|why[A-Z]|verb[A-Z])/;
  for(const el of [...root.querySelectorAll('sc-if')]){const k=el.getAttribute('value')?.match(/^{{\s*(\w+)\s*}}$/)?.[1];if(k&&staticFlags.test(k)){if(!vals[k])el.remove();else el.replaceWith(...el.childNodes);}}
  let id=0;const bindings=[];

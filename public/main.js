@@ -165,10 +165,12 @@ class Component extends PageLogic {
       while (points[i+1]?.y === first.y && points[i+1].x - points[i].x < 8.3) i++;
       land.rect(first.x - 4.1, first.y - 3.55, points[i].x - first.x + 8.2, 7.1);
     }
+    const outline = canvas.dataset.outline && new Path2D(canvas.dataset.outline);
+    let mobileOutline;
     const spread = elapsed => {
       ctx.clearRect(0, 0, 1000, 554);
       ctx.save();
-      ctx.clip(land);
+      ctx.clip(mobileOutline || land);
       ctx.fillStyle = style.color;
       ctx.globalAlpha = .22;
       ctx.beginPath();
@@ -220,6 +222,8 @@ class Component extends PageLogic {
       ctx.drawImage(base, 0, 0);
       ctx.restore();
       if (!cursor && !cooling) return;
+      ctx.save();
+      if (mobileOutline) ctx.clip(mobileOutline);
       ctx.fillStyle = hoverGradient;
       for (const dot of points) {
         if (!dot.heat) continue;
@@ -228,6 +232,7 @@ class Component extends PageLogic {
         ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     };
     const reset = () => {
       cancelAnimationFrame(frame);
@@ -248,6 +253,8 @@ class Component extends PageLogic {
       base.height = canvas.height;
       const mask = base.getContext('2d');
       mask.scale(dpr * scale, dpr * scale);
+      mobileOutline = window.innerWidth < 768 ? outline : null;
+      if (mobileOutline) mask.clip(mobileOutline);
       for (const dot of points) {
         dot.heat = 0;
         mask.moveTo(dot.x + radius, dot.y);
@@ -560,8 +567,8 @@ class Component extends PageLogic {
     const eco = {
       // Координаты узлов в двух зеркальных SVG. На десктопе обе половины привязаны к ширине карты.
       sides: [
-        {cls:'eco-left', top:M?132:175, middle:M?64:116, bottom:M?157:212},
-        {cls:'eco-right', top:M?132:216, middle:M?64:179, bottom:M?157:223}
+        {cls:'eco-left', top:M?132:175, middle:M?110:116, bottom:M?195:212},
+        {cls:'eco-right', top:M?152:216, middle:M?180:179, bottom:M?204:223}
       ]
     };
 
