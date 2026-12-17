@@ -38,9 +38,10 @@ export function navigation(page: Page) {
   const jobs = { label: 'Карьера', href: ROUTES.career, active: career, mobileDisabled: true };
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
-    { label: 'РТ-Техприёмка', href: home ? undefined : ROUTES.home },
+    { label: 'РТ-Техприёмка', href: home ? '#ecosystem' : ROUTES.home },
     { label: 'Решения', href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
-    jobs, press,
+    home ? { ...jobs, mobileDisabled: false } : jobs,
+    home ? { ...press, href: '#news' } : press,
   ];
   const action = {
     label: career ? 'Оставить резюме' : 'Подобрать решение',

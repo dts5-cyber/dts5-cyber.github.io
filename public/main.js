@@ -81,19 +81,40 @@ class Component extends PageLogic {
     this.state = { y: 0, vh: 900, vw: 1440, clTop: 99999, caseSel: 0, agree: false, ferr: {}, sent: false };
     // Сохраняем содержимое каждого ряда до конца анимации закрытия.
     this.rowCases = [0, 5, 10];
-    this.cardStarts = [4.6, 5.9, 7.2];
-    this.sceneEnd = 10;
+    // Остановки в высотах экрана. Хиро, карта, вводный текст и карточки используют один закреплённый экран.
+    this.mapStop = 4.1;
+    this.landing = this.mapStop * .64;
+    this.summaryStop = this.mapStop + 1.6;
+    this.cardStops = [7.1, 8.4, 9.7];
+    this.cardStarts = this.cardStops.map(stop => stop - 1.06);
+    this.stackEnd = this.cardStops.at(-1) + 1.2;
     this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
-    var v = document.getElementById('heroVideo');
-    if (v) { v.pause(); v.addEventListener('loadedmetadata', this.onScroll); }
-    this.films = Array.from(document.querySelectorAll('#hero1 .card-film'));
+    this.opening = document.querySelector('.opening');
+    const poster = document.getElementById('heroPoster');
+    if (poster) {
+      import('/hero-cubes.js').then(({mountHero}) => {
+        if (poster.isConnected) return mountHero(poster, this.landing);
+      }).then(dispose => { this.disposeHero = dispose; })
+        .catch(() => { /* Резервный кадр остаётся до появления карты. */ });
+    }
+    this.films = Array.from(document.querySelectorAll('.direction-cards .card-film'));
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.motion.addEventListener('change', this.onScroll);
     this.initEcoDots();
+    this.onCaseKey = event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || this.state.caseSel < 0) return;
+      if (!event.target.closest?.('#clients') && event.target !== document.body) return;
+      const panel = document.querySelector('#clients .client-case[aria-hidden="false"]');
+      const bounds = panel?.getBoundingClientRect();
+      if (!bounds || bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
+      event.preventDefault();
+      this.closeCase();
+    };
+    window.addEventListener('keydown', this.onCaseKey);
     this.onVisibility = () => this.syncFilms(window.scrollY / window.innerHeight);
     document.addEventListener('visibilitychange', this.onVisibility);
     for (const film of this.films) {
@@ -103,6 +124,11 @@ class Component extends PageLogic {
     }
     this.autoInit();
     this.onScroll();
+  }
+  closeCase() {
+    const trigger = document.querySelector('#clients .client-logo[aria-expanded="true"]');
+    this.setState({ caseSel: -1 });
+    trigger?.focus();
   }
   initEcoDots() {
     const canvas = document.querySelector('.eco-dots');
@@ -122,10 +148,16 @@ class Component extends PageLogic {
       return {x, y, delay, duration:360 + distance * 1.1, heat:0};
     });
     const style = getComputedStyle(canvas);
-    const accent = style.getPropertyValue('--copper').trim() || '#F19E65';
+    let hoverGradient;
     let cursor, previous, frame = 0, last = 0, scale, radius, base;
     let started = null, ready = this.motion.matches, visible = false;
-    const syncLines = () => network.style.setProperty('--play', visible && ready ? 'running' : 'paused');
+    let folding = false;
+    let ripples = [], running = false, waveVisible = false, cooling = false;
+    const syncLines = () => {
+      running = visible && ready && !this.motion.matches;
+      network.style.setProperty('--play', running ? 'running' : 'paused');
+      if (running && !frame) frame = requestAnimationFrame(tick);
+    };
     // Соседние ячейки одного ряда образуют маску суши. В проливах и за берегом точек нет.
     const land = new Path2D();
     for (let i = 0; i < points.length; i++) {
@@ -153,12 +185,42 @@ class Component extends PageLogic {
       ctx.fill();
       ctx.restore();
     };
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Берём фазу из CSS-анимации каждой точки, включая задержку пары и паузы.
+    // Белая волна усиливает только существующие точки карты.
+    const draw = (force = false) => {
+      let active = false;
+      for (const ripple of ripples) {
+        const phase = running ? ripple.effect.getComputedTiming().progress : 0;
+        ripple.t = (phase - .05) / .16;
+        if (ripple.t > 0 && ripple.t < 1) active = true;
+      }
+      // Во время паузы карта не меняется, если курсор не двигается.
+      if (!force && !active && !waveVisible) return;
+      waveVisible = active;
+      ctx.clearRect(0, 0, 1000, 554);
       ctx.fillStyle = style.color;
       ctx.globalAlpha = .22;
-      ctx.fill(base);
-      ctx.fillStyle = accent;
+      ctx.fillRect(0, 0, 1000, 554);
+      for (const {x, y, t} of ripples) {
+        if (t <= 0 || t >= 1) continue;
+        const r = 14 + 245 * (1 - (1 - t) ** 1.4);
+        const band = 16 + 24 * t;
+        const wave = ctx.createRadialGradient(x, y, Math.max(0, r - band), x, y, r + band);
+        wave.addColorStop(0, '#ffffff00');
+        wave.addColorStop(.52, '#ffffff');
+        wave.addColorStop(1, '#ffffff00');
+        ctx.globalAlpha = .72 * Math.min(1, t * 12) * (1 - t ** 1.45);
+        ctx.fillStyle = wave;
+        ctx.fillRect(x-r-band, y-r-band, 2*(r+band), 2*(r+band));
+      }
+      ctx.save();
+      ctx.resetTransform();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(base, 0, 0);
+      ctx.restore();
+      if (!cursor && !cooling) return;
+      ctx.fillStyle = hoverGradient;
       for (const dot of points) {
         if (!dot.heat) continue;
         ctx.globalAlpha = dot.heat;
@@ -171,7 +233,8 @@ class Component extends PageLogic {
       cancelAnimationFrame(frame);
       frame = last = 0;
       cursor = previous = null;
-      const {width, height} = canvas.getBoundingClientRect();
+      cooling = false;
+      const {width, height, left, top} = canvas.getBoundingClientRect();
       if (!width || !height) return;
       const dpr = Math.min(window.devicePixelRatio, 2);
       canvas.width = Math.round(width * dpr);
@@ -179,14 +242,27 @@ class Component extends PageLogic {
       scale = width / 1000;
       ctx.scale(dpr * scale, dpr * scale);
       radius = Math.max(.7 / scale, 1.55);
-      base = new Path2D();
+      // Маску карты и центры узлов пересчитываем только при смене геометрии.
+      base = document.createElement('canvas');
+      base.width = canvas.width;
+      base.height = canvas.height;
+      const mask = base.getContext('2d');
+      mask.scale(dpr * scale, dpr * scale);
       for (const dot of points) {
         dot.heat = 0;
-        base.moveTo(dot.x + radius, dot.y);
-        base.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+        mask.moveTo(dot.x + radius, dot.y);
+        mask.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
       }
-      if (ready) draw();
-      else if (started !== null) frame = requestAnimationFrame(tick);
+      mask.fill();
+      ripples = Array.from(network.querySelectorAll('.eco-node'), node => {
+        const rect = node.getBoundingClientRect();
+        const effect = node.getAnimations().find(a => a.animationName === 'eco-node')?.effect;
+        return {x:(rect.left + rect.width/2 - left)/scale, y:(rect.top + rect.height/2 - top)/scale, effect};
+      }).filter(ripple => ripple.effect);
+      if (ready) {
+        draw(true);
+        if (running) frame = requestAnimationFrame(tick);
+      } else if (started !== null) frame = requestAnimationFrame(tick);
     };
     const tick = time => {
       if (!ready) {
@@ -197,11 +273,26 @@ class Component extends PageLogic {
         }
         ready = true;
         syncLines();
+        draw(true);
+      }
+      if (!cursor && !cooling) {
+        draw();
+        last = time;
+        frame = running ? requestAnimationFrame(tick) : 0;
+        return;
       }
       const dt = last ? Math.min(48, time - last) : 16;
       last = time;
       const warm = 1 - Math.exp(-dt / 35), cool = 1 - Math.exp(-dt / 155);
       const reach = Math.min(105 / scale, 105);
+      // Градиент движется за курсором и остаётся на месте, пока гаснет след.
+      if (cursor && cursor.x !== previous?.x) {
+        const half = reach * .5;
+        hoverGradient = ctx.createLinearGradient(cursor.x - half, 0, cursor.x + half, 0);
+        hoverGradient.addColorStop(0, '#D45535');
+        hoverGradient.addColorStop(.5, '#E7713B');
+        hoverGradient.addColorStop(1, '#F38B49');
+      }
       // Ближайшая точка на пути мыши между кадрами, чтобы быстрый взмах не оставлял пропусков.
       const from = previous || cursor;
       const vx = cursor ? cursor.x - from.x : 0, vy = cursor ? cursor.y - from.y : 0;
@@ -225,20 +316,21 @@ class Component extends PageLogic {
         }
       }
       previous = cursor;
-      draw();
-      frame = moving || length2 ? requestAnimationFrame(tick) : 0;
+      draw(moving || cooling || !!length2);
+      cooling = moving;
+      frame = running || moving || length2 ? requestAnimationFrame(tick) : 0;
       if (!frame) last = 0;
     };
     const point = e => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (folding || (e.pointerType && e.pointerType !== 'mouse')) return;
       cursor = e.type === 'pointermove' ? {x:e.offsetX / scale, y:e.offsetY / scale} : null;
       if (!cursor) previous = null;
       if (ready && !frame) frame = requestAnimationFrame(tick);
     };
     const motionChange = () => {
+      section.classList.toggle('entering', !this.motion.matches);
       if (this.motion.matches) {
         ready = true;
-        section.classList.remove('entering');
         syncLines();
       }
       reset();
@@ -246,34 +338,47 @@ class Component extends PageLogic {
     if (!ready) section.classList.add('entering');
     const observer = new ResizeObserver(reset);
     observer.observe(canvas);
-    const visibility = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const inView = entry.intersectionRatio >= .15;
-        if (entry.target === title) {
-          if (inView) {
-            title.classList.add('in');
-            visibility.unobserve(title);
-          }
-          continue;
-        }
-        visible = inView;
-        if (visible && !ready && started === null) {
-          map.classList.add('in');
+    observer.observe(network);
+    // Знак и карта занимают один экран с хиро. Запускаем волну только после стыковки.
+    this.syncEco = (landed, progress) => {
+      if (landed !== map.classList.contains('in')) {
+        title.classList.toggle('in', landed);
+        map.classList.toggle('in', landed);
+        if (landed && !this.motion.matches) {
+          ready = false;
           started = performance.now();
-          frame = requestAnimationFrame(tick);
+          reset();
+        } else if (!landed) {
+          cancelAnimationFrame(frame);
+          frame = last = 0;
+          started = cursor = previous = null;
         }
-        syncLines();
       }
-    }, {threshold:.15, rootMargin:'0px 0px -6% 0px'});
-    visibility.observe(title);
-    visibility.observe(network);
+      // Обратный ход той же волны до момента, когда стекло снова увеличивается.
+      const fold = landed && ready && !this.motion.matches && progress < this.mapStop - .01;
+      if (fold && base) {
+        if (!folding) {
+          cancelAnimationFrame(frame);
+          frame = last = 0;
+          cursor = previous = null;
+        }
+        const fraction = (progress - this.landing) / (this.mapStop - this.landing);
+        section.style.setProperty('--map-copy', String(Math.min(1, fraction * 1.6)));
+        spread(1700 * fraction);
+      } else if (folding) {
+        section.style.removeProperty('--map-copy');
+        if (landed) reset();
+      }
+      folding = fold;
+      visible = landed && !folding && progress < this.summaryStop;
+      syncLines();
+    };
     const events = ['pointermove', 'pointerleave', 'pointercancel'];
     events.forEach(type => canvas.addEventListener(type, point));
     window.addEventListener('blur', point);
     this.motion.addEventListener('change', motionChange);
     this.disposeEcoDots = () => {
       observer.disconnect();
-      visibility.disconnect();
       cancelAnimationFrame(frame);
       events.forEach(type => canvas.removeEventListener(type, point));
       window.removeEventListener('blur', point);
@@ -285,33 +390,23 @@ class Component extends PageLogic {
     var self = this;
     var busy = false, ty0 = null, tx0 = null, touchTaken = false;
     var lastWheel = -Infinity;
-    const introEnd = 4.1;
-    const cardStops = this.cardStarts.map(start => start + 1.06);
-    const ecosystem = document.getElementById('ecosystem');
+    const stops = [0, this.mapStop, this.summaryStop, ...this.cardStops];
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
     function run(direction) {
       if (self.motion.matches || self.state.menu) return false;
       const vh = window.innerHeight, y0 = window.scrollY, pos = y0 / vh;
-      const intro = direction > 0 && y0 < 40;
-      let target = introEnd;
-      let easeScroll = intro;
-      if (!intro) {
-        const mapTop = ecosystem.getBoundingClientRect().top;
-        if (pos < introEnd - 1 / vh || mapTop < -1) return false;
-        if (direction > 0) {
-          const next = self.cardStarts.findIndex(start => pos < start + .85 - 1 / vh);
-          if (next < 0 && mapTop <= 1) return false;
-          easeScroll = next < 0;
-          target = next < 0 ? pos + mapTop / vh : cardStops[next];
-        } else {
-          if (pos <= introEnd + 1 / vh) return false;
-          target = cardStops.findLast(stop => stop < pos - 1 / vh) ?? introEnd;
-          easeScroll = target === cardStops.at(-1);
-        }
-      }
+      const fromHero = pos < self.mapStop - 1 / vh;
+      const tolerance = 1 / vh;
+      if (pos >= self.stackEnd) return false;
+      const target = direction > 0
+        ? stops.find(stop => stop > pos + tolerance)
+        : stops.findLast(stop => stop < pos - tolerance);
+      if (target == null) return false;
+      const easeScroll = fromHero || target === self.mapStop || pos < self.summaryStop - tolerance;
       const d = Math.round(target * vh) - y0;
-      const dur = intro ? Math.max(2600, Math.min(6000, d * 1.15)) : 1000;
+      const betweenMapAndSummary = target === self.mapStop || (target === self.summaryStop && pos < self.summaryStop);
+      const dur = target === 0 ? 2050 : fromHero ? 3500 : betweenMapAndSummary ? 1450 : 1000;
       const t0 = performance.now();
       busy = true;
       function step(t) {
@@ -368,6 +463,8 @@ class Component extends PageLogic {
     window.addEventListener('mousedown', this.onAutoStop);
   }
   componentWillUnmount() {
+    window.removeEventListener('keydown', this.onCaseKey);
+    this.disposeHero?.();
     this.disposeEcoDots?.();
     this.motion.removeEventListener('change', this.onScroll);
     document.removeEventListener('visibilitychange', this.onVisibility);
@@ -389,7 +486,7 @@ class Component extends PageLogic {
     this.films.forEach((film, i) => {
       const start = this.cardStarts[i];
       // Предыдущая карточка видна, пока следующая не закрыла её полностью.
-      const end = this.cardStarts[i + 1] ? this.cardStarts[i + 1] + .85 : this.sceneEnd;
+      const end = this.cardStarts[i + 1] ? this.cardStarts[i + 1] + .85 : this.stackEnd;
       if (enabled && progress > start - .65 && progress < end && !film.hasAttribute('src')) {
         film.preload = 'auto';
         film.src = film.dataset.src;
@@ -406,12 +503,11 @@ class Component extends PageLogic {
       self.raf = 0;
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       var h = window.innerHeight || 900;
-      self.syncFilms(y / h);
-      var v = document.getElementById('heroVideo');
-      if (v && v.duration && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        var t = Math.max(0, Math.min(1, y / h / 1.3)) * (v.duration - 0.05);
-        if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
-      }
+      const progress = y / h;
+      self.syncFilms(progress);
+      const landed = progress >= self.landing;
+      self.opening.classList.toggle('landed', landed);
+      self.syncEco?.(landed, progress);
       var cl = document.getElementById('clients');
       var ct = cl ? cl.getBoundingClientRect().top : 99999;
       var vwN = window.innerWidth || 1440;
@@ -426,37 +522,18 @@ class Component extends PageLogic {
     function seg(a, b) { return clamp((D - a) / (b - a)); }
     function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function r(n) { return Math.round(n * 1000) / 1000; }
-    function lerp(a, b, t) { return a + (b - a) * t; }
     // Телефон (< 768px): меньше шапка и логотип, отдельные отступы сцены, меню-бургер
     var M = (this.state.vw || (typeof window !== 'undefined' ? window.innerWidth : 1440)) < 768, selfM = this;
     var mOpen = M && !!this.state.menu;
     var mv = { menuOpen: mOpen, menuExp: mOpen ? 'true' : 'false', burgPath: mOpen ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14',
       toggleMenu: function () { selfM.setState({ menu: !selfM.state.menu }); }, closeMenu: function () { selfM.setState({ menu: false }); } };
 
-    // HERO: 0 → 1.3 экрана видео перематывается; затем кадр сжимается в карточку и схлопывается
-    var heroText = 'position: absolute; ' + (M ? 'left: 16px; right: 16px; bottom: 40px;' : 'left: 4vw; bottom: 8vh; max-width: 44vw;') + ' z-index: 2; transform: translateY(' + r(-seg(0.6, 1.2) * 60) + 'px); opacity: ' + r(1 - seg(0.6, 1.15)) + ';';
-    // Переход: кадр распадается на 6 квадратов знака (как в логотипе: шаг = 1,25 стороны),
-    // затем квадраты улетают в знак логотипа в шапке
-    var W = this.state.vw || 1440, H = vh;
-    var sq = Math.min(W, H) * 0.14, step = sq * 1.25, tot = sq + step * 2;
-    var ox = W / 2 - tot / 2, oy = H / 2 - tot / 2;
+    // Фон и стекло отдаляются вместе, шапка появляется независимо.
+    const textProgress = this.motion?.matches ? 0 : seg(.6, 1.15);
+    var heroText = 'position: absolute; ' + (M ? 'left: 16px; right: 16px; bottom: 40px;' : 'left: 4vw; bottom: 8vh; max-width: 44vw;') + ' z-index: 2; transform: translateY(' + r(-textProgress * 60) + 'px); opacity: ' + r(1 - textProgress) + ';';
     var LH = M ? 32 : 40;
-    var hsq = LH * 54 / 200, hstep = LH * 67.5 / 200, hx = M ? 16 : W * 0.04, hy = M ? 16 : 22;
-    var cells = [[0, 0], [1, 0], [2, 0], [1, 1], [2, 1], [2, 2]];
-    var d = [], fLast = ease(seg(2.3 + 5 * 0.045, 2.8 + 5 * 0.045));
-    cells.forEach(function (c, i) {
-      var m = ease(seg(1.3 + i * 0.035, 2.05 + i * 0.035));
-      var f = ease(seg(2.3 + i * 0.045, 2.8 + i * 0.045));
-      var tx = ox + c[0] * step, ty = oy + c[1] * step;
-      var x = lerp(0, tx, m), y = lerp(0, ty, m), w = lerp(W, sq, m), h = lerp(H, sq, m);
-      x = lerp(x, hx + c[0] * hstep, f); y = lerp(y, hy + c[1] * hstep, f);
-      w = lerp(w, hsq, f); h = lerp(h, hsq, f);
-      if (fLast < 0.995) d.push('M' + r(x) + ' ' + r(y) + 'H' + r(x + w) + 'V' + r(y + h) + 'H' + r(x) + 'Z');
-    });
-    var k = ease(seg(1.3, 2.1));
-    var frameStyle = 'position: absolute; inset: 0; z-index: 1; clip-path: path(\'' + (d.length ? d.join(' ') : 'M0 0Z') + '\'); opacity: ' + (d.length ? 1 : 0) + ';';
+    var k = this.motion?.matches ? 0 : ease(seg(.08, 1.18));
     var gradStyle = 'position: absolute; inset: 0; background: linear-gradient(60deg, rgba(8,8,9,.85) 0%, rgba(8,8,9,.4) 35%, rgba(8,8,9,0) 60%); opacity: ' + r(1 - k) + ';';
-    // Шапка собирается из прилетевших квадратов: знак → надпись → пункты меню
     var markIn = seg(2.86, 3.02), wordIn = ease(seg(2.98, 3.4));
     var hBase = 'position: absolute; left: 0; top: 0; height: ' + LH + 'px; width: auto; display: block; ';
     var hMark = hBase + 'clip-path: inset(0 79% 0 0); opacity: ' + r(markIn) + ';';
@@ -467,10 +544,19 @@ class Component extends PageLogic {
     });
     var headerBg = D > 3.45 ? 'background: rgba(13,13,14,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background .3s;' : 'background: transparent; transition: background .3s;';
 
-    // ИНТРО
-    var txt = 'Развиваем производство, контролируем качество, обеспечиваем предприятия всем необходимым — для технологического будущего промышленности.';
+    // После карты текст загорается по словам и уступает место первой карточке.
+    var txt = 'Развиваем производство, контролируем качество, обеспечиваем предприятия всем необходимым.';
     var parts = txt.split(' ');
-    var reveal = seg(3.1, 4.1);
+    // Положение обеих половин зависит от прокрутки, включая обратный ход.
+    const reduced = this.motion?.matches;
+    const transition = seg(this.mapStop, this.summaryStop);
+    const phase = (a, b) => reduced ? Number(transition >= .5) : clamp((transition - a) / (b - a));
+    const depth = phase(0, .66);
+    const ecoSceneStyle = depth === 0 ? '' : depth === 1 ? 'visibility:hidden' :
+      '--exit-copy:' + r(1 - phase(.015, .29)) + ';transform:scale(' + r(1 / (1 + depth * .87)) + ');opacity:' + r(1 - phase(.06, .64)) + ';pointer-events:none;';
+    const photo = 1 - (1 - phase(.12, .96)) ** 2;
+    const copy = 1 - (1 - phase(.18, 1)) ** 2;
+    const reveal = phase(.31, .99);
     const eco = {
       // Координаты узлов в двух зеркальных SVG. На десктопе обе половины привязаны к ширине карты.
       sides: [
@@ -484,17 +570,27 @@ class Component extends PageLogic {
     var KEY = ['развиваем', 'контролируем', 'обеспечиваем'];
     var acc = this.props.verbs || 'Медь из херо';
     var caps = acc.indexOf('Капс') === 0, grad = { 'Медь из херо': 'copper', 'Янтарь': 'amber', 'Красный отлив': 'red', 'Красный глубокий': 'red2', 'Металл': 'metal', 'Холодный синий': 'blue' }[acc] || 'copper';
-    var GR = { copper: '#FFF1E2 0%, #FFD190 16%, #F19E65 34%, #B05A33 50%, #FFE4C8 72%, #E6895B 100%', amber: '#FFFFFF 0%, #FFE3B8 20%, #FFD190 34%, #E6895B 50%, #FFF1DE 72%, #F19E65 100%', red: '#FFFFFF 0%, #F3CFCC 22%, #D9463F 50%, #FFFFFF 72%, #EBA8A3 100%', red2: '#FFFFFF 0%, #EE9C96 20%, #C4161C 50%, #FFFFFF 72%, #E0736D 100%', metal: '#FFFFFF 0%, #C9D0D8 24%, #76828F 50%, #FFFFFF 72%, #B9C1CA 100%', blue: '#FFFFFF 0%, #C4D4F4 22%, #6E93D8 50%, #FFFFFF 72%, #B4C8F0 100%' };
+    // При фоне шириной 200% первая половина даёт градиент карты, вторая зеркально продолжает его при прокрутке.
+    var GR = { copper: '#D45535 0%, #E7713B 25%, #F38B49 50%, #E7713B 75%, #D45535 100%', amber: '#FFFFFF 0%, #FFE3B8 20%, #FFD190 34%, #E6895B 50%, #FFF1DE 72%, #F19E65 100%', red: '#FFFFFF 0%, #F3CFCC 22%, #D9463F 50%, #FFFFFF 72%, #EBA8A3 100%', red2: '#FFFFFF 0%, #EE9C96 20%, #C4161C 50%, #FFFFFF 72%, #E0736D 100%', metal: '#FFFFFF 0%, #C9D0D8 24%, #76828F 50%, #FFFFFF 72%, #B9C1CA 100%', blue: '#FFFFFF 0%, #C4D4F4 22%, #6E93D8 50%, #FFFFFF 72%, #B4C8F0 100%' };
+    var angle = grad === 'copper' ? '90deg' : '100deg';
     var words = parts.map(function (w, i) {
       var t = clamp(reveal * N * 1.15 - i), key = KEY.indexOf(w.replace(/[^а-яё]/gi, '').toLowerCase()) >= 0;
       var u = ease(clamp((reveal * N * 1.15 - i) / 3));
       var ks = '';
       if (key && caps) ks += 'text-transform: uppercase; letter-spacing: -.005em; font-weight: 600;';
-      if (key && grad) ks += ' background: linear-gradient(100deg, ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
-      return { text: w, ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.34) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
+      if (key && grad) ks += ' background: linear-gradient(' + angle + ', ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
+      return { text: w, ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.62) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
     });
-    const out = ease(seg(this.cardStarts[0] - .05, this.cardStarts[0] + .65));
-    var introStyle = 'position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ' + (M ? '24px; padding: 0 20px;' : '36px; padding: 0 8vw;') + ' opacity: ' + r(seg(2.95, 3.2) * (1 - out)) + '; transform: translateY(' + r(-out * 80) + 'px); pointer-events: none;';
+    const stackStyle = 'position: absolute; inset: 0; z-index: 3; visibility: ' + (D > this.cardStarts[0] && D < this.stackEnd ? 'visible' : 'hidden') + ';';
+    const summaryOut = ease(seg(this.cardStarts[0] - .05, this.cardStarts[0] + .65));
+    const introStyle = photo === 0 || summaryOut === 1 ? 'visibility:hidden' : [
+      '--photo-x:' + r(-114 * (1 - photo)) + '%',
+      '--photo-zoom:' + r(1 + .16 * (1 - phase(.12, 1))),
+      '--copy-x:' + r(114 * (1 - copy)) + '%',
+      '--copy-alpha:' + r(phase(.19, .55)),
+      'opacity:' + r(phase(.12, .38) * (1 - summaryOut)),
+      'transform:translateY(' + r(-summaryOut * 80) + 'px)'
+    ].join(';');
 
     // КАРТОЧКИ
     var variant = this.props.cards || 'C — фото на всю карточку';
@@ -557,6 +653,7 @@ class Component extends PageLogic {
           aria: 'Кейс: ' + item.name,
           pick: function (event) {
             var button = event.currentTarget;
+            button.focus({ preventScroll: true });
             var top = button.getBoundingClientRect().top;
             var opening = selfC.state.caseSel !== j;
             selfC.rowCases[Math.floor(j / 4)] = j;
@@ -572,9 +669,8 @@ class Component extends PageLogic {
               if (Math.abs(offset - target) > 1) window.scrollBy({ top: offset - target, behavior: 'instant' });
             });
           },
-          style: 'position: relative; height: clamp(130px, 17vh, 190px); display: flex; align-items: center; justify-content: center; border: 0; border-right: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E; background: ' + (on ? 'rgba(244,243,239,.06)' : 'transparent') + '; color: #F4F3EF; font-family: Onest, sans-serif; cursor: pointer; transition: background .3s, opacity .5s, transform .5s; opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 18) + 'px);',
-          markStyle: 'position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 3px; display: flex; align-items: center; justify-content: center; transition: background .3s, color .3s; ' + (on ? 'background: #F4F3EF; color: #0D0D0E;' : 'border: 1px solid rgba(244,243,239,.45); color: #F4F3EF;'),
-          lineStyle: 'position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #F4F3EF; transform: scaleX(' + (on ? 1 : 0) + '); transition: transform .4s cubic-bezier(.2,.7,0,1);'
+          style: 'position: relative; height: clamp(130px, 17vh, 190px); display: flex; align-items: center; justify-content: center; color: #F4F3EF; font-family: Onest, sans-serif; cursor: pointer; transition: opacity .5s, transform .5s; opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 18) + 'px);',
+          markStyle: 'position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 3px; display: flex; align-items: center; justify-content: center; transition: background .3s, color .3s; ' + (on ? 'background: #F4F3EF; color: #0D0D0E;' : 'border: 1px solid rgba(244,243,239,.45); color: #F4F3EF;')
         });
       })(j);
     }
@@ -596,17 +692,18 @@ class Component extends PageLogic {
         cells: cellsAll.slice(ri * 4, ri * 4 + 4)
       };
     });
-    var closeCase = function () { selfC.setState({ caseSel: -1 }); };
+
     var active = cards[2].e > 0.5 ? 2 : cards[1].e > 0.5 ? 1 : 0;
+    const stops = this.cardStops;
     var dots = ['Развивать', 'Контролировать', 'Обеспечивать'].map(function (l, i) {
       var on = i === active;
       return {
         label: l,
-        go: function () { window.scrollTo({ top: (starts[i] + 0.9) * vh, behavior: 'smooth' }); },
+        go: function () { window.scrollTo({ top: stops[i] * vh, behavior: selfM.motion.matches ? 'instant' : 'smooth' }); },
         style: 'width: 10px; height: 10px; padding: 0; border-radius: 50%; cursor: pointer; border: 1.5px solid ' + (on ? accent : 'rgba(244,243,239,.75)') + '; background: ' + (on ? accent : 'transparent') + ';'
       };
     });
-    var dotsStyle = 'position: absolute; right: ' + (M ? '20px' : '2vw') + '; top: 50%; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; gap: 22px; opacity: ' + r(seg(starts[0]-.1, starts[0]+.3)) + '; visibility: ' + (D > starts[0]-.1 ? 'visible' : 'hidden') + ';';
+    var dotsStyle = 'position: absolute; right: ' + (M ? '20px' : '2vw') + '; top: 50%; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; gap: 22px; opacity: ' + r(seg(starts[0]-.1, starts[0]+.3)) + ';';
 
     var cta = this.props.cta || 'Контур';
     // Форма заявки: валидация, экран «отправлено»
@@ -628,7 +725,7 @@ class Component extends PageLogic {
       toggleAgree: function () { selfF.setState({ agree: !selfF.state.agree }); },
       resetForm: function () { selfF.setState({ sent: false, agree: false, ferr: {} }); }
     };
-    return Object.assign(formVals, mv, { eco:eco, hMark: hMark, hWord: hWord, hNav0: hNav[0], hNav1: hNav[1], hNav2: hNav[2], hNav3: hNav[3], hNav4: hNav[4], hcText: this.props.headerCta === 'Текст', hcIcon: (this.props.headerCta || 'Квадрат') === 'Квадрат', hcExp: this.props.headerCta === 'Квадрат с раскрытием', rows: rows, closeCase: closeCase, ctaA: cta === 'Контур', ctaB: cta === 'Контур + квадрат', ctaC: cta === 'Ссылка + квадрат', gradStyle: gradStyle, accent: accent, isA: isA, isB: isB, isC: isC, isR: isR, cards: cards, headerBg: headerBg, heroText: heroText, frameStyle: frameStyle, words: words, introStyle: introStyle, dots: dots, dotsStyle: dotsStyle });
+    return Object.assign(formVals, mv, { eco:eco, hMark: hMark, hWord: hWord, hNav0: hNav[0], hNav1: hNav[1], hNav2: hNav[2], hNav3: hNav[3], hNav4: hNav[4], hcText: this.props.headerCta === 'Текст', hcIcon: (this.props.headerCta || 'Квадрат') === 'Квадрат', hcExp: this.props.headerCta === 'Квадрат с раскрытием', rows: rows, closeCase: () => this.closeCase(), ctaA: cta === 'Контур', ctaB: cta === 'Контур + квадрат', ctaC: cta === 'Ссылка + квадрат', gradStyle: gradStyle, accent: accent, isA: isA, isB: isB, isC: isC, isR: isR, cards: cards, headerBg: headerBg, heroText: heroText, words: words, openingHeight: r(this.stackEnd * 100), mapTop: r(this.mapStop * 100), summaryTop: r(this.summaryStop * 100), firstCardTop: r(stops[0] * 100), controlCardTop: r(stops[1] * 100), ecoSceneStyle: ecoSceneStyle, stackStyle: stackStyle, introStyle: introStyle, dots: dots, dotsStyle: dotsStyle });
   }
 }
 

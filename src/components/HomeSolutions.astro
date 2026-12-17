@@ -1,0 +1,81 @@
+---
+import type { navigation } from '../data/navigation';
+
+interface Props {
+  solutions: ReturnType<typeof navigation>['solutions'];
+  mobile?: boolean;
+}
+const { solutions, mobile = false } = Astro.props;
+const panelId = mobile ? 'solutions-mobile' : 'solutions-desktop';
+const groups = ['Развивать', 'Контролировать', 'Обеспечивать'];
+// Astro Preview использует trailingSlash: 'never'. Для контроля качества пока есть только карточка на главной.
+const directions = solutions.map(({label, href}) => ({
+  label, href: label === 'Контроль качества' && !href ? '#quality-control' : href?.replace(/\/$/, '')
+}));
+---
+<div class:list={['home-solutions', mobile ? 'on-phone' : 'hnl']}>
+  <button class:list={['solutions-toggle', mobile ? 'mml' : 'navlink']} type="button"
+    aria-expanded="false" aria-controls={panelId}>
+    Решения
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="m3 6 5 5 5-5"/>
+    </svg>
+  </button>
+  <div class="solutions-panel" id={panelId} hidden>
+    {groups.map((name, i) => (
+      <div class="solutions-group">
+        <p>{name}</p>
+        {directions.slice(i * 3, i * 3 + 3).map(item => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.home-header');
+  if (header) {
+    const burger = header.querySelector<HTMLButtonElement>('.mburg')!;
+    const mobileOpen = () => burger.getAttribute('aria-expanded') === 'true';
+    const menus = Array.from(header.querySelectorAll<HTMLElement>('.home-solutions'), root => {
+      const button = root.querySelector('button')!;
+      const panel = root.querySelector<HTMLElement>('.solutions-panel')!;
+      function setOpen(open: boolean) {
+        button.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      }
+      button.addEventListener('click', () => setOpen(panel.hidden));
+      return {button, panel, setOpen};
+    });
+    function closeSolutions() {
+      for (const menu of menus) if (!menu.panel.hidden) menu.setOpen(false);
+    }
+    document.addEventListener('click', event => {
+      const target = event.target as Element;
+      if (!target.closest('.home-solutions') || target.closest('a')) closeSolutions();
+      if (mobileOpen() && target.closest('.solutions-panel a, .hex')) burger.click();
+    });
+    document.addEventListener('focusin', event => {
+      if (!(event.target as Element).closest('.home-solutions')) closeSolutions();
+      if (mobileOpen() && !header.contains(event.target as Node)) burger.click();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const open = menus.find(menu => !menu.panel.hidden);
+      if (open) {
+        open.setOpen(false);
+        open.button.focus({preventScroll:true});
+      } else if (mobileOpen()) {
+        burger.click();
+        burger.focus({preventScroll:true});
+      }
+    });
+    matchMedia('(max-width: 767px)').addEventListener('change', closeSolutions);
+    // Прокрутка внутри списка не должна запускать переход между сценами.
+    header.addEventListener('wheel', event => {
+      if ((event.target as Element).closest('.solutions-panel,.mmenu')) event.stopPropagation();
+    }, {passive:true});
+    window.addEventListener('scroll', closeSolutions, {passive:true});
+  }
+</script>

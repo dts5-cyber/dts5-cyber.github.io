@@ -1,0 +1,91 @@
+.home-header :is(a,button):focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 4px;
+}
+.home-header .hex { border-color: #e7713b; vertical-align: middle }
+/* Видимая половина градиента «Развиваем» после раскрытия текста. */
+.home-header .hex-i { background: linear-gradient(90deg, #d45535, #e7713b, #f38b49) }
+.home-header .navlink { opacity: 1; text-shadow: 0 1px 5px #000 }
+.home-header .navlink:hover { text-decoration: underline; text-underline-offset: 5px }
+.home-header .solutions-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.solutions-toggle svg { transition: transform .2s }
+.solutions-toggle[aria-expanded=true] svg { transform: rotate(180deg) }
+.solutions-panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 4vw;
+  width: min(920px,92vw);
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 26px 0 20px;
+  border: 1px solid #343436;
+  border-radius: 12px;
+  background: #141415;
+  box-shadow: 0 18px 46px rgba(0,0,0,.32);
+}
+.solutions-group { padding: 0 clamp(18px,2.1vw,32px) }
+.solutions-group + .solutions-group { border-left: 1px solid #343436 }
+.solutions-group p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #aeaeae;
+}
+.solutions-group a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(16px,1.25vw,18px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.solutions-group a:hover { color: var(--copper); text-decoration: none }
+@media (min-width:768px) and (max-width:1023px) {
+  .home-header > nav { gap: 2.2vw !important }
+}
+@media (max-width:1023px) {
+  .home-header .hex-t { display: none }
+}
+@media (max-width:767px) {
+  .home-header .mmenu { overscroll-behavior: contain }
+  .home-header .mmenu > * { flex-shrink: 0 }
+  .home-header .solutions-toggle {
+    width: 100%;
+    min-height: 58px;
+    border-bottom: 1px solid #2c2c2e;
+  }
+  .home-header .solutions-toggle svg { width: 22px; height: 22px }
+  .home-header .solutions-panel:not([hidden]) {
+    position: static;
+    display: block;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0 0 10px;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid #2c2c2e;
+    background: none;
+    box-shadow: none;
+  }
+  .solutions-group { padding: 16px 0 0 }
+  .solutions-group + .solutions-group { border: 0 }
+  .solutions-group p { margin-bottom: 4px }
+  .solutions-group a { font-size: 18px }
+}

@@ -5,8 +5,16 @@ html:has(#news:target) { scroll-behavior:auto }
   padding:clamp(56px,6vw,112px) 4vw clamp(80px,8vw,150px);
   scroll-margin-top:84px;
 }
+#news .news-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-bottom:clamp(40px,4.6vw,90px);
+}
 #news h2 {
-  margin:0 0 clamp(40px,4.6vw,90px);
+  margin:0;
   font-size:clamp(42px,4.2vw,76px);
   font-weight:500;
   line-height:1;
@@ -28,7 +36,7 @@ html:has(#news:target) { scroll-behavior:auto }
   text-decoration:none;
   transition:border-color .3s;
 }
-#news .story:focus-visible { outline:3px solid var(--copper); outline-offset:4px }
+#news a:focus-visible { outline:3px solid var(--copper); outline-offset:4px }
 #news .cover {
   aspect-ratio:16/10;
   overflow:hidden;
@@ -80,7 +88,9 @@ html:has(#news:target) { scroll-behavior:auto }
 }
 @media (max-width:767px) {
   #news { padding:52px 16px 68px; scroll-margin-top:64px }
-  #news h2 { font-size:36px; margin-bottom:32px }
+  #news .news-heading { gap:10px; margin-bottom:32px }
+  #news h2 { font-size:36px }
+  #news .ctaA { height:44px; padding:0 12px; gap:8px; font-size:15px }
   #news .news-grid { grid-template-columns:1fr; gap:20px }
   #news .story { --inset:clamp(20px,5vw,28px) }
   #news time { font-size:clamp(14px,3.3vw,17px) }

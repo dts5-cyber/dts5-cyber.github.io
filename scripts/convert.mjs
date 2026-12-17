@@ -39,7 +39,13 @@ for(const name of Object.keys(routes)){
  root.querySelector('footer')?.remove();
  [...root.childNodes].forEach(n=>walk(n));
  root.querySelector('header')?.remove();
- for(const form of root.querySelectorAll('form')){const note=document.createElement('p');note.className='form-demo';note.textContent='Демонстрационная форма: заявки не отправляются. Приём заявок ещё не подключён.';form.prepend(note);}
+ for(const form of root.querySelectorAll('form')){
+  if(name==='Main' && form.closest('#contact')) continue;
+  const note=document.createElement('p');
+  note.className='form-demo';
+  note.textContent='Демонстрационная форма: заявки не отправляются. Приём заявок ещё не подключён.';
+  form.prepend(note);
+ }
  fs.writeFileSync(`src/generated/${name}.json`,JSON.stringify({html:root.innerHTML,css,bindings,props}));
  fs.writeFileSync(`public/${name.toLowerCase()}.js`,logic.replace('extends DCLogic','extends PageLogic')+`\nexport default Component;\n`);
  const file=name==='Main'?'src/pages/index.astro':`src/pages${routes[name].replace(/\/$/, '')}.astro`;
