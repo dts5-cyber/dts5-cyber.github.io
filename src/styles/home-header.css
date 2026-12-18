@@ -1,3 +1,9 @@
+@media (min-width:768px) {
+  .home-header:has(+ main .opening:not(.landed)) { height: 64px !important }
+}
+@media (min-width:768px) and (prefers-reduced-motion:no-preference) {
+  .home-header { transition: background .3s, height .2s !important }
+}
 .home-header :is(a,button):focus-visible {
   outline: 2px solid var(--copper);
   outline-offset: 4px;

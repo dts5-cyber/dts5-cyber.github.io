@@ -78,7 +78,7 @@ const CASES = {
 class Component extends PageLogic {
   constructor(props) {
     super(props);
-    this.state = { y: 0, vh: 900, vw: 1440, clTop: 99999, caseSel: 0, agree: false, ferr: {}, sent: false };
+    this.state = { y: 0, vh: 900, vw: 1440, clTop: 99999, caseSel: -1, agree: false, ferr: {}, sent: false };
     // Сохраняем содержимое каждого ряда до конца анимации закрытия.
     this.rowCases = [0, 5, 10];
     // Остановки в высотах экрана. Хиро, карта, вводный текст и карточки используют один закреплённый экран.
@@ -105,9 +105,15 @@ class Component extends PageLogic {
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.motion.addEventListener('change', this.onScroll);
     this.initEcoDots();
+    this.initClientIntro();
+    this.initContactIntro();
     this.onCaseKey = event => {
-      if (event.key !== 'Escape' || event.defaultPrevented || this.state.caseSel < 0) return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       if (!event.target.closest?.('#clients') && event.target !== document.body) return;
+      if (this.state.caseSel < 0) {
+        if (document.querySelector('#clients .client-intro')) this.cancelClientIntro?.();
+        return;
+      }
       const panel = document.querySelector('#clients .client-case[aria-hidden="false"]');
       const bounds = panel?.getBoundingClientRect();
       if (!bounds || bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
@@ -124,6 +130,66 @@ class Component extends PageLogic {
     }
     this.autoInit();
     this.onScroll();
+  }
+  initContactIntro() {
+    const heading = document.querySelector('#contact h2');
+    if (!heading || this.motion.matches || !window.IntersectionObserver) return;
+    heading.classList.add('contact-wait');
+    this.contactObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.intersectionRatio >= .35)) return;
+      heading.classList.replace('contact-wait', 'contact-enter');
+      this.contactObserver.disconnect();
+    }, {threshold: .35});
+    this.contactObserver.observe(heading);
+  }
+  initClientIntro() {
+    const section = document.getElementById('clients');
+    const heading = section.querySelector('h2');
+    const title = heading.querySelector('span');
+    const first = section.querySelector('.client-logo');
+    const forced = window.matchMedia('(forced-colors: active)');
+    const finish = () => {
+      title.classList.remove('client-intro');
+      first.classList.remove('preview-line');
+      title.removeEventListener('animationstart', transfer);
+      title.removeEventListener('animationend', open);
+      section.removeEventListener('focusin', finish);
+      forced.removeEventListener('change', finish);
+      this.motion.removeEventListener('change', finish);
+      this.syncClientIntro = this.cancelClientIntro = null;
+    };
+    const inView = () => {
+      const box = first.getBoundingClientRect();
+      return box.top >= (window.innerWidth < 768 ? 64 : 84) && box.bottom <= window.innerHeight;
+    };
+    const transfer = event => {
+      if (event.animationName === 'eco-tint') first.classList.add('preview-line');
+    };
+    const open = event => {
+      if (event && event.animationName !== 'eco-tint') return;
+      if (!document.hidden && inView() && this.state.caseSel < 0) this.setState({caseSel:0});
+      finish();
+    };
+    // Вход заголовка и автопоказ запускаются один раз. Ручной выбор всегда важнее.
+    this.cancelClientIntro = finish;
+    this.syncClientIntro = top => {
+      if (top >= window.innerHeight) {
+        if (title.classList.contains('client-intro')) finish();
+        return;
+      }
+      if (heading.getBoundingClientRect().top < window.innerHeight) heading.classList.add('client-enter');
+      if (title.classList.contains('client-intro')) {
+        if (!inView()) finish();
+      } else if (inView()) {
+        if (this.motion.matches || forced.matches) return open();
+        title.classList.add('client-intro');
+      }
+    };
+    section.addEventListener('focusin', finish);
+    title.addEventListener('animationstart', transfer);
+    title.addEventListener('animationend', open);
+    forced.addEventListener('change', finish);
+    this.motion.addEventListener('change', finish);
   }
   closeCase() {
     const trigger = document.querySelector('#clients .client-logo[aria-expanded="true"]');
@@ -471,6 +537,8 @@ class Component extends PageLogic {
   }
   componentWillUnmount() {
     window.removeEventListener('keydown', this.onCaseKey);
+    this.cancelClientIntro?.();
+    this.contactObserver?.disconnect();
     this.disposeHero?.();
     this.disposeEcoDots?.();
     this.motion.removeEventListener('change', this.onScroll);
@@ -517,6 +585,7 @@ class Component extends PageLogic {
       self.syncEco?.(landed, progress);
       var cl = document.getElementById('clients');
       var ct = cl ? cl.getBoundingClientRect().top : 99999;
+      self.syncClientIntro?.(ct);
       var vwN = window.innerWidth || 1440;
       self.setState({ y: y, vh: h, vw: vwN, clTop: ct, menu: vwN < 768 ? self.state.menu : false });
     });
@@ -537,7 +606,7 @@ class Component extends PageLogic {
 
     // Фон и стекло отдаляются вместе, шапка появляется независимо.
     const textProgress = this.motion?.matches ? 0 : seg(.6, 1.15);
-    var heroText = 'position: absolute; ' + (M ? 'left: 16px; right: 16px; bottom: 40px;' : 'left: 4vw; bottom: 8vh; max-width: 44vw;') + ' z-index: 2; transform: translateY(' + r(-textProgress * 60) + 'px); opacity: ' + r(1 - textProgress) + ';';
+    var heroText = 'transform: translateY(' + r(-textProgress * 60) + 'px); opacity: ' + r(1 - textProgress) + '; visibility: ' + (textProgress === 1 ? 'hidden' : 'visible') + ';';
     var LH = M ? 32 : 40;
     var k = this.motion?.matches ? 0 : ease(seg(.08, 1.18));
     var gradStyle = 'position: absolute; inset: 0; background: linear-gradient(60deg, rgba(8,8,9,.85) 0%, rgba(8,8,9,.4) 35%, rgba(8,8,9,0) 60%); opacity: ' + r(1 - k) + ';';
@@ -577,16 +646,19 @@ class Component extends PageLogic {
     var KEY = ['развиваем', 'контролируем', 'обеспечиваем'];
     var acc = this.props.verbs || 'Медь из херо';
     var caps = acc.indexOf('Капс') === 0, grad = { 'Медь из херо': 'copper', 'Янтарь': 'amber', 'Красный отлив': 'red', 'Красный глубокий': 'red2', 'Металл': 'metal', 'Холодный синий': 'blue' }[acc] || 'copper';
-    // При фоне шириной 200% первая половина даёт градиент карты, вторая зеркально продолжает его при прокрутке.
-    var GR = { copper: '#D45535 0%, #E7713B 25%, #F38B49 50%, #E7713B 75%, #D45535 100%', amber: '#FFFFFF 0%, #FFE3B8 20%, #FFD190 34%, #E6895B 50%, #FFF1DE 72%, #F19E65 100%', red: '#FFFFFF 0%, #F3CFCC 22%, #D9463F 50%, #FFFFFF 72%, #EBA8A3 100%', red2: '#FFFFFF 0%, #EE9C96 20%, #C4161C 50%, #FFFFFF 72%, #E0736D 100%', metal: '#FFFFFF 0%, #C9D0D8 24%, #76828F 50%, #FFFFFF 72%, #B9C1CA 100%', blue: '#FFFFFF 0%, #C4D4F4 22%, #6E93D8 50%, #FFFFFF 72%, #B4C8F0 100%' };
-    var angle = grad === 'copper' ? '90deg' : '100deg';
+    // Остальные варианты акцента по-прежнему следуют за прокруткой.
+    var GR = { amber: '#FFFFFF 0%, #FFE3B8 20%, #FFD190 34%, #E6895B 50%, #FFF1DE 72%, #F19E65 100%', red: '#FFFFFF 0%, #F3CFCC 22%, #D9463F 50%, #FFFFFF 72%, #EBA8A3 100%', red2: '#FFFFFF 0%, #EE9C96 20%, #C4161C 50%, #FFFFFF 72%, #E0736D 100%', metal: '#FFFFFF 0%, #C9D0D8 24%, #76828F 50%, #FFFFFF 72%, #B9C1CA 100%', blue: '#FFFFFF 0%, #C4D4F4 22%, #6E93D8 50%, #FFFFFF 72%, #B4C8F0 100%' };
     var words = parts.map(function (w, i) {
-      var t = clamp(reveal * N * 1.15 - i), key = KEY.indexOf(w.replace(/[^а-яё]/gi, '').toLowerCase()) >= 0;
-      var u = ease(clamp((reveal * N * 1.15 - i) / 3));
+      var t = clamp(reveal * N * 1.15 - i), verbIndex = KEY.indexOf(w.replace(/[^а-яё]/gi, '').toLowerCase()), key = verbIndex >= 0;
       var ks = '';
       if (key && caps) ks += 'text-transform: uppercase; letter-spacing: -.005em; font-weight: 600;';
-      if (key && grad) ks += ' background: linear-gradient(' + angle + ', ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
-      return { text: w, ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.62) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
+      var copper = key && grad === 'copper';
+      if (copper) ks += '--verb-index:' + verbIndex + ';';
+      else if (key && grad) {
+        var u = ease(clamp((reveal * N * 1.15 - i) / 3));
+        ks += ' background: linear-gradient(100deg, ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
+      }
+      return { text: w, cls: copper && reveal > 0 ? 'summary-verb' : '', ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.62) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
     });
     const stackStyle = 'position: absolute; inset: 0; z-index: 3; visibility: ' + (D > this.cardStarts[0] && D < this.stackEnd ? 'visible' : 'hidden') + ';';
     const summaryOut = ease(seg(this.cardStarts[0] - .05, this.cardStarts[0] + .65));
@@ -659,6 +731,7 @@ class Component extends PageLogic {
           logoStyle: 'display: block; width: ' + (item.w || 'clamp(140px, 12vw, 196px)') + '; height: auto; opacity: ' + (on ? 1 : 0.62) + '; transition: opacity .3s;',
           aria: 'Кейс: ' + item.name,
           pick: function (event) {
+            selfC.cancelClientIntro?.();
             var button = event.currentTarget;
             button.focus({ preventScroll: true });
             var top = button.getBoundingClientRect().top;

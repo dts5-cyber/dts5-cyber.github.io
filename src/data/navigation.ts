@@ -27,7 +27,10 @@ export const footerLinks: {
   news: { label: 'Лента новостей' },
   contacts: { label: 'Контакты' },
   privacy: { label: 'Политика обработки персональных данных' },
-  social: [{ label: 'Telegram' }, { label: 'ВКонтакте' }],
+  social: [
+    { label: 'Telegram', href: 'https://t.me/rttechpriemka' },
+    { label: 'ВКонтакте', href: 'https://vk.ru/rostec_techpriemka' },
+  ],
 };
 
 // Сохраняем доступность ссылок на согласованных страницах демо.

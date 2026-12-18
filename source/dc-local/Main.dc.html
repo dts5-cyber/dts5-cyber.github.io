@@ -48,7 +48,8 @@ a{color:#F4F3EF;text-decoration:none}a:hover{text-decoration:underline;text-unde
 .client-case button{flex-shrink:0}
 .client-logo{min-width:0;padding:0;border:0;background:transparent}
 .client-logo::after{content:"";position:absolute;bottom:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,#d45535,#e7713b,#f38b49);transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.7,0,1)}
-.client-logo[aria-expanded="true"]::after{transform:scaleX(1)}
+.client-logo[aria-expanded="true"]::after,.client-logo.preview-line::after{transform:scaleX(1)}
+.client-logo.preview-line::after{transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,0,1)}
 .client-logo img{max-width:78%}
 .client-logo:focus-visible{outline:2px solid #F4F3EF;outline-offset:-3px}
 .client-logo:is(:hover,:focus-visible) img{opacity:1!important}
@@ -156,7 +157,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 
 @media (max-width: 767px){
 header>a[aria-label]{width:144px!important;height:32px!important}
-#hero1 h1{font-size:38px!important}
+#hero1 h1{font-size:min(38px,10.6vw,6dvh)!important}
 .direction-cards article>div[style*="left: 2.8vw"]{left:18px!important;right:18px!important}
 .direction-cards article>div[style*="top: 3.4vh"]{top:20px!important}
 .direction-cards article>div[style*="bottom: 3.6vh"]{bottom:20px!important}
@@ -175,19 +176,49 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 .home-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 .opening{position:relative}
 .opening-anchor{position:absolute;height:100vh;height:100dvh;width:1px;pointer-events:none}
+html:has(#directions:target){scroll-behavior:auto}
 .eco-scene{transform-origin:50% 56%}
 #hero1,.hero-frame,#heroPoster,.hero-cubes{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* Верхняя грань на 366 px выше центра кадра шириной 1600 px.
+   В низком окне оставляем место для меню и нижнего кубика. */
+@media (min-width:768px) and (min-aspect-ratio: 16/9) and (pointer:fine){
+ #heroPoster,.hero-cubes{
+   max-width:calc(226dvh - 148px);margin-inline:auto;
+   translate:0 clamp(0px,60px + 22.875vw - 50dvh,38px);
+   mask-image:linear-gradient(transparent,#000 20px),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+   mask-composite:intersect
+ }
+}
+.hero-content{
+ position:absolute;inset:auto 4vw 8vh;z-index:2;
+ display:flex;align-items:flex-end;justify-content:space-between
+}
+.hero-directions{pointer-events:auto;background:rgba(13,13,14,.65)}
+.hero-directions:focus-visible{outline:2px solid var(--copper);outline-offset:4px}
+.opening.landed .hero-directions{visibility:hidden}
+@media(max-width:1199px){
+ .hero-directions{height:48px;padding:0 18px;font-size:16px}
+}
+@media(min-width:768px) and (max-width:1199px){
+ .hero-directions{margin-bottom:min(0px,6vh - 60px)}
+}
+@media(max-width:767px){
+ .hero-content{inset:auto 16px max(20px,env(safe-area-inset-bottom));align-items:flex-start;flex-direction:column;gap:clamp(14px,2.5dvh,24px)}
+}
 /* В кадре 1600 × 902 знак занимает 734 × 694. Для фото и холста
    оставляем один масштаб и место между шапкой и заголовком. */
 @media (max-width:767px) and (orientation:portrait){
  #heroPoster,.hero-cubes{
-   top:calc(50% - 70px);bottom:auto;translate:0 -50%;
-   height:min(108vw,100% - 270px);
+   top:calc(50% - 98px);bottom:auto;translate:0 -50%;
+   height:min(108vw,100% - 335px);
    mask-image:linear-gradient(transparent,#000 7%,#000 87%,transparent)
  }
 }
 /* В альбомной ориентации знак располагается справа от заголовка. */
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .hero-content{bottom:max(4dvh,env(safe-area-inset-bottom));flex-direction:column;align-items:flex-start;gap:3dvh}
+ #hero1 h1{font-size:min(8dvh,4.5vw)!important}
+ .hero-directions{height:44px;margin-bottom:0}
  #heroPoster,.hero-cubes{
    top:64px;left:auto;height:calc(100% - 64px);
    width:min(68%,(100dvh - 64px) * 1.77);
@@ -204,7 +235,7 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 .eco-top{display:flex;align-items:center;justify-content:center;text-align:center}
 .eco-title{font-size:min(4.24vw,6.8vh);font-weight:400;line-height:1.08;letter-spacing:-.032em;margin:0}
 @media (forced-colors:none){
- .eco-title .eco-accent,.eco-facts strong{
+ .eco-facts strong,.summary-verb{
   background:linear-gradient(90deg,#D45535,#E7713B,#F38B49);
   -webkit-background-clip:text;background-clip:text;color:transparent
  }
@@ -226,7 +257,15 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 .eco-light{fill:url(#eco-copper);opacity:0}
 .eco-hub{position:relative;pointer-events:none;margin-top:max(-2.35vw,-3.9vh)}
 .eco-brand{margin:0;font-size:min(4.33vw,7vh);font-weight:500;line-height:1.12;letter-spacing:-.042em}
-.eco-facts{display:none}
+.eco-facts{
+ display:none;grid-template-columns:repeat(3,minmax(0,1fr));
+ padding:0;list-style:none;color:rgba(244,243,239,.76);line-height:1.25
+}
+.eco-facts strong{
+ display:block;width:fit-content;margin:0 auto 6px;
+ font-weight:500;line-height:1;letter-spacing:-.04em
+}
+.eco-facts .desktop-label{display:none}
 .eco-trace{stroke-width:1.4;stroke-dasharray:1 1.01;opacity:.7}
 .eco-spark{stroke-width:7;stroke-dasharray:.001 1.1;opacity:0}
 .eco-ring{opacity:0;stroke-width:1.15;transform-box:fill-box;transform-origin:center}
@@ -240,8 +279,15 @@ header>a[aria-label]{width:144px!important;height:32px!important}
  .eco.entering{--ease-out:cubic-bezier(.2,.7,0,1)}
  .eco.entering .eco-title span{display:inline-block}
  .eco.entering .eco-title:not(.in),.eco.entering .eco-map:not(.in){opacity:0}
- .eco.entering .eco-title.in span{animation:pm-word 1s var(--ease-out) calc(var(--i)*60ms) backwards}
+ .eco.entering .eco-title.in span{
+  --word-in:pm-word .7s var(--ease-out) calc(var(--i)*60ms) backwards;
+  animation:var(--word-in)
+ }
  .eco.entering .eco-map.in .eco-brand{animation:pm-word 1s var(--ease-out) .2s backwards}
+ .eco.entering .eco-map.in .eco-facts li{animation:pm-word .7s var(--ease-out) calc(.1s + var(--i)*70ms) backwards}
+ .eco-facts li:first-child{--i:0}
+ .eco-facts li:nth-child(2){--i:1}
+ .eco-facts li:nth-child(3){--i:2}
  .eco.entering .eco-map.in .eco-side{animation:eco-appear .45s ease-out 1.12s backwards}
  .eco.entering .eco-map.in .eco-network::before{animation:eco-appear .5s ease-out 1.35s backwards}
  .eco-map:not(.in) :is(.eco-trace,.eco-spark,.eco-node,.eco-ring,.eco-light){animation:none;opacity:0}
@@ -253,6 +299,44 @@ header>a[aria-label]{width:144px!important;height:32px!important}
  .eco-light{animation:eco-connect var(--pair) ease-in-out infinite}
  .eco-map.in #eco-copper stop{animation:eco-ignite var(--pair) linear infinite var(--play,paused)}
  .eco-trace,.eco-spark,.eco-node,.eco-ring,.eco-light{animation-play-state:var(--play,paused)}
+}
+/* Белый слой уходит вправо, открывая медный градиент по одной фразе. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .eco.entering,.summary-copy{--phrase-time:.8s}
+ .eco.entering{
+  --sweep-delay:.6s;
+  --return-delay:calc(var(--sweep-delay) + 2 * var(--phrase-time) + .3s)
+ }
+ @keyframes eco-sweep{
+  from{background-position:100% 0,0 0}
+  to{background-position:0 0,0 0}
+ }
+ @keyframes eco-tint{from{color:#f4f3ef}to{color:transparent}}
+ .eco.entering .eco-title.in .eco-accent,.summary-verb,#clients .client-intro,#contact .contact-enter .contact-accent{
+  background:linear-gradient(90deg,transparent 48%,#f4f3ef 52%) 0 0/210% 100%,
+             linear-gradient(90deg,#D45535,#E7713B,#F38B49);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+ }
+ .summary-verb{
+  animation:eco-sweep var(--phrase-time) linear calc((1 + var(--verb-index)) * var(--phrase-time)) backwards
+ }
+ .eco.entering .eco-title.in .eco-accent{
+  animation:var(--word-in),
+            eco-sweep var(--phrase-time) linear calc(var(--sweep-delay) + var(--phrase-offset,0s)) backwards,
+            eco-tint .6s ease-in-out var(--return-delay) reverse forwards
+ }
+ .eco-accent ~ .eco-accent{--phrase-offset:var(--phrase-time)}
+ .eco.entering .eco-map.in .eco-facts strong{
+  animation:eco-tint .6s ease-in-out calc(var(--return-delay) + .1s + var(--i)*70ms) backwards
+ }
+ #clients .client-intro{display:inline-block}
+ #clients .client-intro,#contact .contact-enter .contact-accent{
+  animation:eco-sweep .8s linear .6s backwards,eco-tint .6s ease-in-out 2.4s reverse forwards
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #contact h2.contact-wait{opacity:0}
+ #clients h2.client-enter,#contact h2.contact-enter{animation:pm-word .7s cubic-bezier(.2,.7,0,1) backwards}
 }
 /* 19–21% цикла из трёх пар соответствуют 57–63% одной пары. */
 @keyframes eco-ignite{
@@ -320,14 +404,8 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 }
 @media(max-width:767px) and (max-aspect-ratio:4/5) and (min-height:540px){
  .eco{padding-block:76px max(20px,4dvh);row-gap:clamp(16px,15dvh - 20vw,64px)}
- .eco-facts{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:clamp(20px,4.5dvh,46px) 0 0;
-  padding:0;list-style:none;color:rgba(244,243,239,.76);font-size:clamp(12px,3.55vw,16px);line-height:1.25
- }
- .eco-facts strong{
-  display:block;width:fit-content;margin:0 auto 6px;font-size:clamp(30px,9.2vw,46px);
-  font-weight:500;line-height:1;letter-spacing:-.04em
- }
+ .eco-facts{display:grid;margin:clamp(20px,4.5dvh,46px) 0 0;font-size:clamp(12px,3.55vw,16px)}
+ .eco-facts strong{font-size:clamp(30px,9.2vw,46px)}
  @media (min-aspect-ratio:3/5){
   .eco-title{font-size:min(7.4vw,5dvh)}
   .eco-map{width:min(97vw,66dvh);justify-self:center;margin:0}
@@ -352,6 +430,29 @@ header>a[aria-label]{width:144px!important;height:32px!important}
  .eco-network{width:min(100%,156vh - 169px);margin-inline:auto}
  .eco-dots,.eco-network::before{width:100%}
  .eco-side{top:50%;bottom:auto;translate:0 -50%;aspect-ratio:450/184}
+}
+@media(min-width:768px) and (min-height:541px){
+ .eco{padding-bottom:4dvh;grid-template-rows:20dvh minmax(0,1fr)}
+ .eco-map{
+  --facts-height:clamp(76px,13dvh,150px);
+  container-type:size;align-self:stretch;padding-top:0
+ }
+ /* Строка цифр поднимает центр карты, не меняя её масштаб. */
+ .eco-network{height:calc(100% - var(--facts-height))}
+ .eco-hub{margin:0;height:var(--facts-height);display:grid;align-items:end}
+ .eco-brand{
+  position:absolute;inset-inline:0;top:calc((var(--facts-height) - 100cqh) / 2 + min(11vw,9dvh));
+  font-size:min(4.33vw,6.4dvh)
+ }
+ .eco-facts{display:grid;width:min(100%,76vw,1160px);margin:0 auto;font-size:clamp(14px,1.35vw,21px)}
+ .eco-facts li{position:relative;isolation:isolate}
+ .eco-facts li::before{
+  content:"";position:absolute;inset:-4dvh 0 0;z-index:-1;
+  background:radial-gradient(ellipse 24% 50%,#0d0d0e 45%,transparent)
+ }
+ .eco-facts strong{font-size:min(4.2vw,7dvh,84px)}
+ .eco-facts .mobile-label{display:none}
+ .eco-facts .desktop-label{display:inline}
 }
 /* Фото и текст входят навстречу друг другу и уступают экран стопке направлений. */
 .directions-summary{
@@ -412,7 +513,8 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 <img id="heroPoster" src="../../assets/logo_poster.jpg" alt="" fetchpriority="high"/>
 <div style="{{gradStyle}}"></div>
 </div>
-<div style="{{heroText}}">
+<div class="hero-content" style="{{heroText}}">
+<div>
 <div class="fadein" style="font-size: 15px; font-weight: 500; letter-spacing: .22em; margin-bottom: 3vh;">РТ — ТЕХПРИЁМКА</div>
 <h1 style="margin: 0; font-size: clamp(44px, 4.7vw, 88px); line-height: .98; font-weight: 500; letter-spacing: -.045em;">
 <span class="line"><span>Создаём</span></span>
@@ -421,14 +523,15 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 <span class="line"><span style="animation-delay: .3s;">промышленности</span></span>
 </h1>
 </div>
-
+<a class="ctaA hero-directions" href="#directions">Все направления<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v14m-5-5 5 5 5-5"/></svg></a>
+</div>
 </section>
 
 <!-- Экосистема решений -->
 <div class="eco-scene" style="{{ecoSceneStyle}}">
 <section class="eco" aria-labelledby="eco-heading">
 <div class="eco-top">
-<h2 id="eco-heading" class="eco-title"><span class="eco-accent" style="--i:0">Связываем</span> <span class="eco-accent" style="--i:1">задачи</span> <span style="--i:2">госкорпораций</span><br><span class="eco-accent" style="--i:3">с&nbsp;возможностями</span> <span style="--i:4">бизнеса</span></h2>
+<h2 id="eco-heading" class="eco-title"><span class="eco-accent" style="--i:0">Связываем задачи</span> <span style="--i:1">госкорпораций</span><br><span class="eco-accent" style="--i:2">с&nbsp;возможностями</span> <span style="--i:3">бизнеса</span></h2>
 </div>
 <div class="eco-map">
 <div class="eco-network" aria-hidden="true">
@@ -480,9 +583,9 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 <div class="eco-hub">
 <h3 class="eco-brand">РТ-Техприёмка</h3>
 <ul class="eco-facts" role="list">
-<li><strong>86</strong> лет опыта</li>
-<li><strong>9</strong> направлений</li>
-<li><strong>19</strong> регионов</li>
+<li><strong>86</strong> лет <span class="mobile-label">опыта</span><span class="desktop-label">компании</span></li>
+<li><strong>9</strong> направлений<span class="desktop-label"> деятельности</span></li>
+<li><strong>19</strong> регионов<span class="desktop-label"> присутствия</span></li>
 </ul>
 </div>
 </div>
@@ -495,7 +598,7 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 </div>
 <div class="summary-copy">
 <p>
-<sc-for list="{{words}}" as="w" hint-placeholder-count="20"><span style="{{w.style}}"><span style="{{w.ks}}">{{w.text}}</span> </span></sc-for>
+<sc-for list="{{words}}" as="w" hint-placeholder-count="20"><span style="{{w.style}}"><span class="{{w.cls}}" style="{{w.ks}}">{{w.text}}</span> </span></sc-for>
 </p>
 </div>
 </section>
@@ -604,7 +707,7 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 <!-- КЛИЕНТЫ + КЕЙСЫ технической приёмки: клик по логотипу раскрывает кейс под рядом -->
 <section id="clients" style="padding: 16vh 4vw 4vh;">
 <div style="display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4vw; align-items: end; margin-bottom: 6vh;">
-<h2 style="margin: 0; font-size: clamp(38px, 4vw, 72px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">Нам доверяют</h2>
+<h2 style="margin: 0; font-size: clamp(38px, 4vw, 72px); line-height: 1; font-weight: 500; letter-spacing: -.04em;"><span>Нам доверяют</span></h2>
 <p style="margin: 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; color: rgba(244,243,239,.7); max-width: 40ch;">Выберите логотип, чтобы посмотреть кейс.</p>
 </div>
 <sc-for list="{{rows}}" as="row" hint-placeholder-count="3">
@@ -643,7 +746,7 @@ header>a[aria-label]{width:144px!important;height:32px!important}
 <section id="contact" style="padding: 18vh 4vw 16vh; border-top: 1px solid #2C2C2E; margin-top: 10vh;">
 <div style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 6vw; align-items: start;">
 <div style="display: flex; flex-direction: column; gap: 5vh; position: sticky; top: 120px;">
-<h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">Подберём решение под вашу задачу</h2>
+<h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">Подберём решение <span class="contact-accent">под вашу задачу</span></h2>
 <p style="margin: 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; color: rgba(244,243,239,.7); max-width: 38ch;">Оставьте контакты — эксперт свяжется с вами, уточнит задачу и предложит решение.</p>
 <div style="display: flex; gap: 48px; flex-wrap: wrap;">
 <div style="display: flex; flex-direction: column; gap: 6px;"><span class="cap">Телефон</span><a href="#" class="contact-phone">+7 495 927-07-55</a></div>
@@ -789,7 +892,7 @@ const CASES = {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { y: 0, vh: 900, vw: 1440, clTop: 99999, caseSel: 0, agree: false, ferr: {}, sent: false };
+    this.state = { y: 0, vh: 900, vw: 1440, clTop: 99999, caseSel: -1, agree: false, ferr: {}, sent: false };
     // Сохраняем содержимое каждого ряда до конца анимации закрытия.
     this.rowCases = [0, 5, 10];
     // Остановки в высотах экрана. Хиро, карта, вводный текст и карточки используют один закреплённый экран.
@@ -816,9 +919,15 @@ class Component extends DCLogic {
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.motion.addEventListener('change', this.onScroll);
     this.initEcoDots();
+    this.initClientIntro();
+    this.initContactIntro();
     this.onCaseKey = event => {
-      if (event.key !== 'Escape' || event.defaultPrevented || this.state.caseSel < 0) return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       if (!event.target.closest?.('#clients') && event.target !== document.body) return;
+      if (this.state.caseSel < 0) {
+        if (document.querySelector('#clients .client-intro')) this.cancelClientIntro?.();
+        return;
+      }
       const panel = document.querySelector('#clients .client-case[aria-hidden="false"]');
       const bounds = panel?.getBoundingClientRect();
       if (!bounds || bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
@@ -835,6 +944,66 @@ class Component extends DCLogic {
     }
     this.autoInit();
     this.onScroll();
+  }
+  initContactIntro() {
+    const heading = document.querySelector('#contact h2');
+    if (!heading || this.motion.matches || !window.IntersectionObserver) return;
+    heading.classList.add('contact-wait');
+    this.contactObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.intersectionRatio >= .35)) return;
+      heading.classList.replace('contact-wait', 'contact-enter');
+      this.contactObserver.disconnect();
+    }, {threshold: .35});
+    this.contactObserver.observe(heading);
+  }
+  initClientIntro() {
+    const section = document.getElementById('clients');
+    const heading = section.querySelector('h2');
+    const title = heading.querySelector('span');
+    const first = section.querySelector('.client-logo');
+    const forced = window.matchMedia('(forced-colors: active)');
+    const finish = () => {
+      title.classList.remove('client-intro');
+      first.classList.remove('preview-line');
+      title.removeEventListener('animationstart', transfer);
+      title.removeEventListener('animationend', open);
+      section.removeEventListener('focusin', finish);
+      forced.removeEventListener('change', finish);
+      this.motion.removeEventListener('change', finish);
+      this.syncClientIntro = this.cancelClientIntro = null;
+    };
+    const inView = () => {
+      const box = first.getBoundingClientRect();
+      return box.top >= (window.innerWidth < 768 ? 64 : 84) && box.bottom <= window.innerHeight;
+    };
+    const transfer = event => {
+      if (event.animationName === 'eco-tint') first.classList.add('preview-line');
+    };
+    const open = event => {
+      if (event && event.animationName !== 'eco-tint') return;
+      if (!document.hidden && inView() && this.state.caseSel < 0) this.setState({caseSel:0});
+      finish();
+    };
+    // Вход заголовка и автопоказ запускаются один раз. Ручной выбор всегда важнее.
+    this.cancelClientIntro = finish;
+    this.syncClientIntro = top => {
+      if (top >= window.innerHeight) {
+        if (title.classList.contains('client-intro')) finish();
+        return;
+      }
+      if (heading.getBoundingClientRect().top < window.innerHeight) heading.classList.add('client-enter');
+      if (title.classList.contains('client-intro')) {
+        if (!inView()) finish();
+      } else if (inView()) {
+        if (this.motion.matches || forced.matches) return open();
+        title.classList.add('client-intro');
+      }
+    };
+    section.addEventListener('focusin', finish);
+    title.addEventListener('animationstart', transfer);
+    title.addEventListener('animationend', open);
+    forced.addEventListener('change', finish);
+    this.motion.addEventListener('change', finish);
   }
   closeCase() {
     const trigger = document.querySelector('#clients .client-logo[aria-expanded="true"]');
@@ -1182,6 +1351,8 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     window.removeEventListener('keydown', this.onCaseKey);
+    this.cancelClientIntro?.();
+    this.contactObserver?.disconnect();
     this.disposeHero?.();
     this.disposeEcoDots?.();
     this.motion.removeEventListener('change', this.onScroll);
@@ -1228,6 +1399,7 @@ class Component extends DCLogic {
       self.syncEco?.(landed, progress);
       var cl = document.getElementById('clients');
       var ct = cl ? cl.getBoundingClientRect().top : 99999;
+      self.syncClientIntro?.(ct);
       var vwN = window.innerWidth || 1440;
       self.setState({ y: y, vh: h, vw: vwN, clTop: ct, menu: vwN < 768 ? self.state.menu : false });
     });
@@ -1248,7 +1420,7 @@ class Component extends DCLogic {
 
     // Фон и стекло отдаляются вместе, шапка появляется независимо.
     const textProgress = this.motion?.matches ? 0 : seg(.6, 1.15);
-    var heroText = 'position: absolute; ' + (M ? 'left: 16px; right: 16px; bottom: 40px;' : 'left: 4vw; bottom: 8vh; max-width: 44vw;') + ' z-index: 2; transform: translateY(' + r(-textProgress * 60) + 'px); opacity: ' + r(1 - textProgress) + ';';
+    var heroText = 'transform: translateY(' + r(-textProgress * 60) + 'px); opacity: ' + r(1 - textProgress) + '; visibility: ' + (textProgress === 1 ? 'hidden' : 'visible') + ';';
     var LH = M ? 32 : 40;
     var k = this.motion?.matches ? 0 : ease(seg(.08, 1.18));
     var gradStyle = 'position: absolute; inset: 0; background: linear-gradient(60deg, rgba(8,8,9,.85) 0%, rgba(8,8,9,.4) 35%, rgba(8,8,9,0) 60%); opacity: ' + r(1 - k) + ';';
@@ -1288,16 +1460,19 @@ class Component extends DCLogic {
     var KEY = ['развиваем', 'контролируем', 'обеспечиваем'];
     var acc = this.props.verbs || 'Медь из херо';
     var caps = acc.indexOf('Капс') === 0, grad = { 'Медь из херо': 'copper', 'Янтарь': 'amber', 'Красный отлив': 'red', 'Красный глубокий': 'red2', 'Металл': 'metal', 'Холодный синий': 'blue' }[acc] || 'copper';
-    // При фоне шириной 200% первая половина даёт градиент карты, вторая зеркально продолжает его при прокрутке.
-    var GR = { copper: '#D45535 0%, #E7713B 25%, #F38B49 50%, #E7713B 75%, #D45535 100%', amber: '#FFFFFF 0%, #FFE3B8 20%, #FFD190 34%, #E6895B 50%, #FFF1DE 72%, #F19E65 100%', red: '#FFFFFF 0%, #F3CFCC 22%, #D9463F 50%, #FFFFFF 72%, #EBA8A3 100%', red2: '#FFFFFF 0%, #EE9C96 20%, #C4161C 50%, #FFFFFF 72%, #E0736D 100%', metal: '#FFFFFF 0%, #C9D0D8 24%, #76828F 50%, #FFFFFF 72%, #B9C1CA 100%', blue: '#FFFFFF 0%, #C4D4F4 22%, #6E93D8 50%, #FFFFFF 72%, #B4C8F0 100%' };
-    var angle = grad === 'copper' ? '90deg' : '100deg';
+    // Остальные варианты акцента по-прежнему следуют за прокруткой.
+    var GR = { amber: '#FFFFFF 0%, #FFE3B8 20%, #FFD190 34%, #E6895B 50%, #FFF1DE 72%, #F19E65 100%', red: '#FFFFFF 0%, #F3CFCC 22%, #D9463F 50%, #FFFFFF 72%, #EBA8A3 100%', red2: '#FFFFFF 0%, #EE9C96 20%, #C4161C 50%, #FFFFFF 72%, #E0736D 100%', metal: '#FFFFFF 0%, #C9D0D8 24%, #76828F 50%, #FFFFFF 72%, #B9C1CA 100%', blue: '#FFFFFF 0%, #C4D4F4 22%, #6E93D8 50%, #FFFFFF 72%, #B4C8F0 100%' };
     var words = parts.map(function (w, i) {
-      var t = clamp(reveal * N * 1.15 - i), key = KEY.indexOf(w.replace(/[^а-яё]/gi, '').toLowerCase()) >= 0;
-      var u = ease(clamp((reveal * N * 1.15 - i) / 3));
+      var t = clamp(reveal * N * 1.15 - i), verbIndex = KEY.indexOf(w.replace(/[^а-яё]/gi, '').toLowerCase()), key = verbIndex >= 0;
       var ks = '';
       if (key && caps) ks += 'text-transform: uppercase; letter-spacing: -.005em; font-weight: 600;';
-      if (key && grad) ks += ' background: linear-gradient(' + angle + ', ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
-      return { text: w, ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.62) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
+      var copper = key && grad === 'copper';
+      if (copper) ks += '--verb-index:' + verbIndex + ';';
+      else if (key && grad) {
+        var u = ease(clamp((reveal * N * 1.15 - i) / 3));
+        ks += ' background: linear-gradient(100deg, ' + GR[grad] + '); background-size: 200% 100%; background-position: ' + r((1 - u) * 100) + '% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;';
+      }
+      return { text: w, cls: copper && reveal > 0 ? 'summary-verb' : '', ks: ks, style: 'opacity: ' + r(0.16 + (key ? 0.84 : 0.62) * t) + ';' + (key ? ' white-space: nowrap;' : '') };
     });
     const stackStyle = 'position: absolute; inset: 0; z-index: 3; visibility: ' + (D > this.cardStarts[0] && D < this.stackEnd ? 'visible' : 'hidden') + ';';
     const summaryOut = ease(seg(this.cardStarts[0] - .05, this.cardStarts[0] + .65));
@@ -1370,6 +1545,7 @@ class Component extends DCLogic {
           logoStyle: 'display: block; width: ' + (item.w || 'clamp(140px, 12vw, 196px)') + '; height: auto; opacity: ' + (on ? 1 : 0.62) + '; transition: opacity .3s;',
           aria: 'Кейс: ' + item.name,
           pick: function (event) {
+            selfC.cancelClientIntro?.();
             var button = event.currentTarget;
             button.focus({ preventScroll: true });
             var top = button.getBoundingClientRect().top;
