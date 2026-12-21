@@ -14,7 +14,7 @@ const { title, newsDate } = Astro.props;
   <style set:html={data.css} />
 </head>
 <body>
-  <BaseLayout page={newsDate ? 'News' : 'Material'} bindings={data.bindings}>
+  <BaseLayout page={newsDate ? 'News' : 'Material'}>
   <main class={newsDate ? "paper news" : "paper"}>
     <article>
       {newsDate ? (
@@ -28,22 +28,6 @@ const { title, newsDate } = Astro.props;
     </article>
   </main>
   </BaseLayout>
-  <script>
-    const toggle = document.querySelector<HTMLButtonElement>('header .mburg');
-    const menu = document.querySelector<HTMLElement>('header sc-if');
-    const icon = toggle?.querySelector('path');
-    function showMenu(open: boolean) {
-      if (!menu || !toggle) return;
-      menu.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      icon?.setAttribute('d', open ? 'M4 4l12 12M16 4 4 16' : 'M3 7h14M3 13h14');
-    }
-    toggle?.addEventListener('click', () => showMenu(!!menu?.hidden));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && menu && !menu.hidden) { showMenu(false); toggle?.focus(); }
-    });
-    matchMedia('(max-width:767px)').addEventListener('change', () => showMenu(false));
-  </script>
 </body>
 </html>
 <style>

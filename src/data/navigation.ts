@@ -8,7 +8,7 @@ interface NavLink {
   label: string;
   href?: string;
   active?: boolean;
-  mobileDisabled?: boolean;
+  dropdown?: boolean;
 }
 
 export const footerLinks: {
@@ -38,36 +38,41 @@ export function navigation(page: Page) {
   const home = page === 'Main';
   const career = page === 'Career';
   const usesHashPlaceholders = career || page === 'Automation' || page === 'Consulting';
-  const jobs = { label: 'Карьера', href: ROUTES.career, active: career, mobileDisabled: true };
+  const jobs = { label: 'Карьера', href: ROUTES.career, active: career };
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
-    { label: 'РТ-Техприёмка', href: home ? '#ecosystem' : ROUTES.home },
-    { label: 'Решения', href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
-    home ? { ...jobs, mobileDisabled: false } : jobs,
-    home ? { ...press, href: '#news' } : press,
+    { label: 'РТ-Техприёмка', href: home ? '#ecosystem' : '/#ecosystem' },
+    { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
+    jobs,
+    { ...press, href: home ? '#news' : '/#news' },
   ];
   const action = {
     label: career ? 'Оставить резюме' : 'Подобрать решение',
     href: career ? '#resume' : page === 'News' ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
   };
-  const solutions: NavLink[] = [
+  const headerSolutions = [
     { label: 'Автоматизация', href: ROUTES.automation },
     { label: 'Цифровизация и AI', href: ROUTES.digital, active: page === 'Digital' },
     { label: 'Консалтинг', href: ROUTES.consulting, active: page === 'Consulting' },
-    { label: 'Контроль качества' },
+    { label: 'Контроль качества', href: home ? '#quality-control' : '/#quality-control' },
     { label: 'Метрологическая служба', href: ROUTES.metrology, active: page === 'Metrology' },
     { label: 'Сертификация', href: ROUTES.quality },
     { label: 'Оборудование «Эталон»', href: ROUTES.etalon },
     { label: 'Снабжение', href: ROUTES.supply },
-    { label: 'Полиграфия', href: page === 'Automation' ? undefined : ROUTES.printing, active: page === 'Printing' },
+    { label: 'Полиграфия', href: ROUTES.printing, active: page === 'Printing' },
   ];
+  // В подвале оставляем прежние заглушки демо-страниц.
+  const solutions: NavLink[] = headerSolutions.map(item =>
+    item.href.endsWith('#quality-control') || (page === 'Automation' && item.href === ROUTES.printing)
+      ? { ...item, href: undefined } : item
+  );
   function link(href?: string, className = '') {
     if (href || usesHashPlaceholders) return { href: href || '#', class: className || undefined };
     return { class: (className + ' placeholder-link').trim(), 'aria-disabled': 'true', title: 'Раздел пока не подготовлен' };
   }
   return {
     header, jobs, press, action, solutions, link,
-    mobileMenu: !usesHashPlaceholders && page !== 'Quality',
+    headerSolutions,
     logoSize: usesHashPlaceholders ? { width: 200, height: 40 } : {},
     phone: usesHashPlaceholders ? 'tel:' + contacts.phone.replace(/[^+0-9]/g, '') : undefined,
     email: usesHashPlaceholders || page === 'Supply' ? 'mailto:' + contacts.email : undefined,

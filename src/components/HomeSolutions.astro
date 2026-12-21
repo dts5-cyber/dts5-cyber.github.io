@@ -2,19 +2,20 @@
 import type { navigation } from '../data/navigation';
 
 interface Props {
-  solutions: ReturnType<typeof navigation>['solutions'];
+  solutions: ReturnType<typeof navigation>['headerSolutions'];
+  active?: boolean;
   mobile?: boolean;
 }
-const { solutions, mobile = false } = Astro.props;
+const { solutions, mobile = false, active = false } = Astro.props;
 const panelId = mobile ? 'solutions-mobile' : 'solutions-desktop';
 const groups = ['Развивать', 'Контролировать', 'Обеспечивать'];
 // Astro Preview использует trailingSlash: 'never'. Для контроля качества пока есть только карточка на главной.
 const directions = solutions.map(({label, href}) => ({
-  label, href: label === 'Контроль качества' && !href ? '#quality-control' : href?.replace(/\/$/, '')
+  label, href: href.replace(/\/$/, '')
 }));
 ---
 <div class:list={['home-solutions', mobile ? 'on-phone' : 'hnl']}>
-  <button class:list={['solutions-toggle', mobile ? 'mml' : 'navlink']} type="button"
+  <button class:list={['solutions-toggle', mobile ? 'mml' : 'navlink', {active}]} type="button"
     aria-expanded="false" aria-controls={panelId}>
     Решения
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -34,10 +35,21 @@ const directions = solutions.map(({label, href}) => ({
 </div>
 
 <script>
-  const header = document.querySelector<HTMLElement>('.home-header');
+  const header = document.querySelector<HTMLElement>('.site-header');
   if (header) {
     const burger = header.querySelector<HTMLButtonElement>('.mburg')!;
     const mobileOpen = () => burger.getAttribute('aria-expanded') === 'true';
+    // На статических страницах нет привязок к runtime.js.
+    if (!burger.hasAttribute('data-bind')) {
+      const menu = header.querySelector<HTMLElement>('sc-if')!;
+      const icon = burger.querySelector('path')!;
+      burger.addEventListener('click', () => {
+        const open = !mobileOpen();
+        menu.hidden = !open;
+        burger.setAttribute('aria-expanded', String(open));
+        icon.setAttribute('d', open ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14');
+      });
+    }
     const menus = Array.from(header.querySelectorAll<HTMLElement>('.home-solutions'), root => {
       const button = root.querySelector('button')!;
       const panel = root.querySelector<HTMLElement>('.solutions-panel')!;
@@ -54,7 +66,8 @@ const directions = solutions.map(({label, href}) => ({
     document.addEventListener('click', event => {
       const target = event.target as Element;
       if (!target.closest('.home-solutions') || target.closest('a')) closeSolutions();
-      if (mobileOpen() && target.closest('.solutions-panel a, .hex')) burger.click();
+      if (mobileOpen() && target.closest('.mmenu a:not([data-bind]), .hex')) burger.click();
+      if (target.closest('.mburg')) closeSolutions();
     });
     document.addEventListener('focusin', event => {
       if (!(event.target as Element).closest('.home-solutions')) closeSolutions();
@@ -71,7 +84,10 @@ const directions = solutions.map(({label, href}) => ({
         burger.focus({preventScroll:true});
       }
     });
-    matchMedia('(max-width: 767px)').addEventListener('change', closeSolutions);
+    matchMedia('(max-width: 767px)').addEventListener('change', () => {
+      closeSolutions();
+      if (mobileOpen() && !burger.hasAttribute('data-bind')) burger.click();
+    });
     // Прокрутка внутри списка не должна запускать переход между сценами.
     header.addEventListener('wheel', event => {
       if ((event.target as Element).closest('.solutions-panel,.mmenu')) event.stopPropagation();
