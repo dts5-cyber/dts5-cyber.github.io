@@ -41,7 +41,7 @@ export function navigation(page: Page) {
   const jobs = { label: 'Карьера', href: ROUTES.career, active: career };
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
-    { label: 'РТ-Техприёмка', href: home ? '#ecosystem' : '/#ecosystem' },
+    { label: 'РТ-Техприёмка', href: ROUTES.home },
     { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
     jobs,
     { ...press, href: home ? '#news' : '/#news' },
