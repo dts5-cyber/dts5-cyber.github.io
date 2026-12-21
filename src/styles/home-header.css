@@ -8,9 +8,8 @@
 .site-header .header-logo { display:block; width:180px; height:40px }
 .site-header .header-logo img { display:block; height:100%; width:auto }
 .site-header .solutions-toggle.navlink.active { text-decoration:underline; text-underline-offset:5px }
-.site-header > sc-if:not([hidden]) { display:contents }
 .site-header:has(.mburg[aria-expanded="true"]) { z-index:101 !important }
-.site-header sc-if[hidden], .site-header .mmenu { display:none }
+.site-header .mmenu, .site-header .mmenu[hidden] { display:none }
 .site-header .hex{display:inline-flex;align-items:stretch;height:40px;vertical-align:middle;border:1px solid #F19E65;border-radius:4px;overflow:hidden;color:#F4F3EF;font-size:15px;font-weight:500;white-space:nowrap}
 .site-header .hex-t{display:flex;align-items:center;max-width:0;opacity:0;padding:0;transition:max-width .45s cubic-bezier(.2,.7,0,1),opacity .3s,padding .45s cubic-bezier(.2,.7,0,1)}
 .site-header .hex-i{display:flex;align-items:center;justify-content:center;width:38px;background:linear-gradient(135deg,#FFD190,#F19E65);color:#0D0D0E}

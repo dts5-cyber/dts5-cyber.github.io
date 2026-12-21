@@ -14,21 +14,15 @@ const { page, nav, bindings = [] } = Astro.props;
 const { header, action, headerSolutions } = nav;
 const home = page === 'Main';
 
-// runtime.js обновляет элементы по data-bind. Ищем идентификаторы по выражениям
-// из макета, чтобы нумерация на разных страницах могла отличаться.
-const boundMenu = bindings.some(b => b.template === '{{menuExp}}');
-function bind(key: string, index = 0) {
-  if (key !== 'headerBg' && !boundMenu) return undefined;
-  const matches = bindings.filter(b => b.template.includes('{{' + key + '}}'));
-  if (!matches[index]) throw new Error(page + ': не найдена привязка ' + key + ' #' + index);
-  return matches[index].id;
-}
+// Только фон главной зависит от положения сцены. Меню работает до загрузки runtime.js.
+const background = home ? bindings.find(b => b.template.includes('{{headerBg}}')) : undefined;
+if (home && !background) throw new Error('Не найдена привязка headerBg');
 const fixed = 'position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 84px; padding: 0 4vw; display: flex; align-items: center; justify-content: space-between; background: transparent; transition: background .3s;';
 const sticky = 'position: sticky; top: 0; z-index: 50; height: 84px; padding: 0 4vw; display: flex; align-items: center; justify-content: space-between; background: rgba(13,13,14,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid #1E1E20;';
 const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8" /></svg>';
 ---
 <style set:html={headerStyles} />
-<header class:list={['site-header', { 'home-header': home }]} data-bind={home ? bind('headerBg') : undefined} style={home ? fixed : sticky}>
+<header class:list={['site-header', { 'home-header': home }]} data-bind={background?.id} style={home ? fixed : sticky}>
   <a href={ROUTES.home} class="header-logo" aria-label="Ростех Техприёмка, на главную">
     <img src="/assets/logo_white.png" alt="Ростех Техприёмка" />
   </a>
@@ -41,23 +35,21 @@ const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18
     <span style="margin-left: -8px;">
       <a href={action.href} class="hex" aria-label={action.label}><span class="hex-t">{action.label}</span><span class="hex-i" aria-hidden="true" set:html={arrow} /></a>
     </span>
-    <button data-bind={bind('menuExp')} type="button" class="mburg" aria-label="Меню" aria-expanded="false" aria-controls="site-menu">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path data-bind={bind('burgPath')} d="M3 7h14M3 13h14" /></svg>
+    <button type="button" class="mburg" aria-label="Меню" aria-expanded="false" aria-controls="site-menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h14M3 13h14" /></svg>
     </button>
   </nav>
-  <sc-if hidden="" data-bind={bind('menuOpen')}>
-    <nav id="site-menu" class="mmenu" aria-label="Мобильное меню">
-      {header.map((item, i) => item.dropdown ? (
-        <HomeSolutions solutions={headerSolutions} mobile />
-      ) : (
-        <a data-bind={bind('closeMenu', i)} href={item.href} class="mml">{item.label}<span aria-hidden="true">→</span></a>
-      ))}
-      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 28px;">
-        <span class="cap">Телефон</span>
-        <a href={'tel:' + contacts.phone.replace(/[^+0-9]/g, '')} style="font-size: 22px; font-weight: 500;">{contacts.phone}</a>
-      </div>
-      <a data-bind={bind('closeMenu', header.length)} href={action.href} class={home ? 'ctaA' : 'btnF'}
-        style={'margin-top: auto; justify-content: center;' + (home ? ' background: #F4F3EF; color: #0D0D0E; border-color: #F4F3EF;' : '')}>{action.label}<span aria-hidden="true">→</span></a>
-    </nav>
-  </sc-if>
+  <nav hidden id="site-menu" class="mmenu" aria-label="Мобильное меню">
+    {header.map(item => item.dropdown ? (
+      <HomeSolutions solutions={headerSolutions} mobile />
+    ) : (
+      <a href={item.href} class="mml">{item.label}<span aria-hidden="true">→</span></a>
+    ))}
+    <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 28px;">
+      <span class="cap">Телефон</span>
+      <a href={'tel:' + contacts.phone.replace(/[^+0-9]/g, '')} style="font-size: 22px; font-weight: 500;">{contacts.phone}</a>
+    </div>
+    <a href={action.href} class={home ? 'ctaA' : 'btnF'}
+      style={'margin-top: auto; justify-content: center;' + (home ? ' background: #F4F3EF; color: #0D0D0E; border-color: #F4F3EF;' : '')}>{action.label}<span aria-hidden="true">→</span></a>
+  </nav>
 </header>

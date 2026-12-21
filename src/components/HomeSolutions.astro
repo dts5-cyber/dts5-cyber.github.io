@@ -39,17 +39,15 @@ const directions = solutions.map(({label, href}) => ({
   if (header) {
     const burger = header.querySelector<HTMLButtonElement>('.mburg')!;
     const mobileOpen = () => burger.getAttribute('aria-expanded') === 'true';
-    // На статических страницах нет привязок к runtime.js.
-    if (!burger.hasAttribute('data-bind')) {
-      const menu = header.querySelector<HTMLElement>('sc-if')!;
-      const icon = burger.querySelector('path')!;
-      burger.addEventListener('click', () => {
-        const open = !mobileOpen();
-        menu.hidden = !open;
-        burger.setAttribute('aria-expanded', String(open));
-        icon.setAttribute('d', open ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14');
-      });
+    const mobileMenu = header.querySelector<HTMLElement>('#site-menu')!;
+    const icon = burger.querySelector('path')!;
+    function setMobile(open: boolean) {
+      closeSolutions();
+      mobileMenu.hidden = !open;
+      burger.setAttribute('aria-expanded', String(open));
+      icon.setAttribute('d', open ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14');
     }
+    burger.addEventListener('click', () => setMobile(!mobileOpen()));
     const menus = Array.from(header.querySelectorAll<HTMLElement>('.home-solutions'), root => {
       const button = root.querySelector('button')!;
       const panel = root.querySelector<HTMLElement>('.solutions-panel')!;
@@ -66,12 +64,11 @@ const directions = solutions.map(({label, href}) => ({
     document.addEventListener('click', event => {
       const target = event.target as Element;
       if (!target.closest('.home-solutions') || target.closest('a')) closeSolutions();
-      if (mobileOpen() && target.closest('.mmenu a:not([data-bind]), .hex')) burger.click();
-      if (target.closest('.mburg')) closeSolutions();
+      if (mobileOpen() && target.closest('a')) setMobile(false);
     });
     document.addEventListener('focusin', event => {
       if (!(event.target as Element).closest('.home-solutions')) closeSolutions();
-      if (mobileOpen() && !header.contains(event.target as Node)) burger.click();
+      if (mobileOpen() && !header.contains(event.target as Node)) setMobile(false);
     });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -80,15 +77,16 @@ const directions = solutions.map(({label, href}) => ({
         open.setOpen(false);
         open.button.focus({preventScroll:true});
       } else if (mobileOpen()) {
-        burger.click();
+        setMobile(false);
         burger.focus({preventScroll:true});
       }
     });
-    matchMedia('(max-width: 767px)').addEventListener('change', () => {
-      closeSolutions();
-      if (mobileOpen() && !burger.hasAttribute('data-bind')) burger.click();
-    });
+    matchMedia('(max-width: 767px)').addEventListener('change', () => setMobile(false));
     // Прокрутка внутри списка не должна запускать переход между сценами.
+    mobileMenu.addEventListener('touchmove', event => event.stopPropagation(), {passive:true});
+    mobileMenu.addEventListener('keydown', event => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(event.key)) event.stopPropagation();
+    });
     header.addEventListener('wheel', event => {
       if ((event.target as Element).closest('.solutions-panel,.mmenu')) event.stopPropagation();
     }, {passive:true});
