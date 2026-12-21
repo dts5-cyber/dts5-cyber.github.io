@@ -362,9 +362,9 @@ class Component extends PageLogic {
       if (cursor && cursor.x !== previous?.x) {
         const half = reach * .5;
         hoverGradient = ctx.createLinearGradient(cursor.x - half, 0, cursor.x + half, 0);
-        hoverGradient.addColorStop(0, '#D45535');
-        hoverGradient.addColorStop(.5, '#E7713B');
-        hoverGradient.addColorStop(1, '#F38B49');
+        hoverGradient.addColorStop(0, '#FFF1E2');
+        hoverGradient.addColorStop(.5, '#FFD190');
+        hoverGradient.addColorStop(1, '#F19E65');
       }
       // Ближайшая точка на пути мыши между кадрами, чтобы быстрый взмах не оставлял пропусков.
       const from = previous || cursor;

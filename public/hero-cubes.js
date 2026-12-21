@@ -7,10 +7,10 @@ const outlines = [
   'M929 353 Q929 325 955 325 L1131 326 Q1162 327 1162 357 L1161 518 Q1160 549 1135 548 L951 546 Q927 546 928 521Z',
   'M927 582 Q927 550 953 549 L1135 551 Q1152 551 1163 582 L1160 750 Q1159 779 1133 777 L951 775 Q927 774 927 747Z'
 ];
-const centers = [[553,199],[800,201],[1046,203],[799,433],[1045,436],[1044,663]];
+const centers = [[552,199],[800,201],[1046,203],[799,433],[1045,436],[1044,663]];
 // Соседи, ось контакта, положение грани и зазор в первом кадре.
 const seams = [
-  [0,1,0,675,7], [1,2,0,917,13], [3,4,0,916,13],
+  [0,1,0,669,13], [1,2,0,917,13], [3,4,0,916,13],
   [1,3,1,314,9], [2,4,1,316,9], [4,5,1,547,3]
 ];
 // Координаты ячеек знака .eco-mark в его viewBox 45 × 45.
@@ -25,8 +25,7 @@ const surface = (w,h) => {
   return canvas.getContext('2d');
 };
 
-// Закрываем только узкие участки, которые открываются за сдвинутыми гранями.
-// Цвет под ними продолжаем от ближайших пикселей фона один раз при загрузке.
+// Восстанавливаем фон за стеклом от ближайших пикселей один раз при загрузке.
 function makeBackdrop(photo, shapes) {
   const {naturalWidth:w,naturalHeight:h} = photo;
   const back = surface(w,h);
@@ -38,6 +37,20 @@ function makeBackdrop(photo, shapes) {
   back.stroke(mask);
   back.fill(mask);
   back.globalCompositeOperation = 'destination-over';
+  // За нижним кубиком продолжаем освещённый пол вдоль линии горизонта.
+  // Берём соседний участок кадра, слегка наклоняя его к правому источнику света.
+  const floor=surface(242,236);
+  floor.setTransform(1,.07,0,1,0,0);
+  floor.drawImage(photo,732,544,186,236,0,0,242,236);
+  floor.resetTransform();
+  // Сводим края с фоном, чтобы при движении стекла не открывался стык.
+  const fade=floor.createRadialGradient(121,110,68,121,110,116);
+  fade.addColorStop(0,'#000');
+  fade.addColorStop(1,'transparent');
+  floor.globalCompositeOperation='destination-in';
+  floor.fillStyle=fade;
+  floor.fillRect(0,0,242,236);
+  back.drawImage(floor.canvas,924,550);
   // Расширяем фон от чистых краёв к центру маски. Полупрозрачные
   // пиксели каждого масштаба плавно смешиваются со следующим слоем.
   for (let step=4;step<=64;step*=2) {
@@ -56,15 +69,31 @@ function makeCube(photo,shape,i) {
   const tile=surface(256,248);
   tile.translate(128-x,124-y);
   tile.clip(shape);
-  tile.drawImage(photo,0,0);
+  if (i===0) {
+    // Лицевая и правая грани сходятся на медном ребре. Убираем лишнюю
+    // глубину боковины, сохраняя высоту и блики лицевой грани.
+    tile.drawImage(photo,431,85,215,227,434,85,220,227);
+    tile.drawImage(photo,646,85,29,227,654,85,15,227);
+  } else {
+    tile.drawImage(photo,0,0);
+  }
   // Стекло ловит свет сильнее на светлых фасках, чем в тёмном центре.
   const mask=surface(256,248);
   const pixels=tile.getImageData(0,0,256,248);
+  const highlights=mask.createImageData(pixels);
   const data=pixels.data;
   for (let j=0;j<data.length;j+=4) {
-    data[j+3]*=clamp((data[j]*.7+data[j+1]*.3-16)/112,0,1);
+    const light=clamp((data[j]*.7+data[j+1]*.3-16)/112,0,1);
+    highlights.data[j+3]=data[j+3]*light;
+    // Просвет в центре грани плавно сходит на нет у фасок и ярких отражений.
+    const pixel=j/4;
+    const px=Math.abs(pixel%pixels.width-128);
+    const py=Math.abs(Math.floor(pixel/pixels.width)-124);
+    const face=smooth(clamp(Math.min(108-px,102-py)/22,0,1));
+    data[j+3]*=1-.38*face*(1-light);
   }
-  mask.putImageData(pixels,0,0);
+  tile.putImageData(pixels,0,0);
+  mask.putImageData(highlights,0,0);
   return {image:tile.canvas, mask:mask.canvas, center:[x,y], offset:[0,0], speed:[0,0]};
 }
 
@@ -244,8 +273,10 @@ export async function mountHero(photo,landing) {
   layer.className = 'hero-cubes';
   layer.setAttribute('aria-hidden','true');
   const paths = outlines.map(s=>new Path2D(s));
-  const cubes = paths.map((path,i)=>makeCube(photo,path,i));
   const background = makeBackdrop(photo,paths);
+  // Фон очищаем по исходному силуэту, для стекла и указателя берём новый.
+  paths[0]=new Path2D('M434 113 Q434 92 457 89 L497 85 H640 Q669 85 669 116 V282 Q669 312 642 312 H460 Q434 312 434 286Z');
+  const cubes = paths.map((path,i)=>makeCube(photo,path,i));
   const drawCubes = makeLighting(background);
   // При отдалении видна вся площадка за стеклом. Размываем её один раз,
   // чтобы под кубиками не оставалось прямоугольных следов исходного кадра.
@@ -445,9 +476,15 @@ export async function mountHero(photo,landing) {
     frame=requestAnimationFrame(draw);
   }
 
+  function renderStill() {
+    // При уменьшенном движении заменяем на постере только левый кубик.
+    ctx.drawImage(photo,0,0);
+    ctx.drawImage(background,428,82,250,234,428,82,250,234);
+    const left=cubes[0];
+    ctx.drawImage(left.image,left.center[0]-128,left.center[1]-124);
+  }
   function sync() {
     const active=!document.hidden && !reduce.matches && scrollY<innerHeight*landing;
-    opening.classList.toggle('live',!reduce.matches);
     if (scrollY>1) leave();
     if (active && !frame) {
       last=performance.now();
@@ -466,8 +503,13 @@ export async function mountHero(photo,landing) {
   window.addEventListener('scroll',sync,{passive:true});
   window.addEventListener('pageshow',sync);
   document.addEventListener('visibilitychange',sync);
-  reduce.addEventListener('change',sync);
-  sync();
+  function syncMotion() {
+    sync();
+    if (reduce.matches) renderStill();
+    opening.classList.add('live');
+  }
+  reduce.addEventListener('change',syncMotion);
+  syncMotion();
   return () => {
     layout.disconnect();
     cancelAnimationFrame(frame);
@@ -478,6 +520,7 @@ export async function mountHero(photo,landing) {
     window.removeEventListener('scroll',sync);
     window.removeEventListener('pageshow',sync);
     document.removeEventListener('visibilitychange',sync);
-    reduce.removeEventListener('change',sync);
+    reduce.removeEventListener('change',syncMotion);
+    opening.classList.remove('live');
   };
 }

@@ -47,7 +47,7 @@ a{color:#F4F3EF;text-decoration:none}a:hover{text-decoration:underline;text-unde
 .client-case[aria-hidden="true"][data-above="true"]{transition:none}
 .client-case button{flex-shrink:0}
 .client-logo{min-width:0;padding:0;border:0;background:transparent}
-.client-logo::after{content:"";position:absolute;bottom:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,#d45535,#e7713b,#f38b49);transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.7,0,1)}
+.client-logo::after{content:"";position:absolute;bottom:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,#FFD190,#F19E65);transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.7,0,1)}
 .client-logo[aria-expanded="true"]::after,.client-logo.preview-line::after{transform:scaleX(1)}
 .client-logo.preview-line::after{transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,0,1)}
 .client-logo img{max-width:78%}
@@ -234,9 +234,11 @@ html:has(#directions:target){scroll-behavior:auto}
 .eco{box-sizing:border-box;height:100vh;height:100dvh;display:grid;grid-template-rows:21vh minmax(0,1fr);padding:84px 4vw 5vh;color:#f4f3ef;clip-path:inset(0)}
 .eco-top{display:flex;align-items:center;justify-content:center;text-align:center}
 .eco-title{font-size:min(4.24vw,6.8vh);font-weight:400;line-height:1.08;letter-spacing:-.032em;margin:0}
+:root{--gold-text:linear-gradient(100deg,#FFF1E2 0%,#FFD190 32%,#F19E65 66%,#B05A33 100%)}
 @media (forced-colors:none){
+ .eco-facts strong{--accent-fill:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%)}
  .eco-facts strong,.summary-verb{
-  background:linear-gradient(90deg,#D45535,#E7713B,#F38B49);
+  background:var(--accent-fill,var(--gold-text));
   -webkit-background-clip:text;background-clip:text;color:transparent
  }
 }
@@ -300,7 +302,7 @@ html:has(#directions:target){scroll-behavior:auto}
  .eco-map.in #eco-copper stop{animation:eco-ignite var(--pair) linear infinite var(--play,paused)}
  .eco-trace,.eco-spark,.eco-node,.eco-ring,.eco-light{animation-play-state:var(--play,paused)}
 }
-/* Белый слой уходит вправо, открывая медный градиент по одной фразе. */
+/* Белый слой уходит вправо, открывая золотой градиент по одной фразе. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none){
  .eco.entering,.summary-copy{--phrase-time:.8s}
  .eco.entering{
@@ -314,7 +316,7 @@ html:has(#directions:target){scroll-behavior:auto}
  @keyframes eco-tint{from{color:#f4f3ef}to{color:transparent}}
  .eco.entering .eco-title.in .eco-accent,.summary-verb,#clients .client-intro,#contact .contact-enter .contact-accent{
   background:linear-gradient(90deg,transparent 48%,#f4f3ef 52%) 0 0/210% 100%,
-             linear-gradient(90deg,#D45535,#E7713B,#F38B49);
+             var(--gold-text);
   -webkit-background-clip:text;background-clip:text;color:transparent;
  }
  .summary-verb{
@@ -564,9 +566,9 @@ html:has(#directions:target){scroll-behavior:auto}
 <svg class="eco-mark" viewBox="0 0 45 45" fill="currentColor">
 <defs>
 <linearGradient id="eco-copper">
-<stop offset="0" stop-color="currentColor" style="--copper-stop:#D45535"/>
-<stop offset=".5" stop-color="currentColor" style="--copper-stop:#E7713B"/>
-<stop offset="1" stop-color="currentColor" style="--copper-stop:#F38B49"/>
+<stop offset="0" stop-color="currentColor" style="--copper-stop:#FFF1E2"/>
+<stop offset=".5" stop-color="currentColor" style="--copper-stop:#FFD190"/>
+<stop offset="1" stop-color="currentColor" style="--copper-stop:#F19E65"/>
 </linearGradient>
 <!-- У горизонтального пути нулевая высота, поэтому градиент задан в координатах линий. -->
 <linearGradient id="eco-copper-line" href="#eco-copper" gradientUnits="userSpaceOnUse" x1="185" x2="425"/>
@@ -1176,9 +1178,9 @@ class Component extends DCLogic {
       if (cursor && cursor.x !== previous?.x) {
         const half = reach * .5;
         hoverGradient = ctx.createLinearGradient(cursor.x - half, 0, cursor.x + half, 0);
-        hoverGradient.addColorStop(0, '#D45535');
-        hoverGradient.addColorStop(.5, '#E7713B');
-        hoverGradient.addColorStop(1, '#F38B49');
+        hoverGradient.addColorStop(0, '#FFF1E2');
+        hoverGradient.addColorStop(.5, '#FFD190');
+        hoverGradient.addColorStop(1, '#F19E65');
       }
       // Ближайшая точка на пути мыши между кадрами, чтобы быстрый взмах не оставлял пропусков.
       const from = previous || cursor;
