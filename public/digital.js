@@ -36,64 +36,150 @@ class Component extends PageLogic {
     this.autoInit();
     this.onScroll();
   }
-  // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до преимуществ
+  // Первый проход вниз: один жест доводит переход до следующего экрана.
   autoInit() {
-    var self = this;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var busy = false, ty0 = null, played = false;
-    function target() {
-      var ab = document.getElementById('abSceneSec'); if (!ab) return 0;
-      var top = ab.getBoundingClientRect().top + window.scrollY;
-      if (window.innerWidth <= 1100 || window.innerHeight <= 670) return Math.max(0, top);
-      return Math.max(0, top + ab.offsetHeight * 0.2);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const events = new AbortController(), { signal } = events;
+    const passive = { signal, passive: true };
+    const ids = ['hero','advantages','services','imp','company','cases','faq','contact','xsell'];
+    const blocks = ids.map(id => document.getElementById(id));
+    const footer = document.querySelector('footer');
+    if (!footer || blocks.some(el => !el)) return;
+    const products = document.getElementById('services'), scene = document.getElementById('abSceneSec');
+    const nodes = [...blocks,footer];
+    const durations = [0,2150,1570,1850,1650,1920,2040,1860,1540];
+    const ease = t => (1-Math.cos(Math.PI*t))/2;
+    const go = top => window.scrollTo({top,behavior:'instant'});
+    let first = 0, frame = 0, touch, lastWheel = -Infinity, inertia = false;
+    const cancel = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      inertia = false;
+    };
+    this.onAutoStop = cancel;
+    function unavailable(e) {
+      return reduced.matches || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+        e.target.closest?.('textarea,select,[contenteditable=true],dialog') ||
+        document.querySelector('dialog[open],#site-menu:not([hidden])');
     }
-    function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
-    function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
-    function run() {
-      var y0 = window.scrollY, d = target() - y0;
-      if (d < 40) return false;
-      var dur = Math.max(1750, Math.min(2300, d * .72)), t0 = performance.now();
-      played = busy = true;
-      function step(t) {
-        if (!busy) return;
-        var k = Math.min(1, (t - t0) / dur);
-        go(y0 + d * ease(k));
-        if (k < 1) self.autoRaf = requestAnimationFrame(step); else busy = false;
+
+    // Начало четвёртого экрана во время полёта частиц сдвинуто через CSS.
+    // Нижний край каталога при этом остаётся на месте.
+    function stops() {
+      const y = scrollY, h = innerHeight;
+      return nodes.map((el,i) => {
+        if (!i) return 0;
+        if (el === footer) return Math.min(document.documentElement.scrollHeight-h,
+          Math.round(y+footer.getBoundingClientRect().top-(innerWidth<768?64:84)));
+        if (ids[i]==='imp') return Math.ceil(y+products.getBoundingClientRect().bottom);
+        const margin = parseFloat(getComputedStyle(el).scrollMarginTop)||0;
+        return Math.ceil(y+el.getBoundingClientRect().top-margin);
+      });
+    }
+    function current(positions) {
+      return positions.findLastIndex(top => top<=scrollY+5);
+    }
+    // Длинные списки и раскрытые ответы прокручиваются свободно до последней части.
+    function canLeave(i,h) {
+      const block = blocks[i];
+      const content = {
+        imp:'.roll-steps',company:'.coCard',cases:'.bnGrid',
+        faq:':scope > div',contact:'form',xsell:':scope > div:last-child'
+      }[ids[i]];
+      if (!content) return true;
+      const bottom = (block.querySelector(content)||block).getBoundingClientRect().bottom;
+      return bottom <= h*(innerWidth<1101 ? 1.06 : 1.27);
+    }
+    const run = () => {
+      if (first>=blocks.length) return false;
+      const positions = stops(), i = current(positions);
+      first = Math.max(first,i);
+      if (i<first || i<0 || i>=blocks.length) return false;
+      const h = innerHeight, y = scrollY, end = positions[i+1];
+      if (i===0 && (this.heroCompact || y>40)) return false;
+      if (i>0 && h<=590) return false; // При такой высоте каталог показан статичной сеткой.
+      if (end-y<8 || !canLeave(i,h)) return false;
+      const start = performance.now();
+      let from = y, lead = 0, hold = 0;
+      // Пропускаем неподвижную часть закреплённого полукруга.
+      if (ids[i]==='advantages' && getComputedStyle(scene.querySelector('.frPin')).position==='sticky') {
+        from = Math.max(y,y+scene.getBoundingClientRect().bottom-h);
       }
-      self.autoRaf = requestAnimationFrame(step);
+      if (ids[i]==='services') {
+        // Один вертикальный жест сначала показывает оставшиеся продукты.
+        // После горизонтального свайпа продолжаем с текущей карточки.
+        from = Math.max(y,end-h);
+        if (from-y>2) {
+          lead = Math.max(480,Math.min(1660,(from-y)/h*370));
+          hold = 240;
+        }
+      }
+      const duration = durations[i] || Math.max(1750,Math.min(2300,(end-y)*.72));
+      first = i+1;
+      const step = now => {
+        const elapsed = Math.max(0,now-start);
+        const p = Math.min(1,Math.max(0,(elapsed-lead-hold)/duration));
+        if (elapsed<lead) go(y+(from-y)*ease(elapsed/lead));
+        else go(from+(end-from)*ease(p));
+        frame = p<1 ? requestAnimationFrame(step) : 0;
+      };
+      frame = requestAnimationFrame(step);
       return true;
-    }
-    function armed() { return !played && !self.heroCompact && window.scrollY < 40; }
-    function typing(e) { return /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || ''); }
-    var KEYS = [' ', 'PageDown', 'ArrowDown', 'PageUp', 'ArrowUp', 'Home', 'End'];
-    this.onAutoWheel = function (e) {
-      if (busy && e.deltaY < 0) { busy=false; return; }
-      if (busy) { e.preventDefault(); return; }
-      if (e.deltaY > 0 && armed() && run()) e.preventDefault();
     };
-    this.onAutoTS = function (e) { ty0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
-    this.onAutoTM = function (e) {
-      if (busy && ty0!=null && e.touches[0].clientY > ty0+8) { busy=false; return; }
-      if (busy) { e.preventDefault(); return; }
-      if (ty0 != null && e.touches && e.touches[0] && ty0 - e.touches[0].clientY > 8 && armed() && run()) e.preventDefault();
+    const wheel = e => {
+      if (unavailable(e) || !e.cancelable) return;
+      if (Math.abs(e.deltaX)>Math.abs(e.deltaY) || e.shiftKey) { cancel(); return; }
+      if (e.deltaY<0) { cancel(); return; }
+      if (!e.deltaY) return;
+      const now = performance.now();
+      // Остаточная инерция трекпада не должна запустить следующий переход.
+      const tail = inertia && now-lastWheel<145;
+      lastWheel = now;
+      inertia = !!frame || tail || run();
+      if (inertia) e.preventDefault();
     };
-    this.onAutoKey = function (e) {
-      if (typing(e)) return;
-      if (busy) { if (['Escape','ArrowUp','PageUp','Home'].includes(e.key) || (e.shiftKey && e.key===' ')) busy = false; else if (KEYS.indexOf(e.key) >= 0) e.preventDefault(); return; }
-      if ((e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') && !e.shiftKey && armed() && run()) e.preventDefault();
-    };
-    this.onAutoStop = function () { busy = false; };
-    window.addEventListener('wheel', this.onAutoWheel, { passive: false });
-    window.addEventListener('touchstart', this.onAutoTS, { passive: true });
-    window.addEventListener('touchmove', this.onAutoTM, { passive: false });
-    window.addEventListener('keydown', this.onAutoKey);
-    window.addEventListener('mousedown', this.onAutoStop);
+    window.addEventListener('wheel',wheel,{signal,passive:false});
+    window.addEventListener('touchstart',e=>{
+      const point = e.touches[0];
+      touch = e.touches.length===1 && !unavailable(e)
+        ? {x:point.clientX,y:point.clientY,handled:false} : null;
+      if (!touch) cancel();
+    },passive);
+    window.addEventListener('touchmove',e=>{
+      if (!touch || !e.cancelable || e.touches.length!==1) return;
+      if (touch.handled) { e.preventDefault(); return; }
+      const dx = touch.x-e.touches[0].clientX, dy = touch.y-e.touches[0].clientY;
+      if (Math.max(Math.abs(dx),Math.abs(dy))<8) return;
+      if (dy<Math.abs(dx)) { touch=null; cancel(); return; }
+      if (frame || run()) { touch.handled=true; e.preventDefault(); }
+      else touch=null;
+    },{signal,passive:false});
+    window.addEventListener('keydown',e=>{
+      if (['Escape','ArrowUp','PageUp','Home','End','Tab'].includes(e.key) || e.shiftKey) {
+        cancel(); return;
+      }
+      if (![' ','PageDown','ArrowDown'].includes(e.key) || unavailable(e) ||
+          e.target.closest?.('input,button,a,[role=button]')) return;
+      if (frame || (!e.repeat && run())) e.preventDefault();
+    },{signal});
+    window.addEventListener('scrollend',()=>{
+      if (!frame && !reduced.matches && first<blocks.length) first=Math.max(first,current(stops()));
+    },passive);
+    for (const type of ['mousedown','hashchange','pagehide']) window.addEventListener(type,cancel,passive);
+    let width = innerWidth;
+    window.addEventListener('resize',()=>{
+      // На телефоне скрытие адресной строки тоже вызывает resize.
+      if (innerWidth!==width || !matchMedia('(pointer:coarse)').matches) cancel();
+      width=innerWidth;
+    },passive);
+    reduced.addEventListener('change',cancel,{signal});
+    this.stopAuto = () => { cancel(); events.abort(); };
   }
   componentWillUnmount() {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
-    if (this.autoRaf) cancelAnimationFrame(this.autoRaf);
+    this.stopAuto?.();
     if (this.fxRaf) cancelAnimationFrame(this.fxRaf);
     if (this.bnRaf) cancelAnimationFrame(this.bnRaf);
     if (this.impRaf) cancelAnimationFrame(this.impRaf);
@@ -111,13 +197,6 @@ class Component extends PageLogic {
     if (this.hxRaf) cancelAnimationFrame(this.hxRaf);
     this.stopHxDrag?.();
     if (this.fxMove) { window.removeEventListener('pointermove', this.fxMove); window.removeEventListener('pointerleave', this.fxLeave); }
-    if (this.onAutoWheel) {
-      window.removeEventListener('wheel', this.onAutoWheel);
-      window.removeEventListener('touchstart', this.onAutoTS);
-      window.removeEventListener('touchmove', this.onAutoTM);
-      window.removeEventListener('keydown', this.onAutoKey);
-      window.removeEventListener('mousedown', this.onAutoStop);
-    }
   }
   onScroll() {
     if (this.raf) return;
@@ -162,10 +241,11 @@ class Component extends PageLogic {
       if (Math.abs(hp - self.state.hp) > 0.0005 || Math.abs(sp - (self.state.sp || 0)) > 0.0005 || Math.abs(mp - (self.state.mp || 0)) > 0.002) self.setState({ hp: hp, sp: sp, mp: mp });
     });
   }
-  // ===== «Ядро»: облако медных частиц, при наведении собирается в X; на скролле — пролёт сквозь облако =====
+  // ===== «Ядро»: из сферы через центр экрана в дугу преимуществ =====
   fxInit() {
     var cv = document.getElementById('fxCv'); if (!cv) return;
     var actions = document.querySelector('#hero .svC1 > div.up');
+    const destination = document.getElementById('advantages');
     var gl = null;
     try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
     if (!gl) { this.setState({ fxFail: true }); return; }
@@ -176,7 +256,7 @@ class Component extends PageLogic {
       'attribute vec4 aProduct; uniform float uTransfer;',
       'uniform float uT, uFly, uIntro, uCamZ, uScale, uTan, uAsp, uH, uDpr, uMouseOn, uStarA, uRotY, uRotX;',
       'uniform vec2 uOff, uM0, uM1, uM2;',
-      'uniform float uRelease, uTravel;',
+      'uniform float uRelease, uTravel, uPass;',
       'uniform float uScatter;',
       'uniform vec4 uOrbit; uniform vec2 uActive;',
       'varying vec3 vC; varying float vA;',
@@ -184,7 +264,7 @@ class Component extends PageLogic {
       'vec3 rX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z); }',
       'void main(){',
       '  float rnd = aR.x, ph = rnd * 6.2831; bool core = aR.w < 0.5;',
-      '  bool scatter = aR.w < -0.5 && uRelease > 0.0;',
+      '  bool scatter = uRelease > 0.0 && (aR.w < -0.5 || (uPass > 0.0 && core));',
       '  vec3 p = vec3(0.0); float height = 0.0; float shade = 1.0; float a = 1.0;',
       '  if (core && (!scatter || uRelease < 1.0)) {',
       '    float t = uT * 0.72;',
@@ -211,7 +291,7 @@ class Component extends PageLogic {
       '    p = aA; a = uStarA * (0.85 + 0.35 * sin(uT * 2.0 + ph * 7.0));',
       '  }',
       '  vec3 v = vec3(p.x, p.y, p.z - uCamZ); float z = -v.z;',
-      // После пролёта те же частицы продолжают плавно двигаться за карточками.
+      // Точки оболочки сохраняют глубину и расходятся по дуге из общего потока.
       '  if (scatter) {',
       '    float depth = (aR.y-.9)/1.15;',
       '    float gate = smoothstep(0.0,.86,uRelease-.14*depth);',
@@ -225,8 +305,31 @@ class Component extends PageLogic {
       '    vC = mix(vec3(.81,.88,1.0),vec3(1.,.53,.23),warm);',
       '    float light = (.28+.60*depth*depth)*(.86+.14*sin(ph*16.+uT*2.));',
       '    vA = mix(a*shade,light,gate)*(1.0-.18*uScatter);',
+      '    float theta=atan(aD.y,aD.x)+.038*uT+.018*sin(ph+uT*.52);',
+      '    if(uPass>0. && uPass<1.){',
+      '      float t=uPass+.08*(.5-depth);',
+      '      float pull=smoothstep(.09,.48,t);',
+      // Продольная координата потока связана с углом на будущей дуге.
+      '      float along=.66*asin(.997*sin(theta));',
+      '      float edge=smoothstep(.55,1.,abs(along));',
+      '      float x=.68*along+1.36*(.5-uPass)+.127*edge*aA.z;',
+      '      float twist=4.8*x+uT*.54+2.3*t;',
+      '      float width=(.048+.18*abs(x))*(1.-.48*uOrbit.w)*(1.-.65*edge);',
+      '      float y=.145*sin(4.6*x)+width*(cos(twist)*aA.y+sin(twist)*aA.z);',
+      '      y+=.021*aD.z*depth+.022*sin(twist*2.+aA.y*3.);',
+      '      vec2 stream=vec2(x,y*min(1.,uAsp*1.45));',
+      '      gl_Position.xy=mix(origin,stream,pull);',
+      '      float warmth=smoothstep(-.06,.06,height);',
+      '      vec3 start=mix(vec3(.93,.95,1.),vec3(1.,.62,.396),warmth);',
+      '      vec3 silk=mix(vec3(.66,.77,.95),vec3(1.,.52,.23),smoothstep(-.4,.4,aA.y));',
+      '      float gleam=exp(-18.*x*x);',
+      '      vC=mix(start*shade,mix(silk,vec3(1.,.88,.69),.42*gleam),pull);',
+      '      gl_PointSize=uDpr*mix(aR.y*uH*.0066/max(z,1.25),1.9+2.1*depth*depth,pull);',
+      '      vA=mix(a*(.55+.45*shade),(.25+.43*depth*depth)*(1.+.26*gleam),pull);',
+      '      vA*=1.-.87*edge;',
+      '      if(aR.w>-.5) vA*=1.-smoothstep(.12,.48,t);',
+      '    }',
       '    if(uOrbit.w>0.0){',
-      '      float theta=atan(aD.y,aD.x)+.038*uT+.018*sin(ph+uT*.52);',
       '      float ribbon=aR.z*6.283185;',
       '      float wave=theta*3.-uT*.34;',
       '      float strand=.065*sin(wave+ribbon)+.027*cos(5.*theta+ribbon*2.+uT*.26);',
@@ -261,6 +364,9 @@ class Component extends PageLogic {
       '        bright=.14*depth;',
       '      }',
       '      gl_Position.xy=mix(gl_Position.xy,ring,k);',
+      '      float roll=uPass>0.?k*(1.-k):0.;',
+      '      gl_Position.x+=roll*dir.x*(uAsp<.8?1.72:.42);',
+      '      bright+=roll*.92;',
       '      gl_PointSize=mix(gl_PointSize,uDpr*(1.94+1.78*depth*depth+.42*focus),k);',
       '      vA=mix(vA,bright,k);',
       '      vC=mix(vC,tint,k);',
@@ -357,7 +463,7 @@ class Component extends PageLogic {
       gl.bindBuffer(gl.ARRAY_BUFFER,destinations);
       gl.bufferSubData(gl.ARRAY_BUFFER,0,points);
     };
-    var U = {}; ['uTransfer', 'uT', 'uFly', 'uIntro', 'uCamZ', 'uScale', 'uTan', 'uAsp', 'uH', 'uDpr', 'uMouseOn', 'uStarA', 'uRotY', 'uRotX', 'uOff', 'uM0', 'uM1', 'uM2', 'uRelease', 'uTravel', 'uScatter', 'uOrbit', 'uActive'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var U = {}; ['uTransfer', 'uT', 'uFly', 'uIntro', 'uCamZ', 'uScale', 'uTan', 'uAsp', 'uH', 'uDpr', 'uMouseOn', 'uStarA', 'uRotY', 'uRotX', 'uOff', 'uM0', 'uM1', 'uM2', 'uRelease', 'uTravel', 'uPass', 'uScatter', 'uOrbit', 'uActive'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
 
     // --- курсор: три точки с разной скоростью дают «хвост» ---
@@ -390,17 +496,23 @@ class Component extends PageLogic {
         copy.globalCompositeOperation='copy';
         copy.drawImage(cv,0,0);
       }
-      paint(now,hp);
+      // На мобильном полукруг добирается до верха уже после конца закреплённой сцены.
+      let pass = 0;
+      if (hp>0 && self.frOrbit && destination?.parentElement.hasAttribute('data-arc')) {
+        const remaining = self.heroCompact || cv.style.display==='none' ? 0 : destination.getBoundingClientRect().top;
+        pass = remaining<=.5 ? 1 : cl(scrollY/(scrollY+remaining));
+      }
+      paint(now,hp,pass);
     }
-    function paint(now,hp) {
+    function paint(now,hp,pass=0) {
       var mob = window.innerWidth < 768, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       var W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       gl.viewport(0, 0, cv.width, cv.height);
       var t = (now - t0) / 1000, asp = W / H, dt = Math.min(0.05, Math.max(0, t - st.prev)); st.prev = t;
       var intro = reduced ? 1 : 1 - Math.pow(1 - cl(t / 2.8), 3);
-      // сцена по скроллу: 0–0.32 ядро уходит в центр, 0.28–0.9 камера пролетает сквозь облако
-      var cen = sm(0.08, 0.32, hp), fly = cl((hp - 0.28) / 0.62), flyE = fly * fly * (3 - 2 * fly);
+      // Движение к центру идёт в плоскости экрана, без наезда камеры.
+      var cen = pass ? sm(.06,.54,pass) : sm(.08,.32,hp), fly = pass ? 0 : cl((hp - 0.28) / 0.62), flyE = fly * fly * (3 - 2 * fly);
       var ox = mob ? 0 : Math.min(1.3, asp * 0.69) * (1 - cen), oy = -0.13 * (1 - cen);
       var scale = mob ? Math.min(0.59, asp * 1.04) : Math.min(0.86, asp * 0.57);
       if (mob && actions && cen < 1) {
@@ -409,7 +521,7 @@ class Component extends PageLogic {
         oy = -4.6 * TAN * (1 - room) * (1 - cen);
         scale += (Math.min(scale, room * 1.05) - scale) * (1 - cen);
       }
-      scale *= 1 + 0.15 * cen;
+      scale *= pass ? 1 - .34 * cen : 1 + .15 * cen;
       var camZ = 4.6 - flyE * 13.5;
       // курсор
       var active = (now - m.last) < 2500 && !mob && hp < 0.3;
@@ -419,20 +531,22 @@ class Component extends PageLogic {
       m.m2[0] += (m.x - m.m2[0]) * 0.05; m.m2[1] += (m.y - m.m2[1]) * 0.05;
       st.ry += ((active ? m.m1[0] : 0) * 0.35 - st.ry) * 0.04; st.rx += ((active ? m.m1[1] : 0) * 0.2 - st.rx) * 0.04;
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uFly, sm(0.42, 0.95, hp)); gl.uniform1f(U.uIntro, intro);
+      gl.uniform1f(U.uT, t); gl.uniform1f(U.uFly, pass ? 0 : sm(0.42, 0.95, hp)); gl.uniform1f(U.uIntro, intro);
       gl.uniform1f(U.uCamZ, camZ); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uTan, TAN); gl.uniform1f(U.uAsp, asp);
-      gl.uniform1f(U.uH, H); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uMouseOn, st.mouseOn); gl.uniform1f(U.uStarA, (0.025 + 0.975 * sm(0.25, 0.6, hp))*(1-sm(.60,.86,hp)));
-      gl.uniform1f(U.uRelease, sm(.36,.57,hp));
+      gl.uniform1f(U.uH, H); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uMouseOn, st.mouseOn); gl.uniform1f(U.uStarA, pass ? .025*(1-cen) : (0.025 + 0.975 * sm(0.25, 0.6, hp))*(1-sm(.60,.86,hp)));
+      gl.uniform1f(U.uPass, pass);
+      gl.uniform1f(U.uRelease, pass ? sm(.05,.54,pass) : sm(.36,.57,hp));
       gl.uniform1f(U.uTravel, sm(.43,1,hp));
       gl.uniform1f(U.uScatter, self.frScatter);
       if (self.frOrbit) {
-        gl.uniform4fv(U.uOrbit, self.frOrbit);
+        const orbit = self.frOrbit;
+        gl.uniform4f(U.uOrbit,orbit[0],orbit[1],orbit[2],pass ? cl((pass-.46)/.51) : orbit[3]);
         gl.uniform2f(U.uActive, self.frActive, self.frHole);
         gl.uniform1f(U.uTransfer,self.frTransfer || 0);
       }
       st.ang += dt * (0.23 + 0.49 * flyE); var ang = st.ang % 6.2831853; if (ang > 3.14159) ang -= 6.2831853; gl.uniform1f(U.uRotY, ang + st.ry); gl.uniform1f(U.uRotX, -0.22 + 0.12 * Math.sin(t * 0.2) - st.rx);
       gl.uniform2f(U.uOff, ox, oy); gl.uniform2f(U.uM0, m.m0[0], m.m0[1]); gl.uniform2f(U.uM1, m.m1[0], m.m1[1]); gl.uniform2f(U.uM2, m.m2[0], m.m2[1]);
-      gl.drawArrays(gl.POINTS, 0, hp>=.86 ? carriers : N);
+      gl.drawArrays(gl.POINTS, 0, (pass ? pass>=.54 : hp>=.86) ? carriers : N);
     }
     this.fxRaf = requestAnimationFrame(frame);
   }
@@ -1465,7 +1579,10 @@ class Component extends PageLogic {
         return { points, n, length, runIn: r.right - sx, runOut: b.end - b.x - (mobile ? 34 : 0) };
       });
 
-      scene = { w, h, mobile, curves, distance: Math.max(200, h * 0.72 + ty - h * (mobile ? 0.36 : 0.29)) };
+      // К моменту остановки у заголовка формы должны быть видны все поля.
+      const margin = parseFloat(getComputedStyle(contact).scrollMarginTop)||0;
+      const landing = Math.min(ty - h * (mobile ? 0.36 : 0.29), seam - margin - 2);
+      scene = { w, h, mobile, curves, distance: Math.max(200, h * 0.72 + landing) };
     }
     const inks = ['#fff1e2', '#ffd190', '#f19e65', '#ffc096'];
     function stroke(curve, i, v) {
@@ -2181,7 +2298,7 @@ class Component extends PageLogic {
     var rcur = -1; for (var ri = 0; ri < 5; ri++) { var on = rmp >= rfr[ri] - 0.01; if (on) rcur = ri; rmv['rmN' + ri] = on ? 'rmOn' : ''; rmv['rmL' + ri] = on ? 'rmOnL' : ''; }
     if (rcur >= 0) rmv['rmL' + rcur] += ' vCur';
     return Object.assign(rmv, { rtCls: this.state.rtOn ? 'imp-on' : '', svC1: st(o1, -1), svC2: st(o2, 1), svC3: st(o3, 1), svR0: act === 0 ? 'on' : '', svR1: act === 1 ? 'on' : '', svR2: act === 2 ? 'on' : '',
-      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', fxBloom: 'opacity: ' + r(Math.max(0, 1 - Math.abs(hp - 0.52) / 0.16) * 0.9) + ';', fxDark: 'opacity: ' + r(this.state.fxFail ? cl((hp - 0.86) / 0.12) : 0) + ';', fxFallback: this.state.fxFail ? '' : 'display: none;', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.1) / 0.2)) + ';', svFr: String(fr).padStart(3, '0'),
+      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', fxBloom: 'opacity: ' + r(Math.max(0, 1 - Math.abs(hp - 0.56) / 0.24) * 0.12) + ';', fxDark: 'opacity: ' + r(this.state.fxFail ? cl((hp - 0.86) / 0.12) : 0) + ';', fxFallback: this.state.fxFail ? '' : 'display: none;', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.1) / 0.2)) + ';', svFr: String(fr).padStart(3, '0'),
       frPin: this.state.asOn ? '' : 'visibility:hidden;', fxGlowS:'opacity:' + (1-cl((hp-.25)/.3)) });
   }
   rmInit() {
