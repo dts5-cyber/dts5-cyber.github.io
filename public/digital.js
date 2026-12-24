@@ -7,35 +7,53 @@ class Component extends PageLogic {
   }
   componentDidMount() {
     window.addEventListener('scroll', this.onScroll, { passive: true });
+    this.initDialogs();
+    const preview = new URLSearchParams(location.search).get('benefits');
+    const benefits = preview === 'orbit' || preview === 'bento' ? preview : 'arc';
+    this.frScatter = 0;
+    this.frUpdate = () => {};
+    import('/digital-benefits.js').then(({mountBenefits}) => {
+      this.stopBenefits = mountBenefits(this, benefits);
+      this.onScroll();
+    }).catch(error => { console.warn(error); this.frInit(); });
     this.fxInit();
     this.bnInit();
-    this.impInit();
-    this.frInit();
+    this.stopContactLines = this.initContactLines();
+    this.stopDirectionVideos = this.initDirectionVideos();
+    this.stopDirectionEntrance = this.initDirectionEntrance();
+    this.stopFooterEntrance = this.initFooterEntrance();
+    import('/digital-rollout.js').then(({mountRollout}) => {
+      this.stopRollout = mountRollout(document.querySelector('#imp'), this);
+      this.onScroll();
+    }).catch(() => this.impInit());
     this.hxInit();
     this.hxDragInit();
+    import('/terminal-products.js').then(({ mountProducts }) => {
+      this.stopProducts = mountProducts(this);
+    });
     window.addEventListener('resize', this.onScroll);
     this.rmInit();
     this.autoInit();
     this.onScroll();
   }
-  // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до конца блока «О службе»
+  // Первый скролл вниз с самого верха плавно прокручивает hero-сцену до преимуществ
   autoInit() {
     var self = this;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var busy = false, ty0 = null;
+    var busy = false, ty0 = null, played = false;
     function target() {
       var ab = document.getElementById('abSceneSec'); if (!ab) return 0;
       var top = ab.getBoundingClientRect().top + window.scrollY;
-      if (window.innerWidth < 768) return Math.max(0, top - 64);
-      return Math.max(0, top + (ab.offsetHeight - window.innerHeight) * 0.2);
+      if (window.innerWidth <= 1100 || window.innerHeight <= 670) return Math.max(0, top);
+      return Math.max(0, top + ab.offsetHeight * 0.2);
     }
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
     function run() {
       var y0 = window.scrollY, d = target() - y0;
       if (d < 40) return false;
-      var dur = Math.max(2600, Math.min(6000, d * 1.15)), t0 = performance.now();
-      busy = true;
+      var dur = Math.max(1750, Math.min(2300, d * .72)), t0 = performance.now();
+      played = busy = true;
       function step(t) {
         if (!busy) return;
         var k = Math.min(1, (t - t0) / dur);
@@ -45,22 +63,24 @@ class Component extends PageLogic {
       self.autoRaf = requestAnimationFrame(step);
       return true;
     }
-    function armed() { return window.scrollY < 40; }
+    function armed() { return !played && !self.heroCompact && window.scrollY < 40; }
     function typing(e) { return /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || ''); }
     var KEYS = [' ', 'PageDown', 'ArrowDown', 'PageUp', 'ArrowUp', 'Home', 'End'];
     this.onAutoWheel = function (e) {
+      if (busy && e.deltaY < 0) { busy=false; return; }
       if (busy) { e.preventDefault(); return; }
       if (e.deltaY > 0 && armed() && run()) e.preventDefault();
     };
     this.onAutoTS = function (e) { ty0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
     this.onAutoTM = function (e) {
+      if (busy && ty0!=null && e.touches[0].clientY > ty0+8) { busy=false; return; }
       if (busy) { e.preventDefault(); return; }
       if (ty0 != null && e.touches && e.touches[0] && ty0 - e.touches[0].clientY > 8 && armed() && run()) e.preventDefault();
     };
     this.onAutoKey = function (e) {
       if (typing(e)) return;
-      if (busy) { if (e.key === 'Escape') busy = false; else if (KEYS.indexOf(e.key) >= 0) e.preventDefault(); return; }
-      if ((e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') && armed() && run()) e.preventDefault();
+      if (busy) { if (['Escape','ArrowUp','PageUp','Home'].includes(e.key) || (e.shiftKey && e.key===' ')) busy = false; else if (KEYS.indexOf(e.key) >= 0) e.preventDefault(); return; }
+      if ((e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') && !e.shiftKey && armed() && run()) e.preventDefault();
     };
     this.onAutoStop = function () { busy = false; };
     window.addEventListener('wheel', this.onAutoWheel, { passive: false });
@@ -77,9 +97,19 @@ class Component extends PageLogic {
     if (this.fxRaf) cancelAnimationFrame(this.fxRaf);
     if (this.bnRaf) cancelAnimationFrame(this.bnRaf);
     if (this.impRaf) cancelAnimationFrame(this.impRaf);
-    if (this.frRaf) cancelAnimationFrame(this.frRaf);
+    this.stopRollout?.();
+    this.stopBenefits?.();
+    this.stopFooterEntrance?.();
+    this.stopDirectionEntrance?.();
+    this.stopDirectionVideos?.();
+    this.stopContactLines?.();
+    this.stopGlass?.();
+    if (this.frRestore) this.frRestore();
+    this.frObserver?.disconnect();
+    this.dialogEvents?.abort();
+    if (this.stopProducts) this.stopProducts();
     if (this.hxRaf) cancelAnimationFrame(this.hxRaf);
-    if (this.hxMove) { window.removeEventListener('pointermove', this.hxMove); window.removeEventListener('pointerup', this.hxUp); window.removeEventListener('pointercancel', this.hxUp); }
+    this.stopHxDrag?.();
     if (this.fxMove) { window.removeEventListener('pointermove', this.fxMove); window.removeEventListener('pointerleave', this.fxLeave); }
     if (this.onAutoWheel) {
       window.removeEventListener('wheel', this.onAutoWheel);
@@ -99,9 +129,8 @@ class Component extends PageLogic {
       var el = document.getElementById('hero'), h = window.innerHeight || 900;
       if (!el) return;
       var rc = el.getBoundingClientRect();
-      var hp = Math.max(0, Math.min(1, -rc.top / Math.max(1, rc.height - h)));
+      var hp = self.heroCompact || matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Math.max(0, Math.min(1, -rc.top / Math.max(1, rc.height - h)));
       self.svDraw(hp);
-      var coE = document.getElementById('company'); if (coE && !self.coStart && coE.getBoundingClientRect().top < h * 0.7) { self.coStart = 1; var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1600); self.setState({ coK: 1 - Math.pow(1 - k, 3) }); if (k < 1) requestAnimationFrame(tick); })(t0); }
       if (!self.state.rtOn) { var ie = document.getElementById('imp'); if (ie && ie.getBoundingClientRect().top < h * 0.55) self.setState({ rtOn: true }); }
       var rw = document.getElementById('rmWrap'); if (rw) { var qr = rw.getBoundingClientRect(); var rm = Math.max(0, Math.min(1, (h * 0.6 - qr.top) / Math.max(1, qr.height * 0.8))); rm = Math.round(rm * 400) / 400; if (rm !== self.state.rm) self.setState({ rm: rm }); }
       var v = document.getElementById('etVideo');
@@ -120,8 +149,6 @@ class Component extends PageLogic {
       var bg = document.getElementById('whyBentoGrid'); if (bg) { var qb = bg.getBoundingClientRect(); wb = Math.max(0, Math.min(1, (h * 0.95 - qb.top) / (h * 0.7))); }
       var wrs = wr.join(',');
       if (Math.abs(wl - (self.state.wl || 0)) > 0.001 || Math.abs(wk - (self.state.wk || 0)) > 0.001 || Math.abs(wb - (self.state.wb || 0)) > 0.002 || wrs !== (self.state.wrs || '')) self.setState({ wl: wl, wk: wk, wb: wb, wrs: wrs });
-      var xg = document.getElementById('xsGrid'), xp = 0; if (xg) { var qx = xg.getBoundingClientRect(); xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); }
-      if (Math.abs(xp - (self.state.xp || 0)) > 0.002) self.setState({ xp: xp });
       var asS = document.getElementById('abSceneSec'), asp = 0;
       if (asS) { var qa = asS.getBoundingClientRect(); asp = Math.max(0, Math.min(1, -qa.top / Math.max(1, qa.height - h))); var aon = qa.top <= 0.5; if (aon !== !!self.state.asOn) self.setState({ asOn: aon }); }
       if (Math.abs(asp - (self.state.asp || 0)) > 0.001) self.setState({ asp: asp });
@@ -138,37 +165,136 @@ class Component extends PageLogic {
   // ===== «Ядро»: облако медных частиц, при наведении собирается в X; на скролле — пролёт сквозь облако =====
   fxInit() {
     var cv = document.getElementById('fxCv'); if (!cv) return;
+    var actions = document.querySelector('#hero .svC1 > div.up');
     var gl = null;
     try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
     if (!gl) { this.setState({ fxFail: true }); return; }
     var self = this, MOB = window.innerWidth < 768;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var VS = [
-      'attribute vec3 aA; attribute vec3 aB; attribute vec3 aD; attribute vec4 aR;',
-      'uniform float uT, uMorph, uFly, uIntro, uCamZ, uScale, uTan, uAsp, uH, uDpr, uMouseOn, uStarA, uRotY, uRotX;',
+      'attribute vec3 aA; attribute vec3 aD; attribute vec4 aR;',
+      'attribute vec4 aProduct; uniform float uTransfer;',
+      'uniform float uT, uFly, uIntro, uCamZ, uScale, uTan, uAsp, uH, uDpr, uMouseOn, uStarA, uRotY, uRotX;',
       'uniform vec2 uOff, uM0, uM1, uM2;',
+      'uniform float uRelease, uTravel;',
+      'uniform float uScatter;',
+      'uniform vec4 uOrbit; uniform vec2 uActive;',
       'varying vec3 vC; varying float vA;',
       'vec3 rY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c*p.x + s*p.z, p.y, -s*p.x + c*p.z); }',
       'vec3 rX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z); }',
       'void main(){',
       '  float rnd = aR.x, ph = rnd * 6.2831; bool core = aR.w < 0.5;',
-      '  vec3 p; float shade = 1.0; float a = 1.0;',
-      '  if (core) {',
-      '    float k = clamp(uMorph * 1.35 - rnd * 0.35, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);',
-      '    p = mix(aA, aB, k);',
-      '    p += aD * sin(k * 3.14159) * 0.22;',
-      '    p += 0.018 * vec3(sin(uT*1.1 + ph + p.y*3.0), sin(uT*1.3 + ph*1.7 + p.z*3.0), sin(uT*0.9 + ph*2.3 + p.x*3.0));',
+      '  bool scatter = aR.w < -0.5 && uRelease > 0.0;',
+      '  vec3 p = vec3(0.0); float height = 0.0; float shade = 1.0; float a = 1.0;',
+      '  if (core && (!scatter || uRelease < 1.0)) {',
+      '    float t = uT * 0.72;',
+      '    vec3 n = normalize(aA);',
+      '    float crest = sin(3.1*n.y + 1.8*n.z + t + 1.4*sin(2.7*n.x - t));',
+      '    float fold = sin(4.3*n.x - 2.6*n.z - t*1.25 + 1.6*crest);',
+      '    float ripple = sin(6.5*n.z + 3.2*n.y + fold * 1.7 + t*1.5);',
+      '    float drift = sin(2.5*n.x + 2.0*n.y - t*0.8);',
+      '    float radius = 0.98 + 0.113*crest + 0.096*fold + 0.046*ripple;',
+      '    p = aA * radius;',
+      '    p.y += 0.14 * sin(3.4*n.x + 1.7*n.z + t) + 0.07 * fold;',
+      '    p.x += 0.105 * sin(3.0*n.z - t + crest);',
+      '    p = rY(p, 0.64*p.y + 0.27*drift);',
+      '    p += aD * (0.008 + 0.034 * smoothstep(0.45,1.0,ripple)) * sin(ph+t*2.0);',
       '    float ki = clamp(uIntro * 1.5 - rnd * 0.5, 0.0, 1.0); float ie = 1.0 - ki;',
       '    p += aD * ie * ie * ie * (3.0 + rnd * 4.0);',
       '    p += aD * uFly * uFly * (1.5 + rnd * 7.0);',
-      '    float ry = mix(uRotY, sin(uT * 0.45) * 0.38, k);',
-      '    p = rX(rY(p, ry), uRotX * (1.0 - 0.6 * k));',
-      '    shade = 0.45 + 0.55 * smoothstep(-1.2, 1.2, p.z);',
+      '    p = rX(rY(p, uRotY), uRotX);',
+      '    height = p.y + 0.055 * (rnd - 0.5);',
+      '    shade = (0.32 + 0.68*smoothstep(-0.85,0.9,p.z)) * (0.68 + 0.32*drift);',
+      '    a = (0.17 + 0.83*smoothstep(0.03,0.88,abs(height))) * (1.0 + 0.55*smoothstep(0.0,0.6,height));',
       '    p = p * uScale + vec3(uOff, 0.0);',
       '  } else {',
       '    p = aA; a = uStarA * (0.85 + 0.35 * sin(uT * 2.0 + ph * 7.0));',
       '  }',
       '  vec3 v = vec3(p.x, p.y, p.z - uCamZ); float z = -v.z;',
+      // После пролёта те же частицы продолжают плавно двигаться за карточками.
+      '  if (scatter) {',
+      '    float depth = (aR.y-.9)/1.15;',
+      '    float gate = smoothstep(0.0,.86,uRelease-.14*depth);',
+      '    vec2 origin = p.xy / (max(z,1.25)*uTan*vec2(uAsp,1.0));',
+      '    vec2 cloud = aD.xy*(.42 + uTravel*(.66+.82*depth));',
+      '    cloud += mix(.045,.012+.014*depth,uScatter)*vec2(sin(ph+uT*.9),cos(ph*3.0+uT*.75));',
+      '    cloud *= 1.0 + uScatter*(.12 + .14*depth);',
+      '    gl_Position = vec4(mix(origin,cloud,gate),0.0,1.0);',
+      '    gl_PointSize = uDpr*mix(aR.y*uH*.0066/max(z,1.25),1.9+depth*2.75,gate);',
+      '    float warm = smoothstep(-.29,.29,aA.y+.4*aD.z);',
+      '    vC = mix(vec3(.81,.88,1.0),vec3(1.,.53,.23),warm);',
+      '    float light = (.28+.60*depth*depth)*(.86+.14*sin(ph*16.+uT*2.));',
+      '    vA = mix(a*shade,light,gate)*(1.0-.18*uScatter);',
+      '    if(uOrbit.w>0.0){',
+      '      float theta=atan(aD.y,aD.x)+.038*uT+.018*sin(ph+uT*.52);',
+      '      float ribbon=aR.z*6.283185;',
+      '      float wave=theta*3.-uT*.34;',
+      '      float strand=.065*sin(wave+ribbon)+.027*cos(5.*theta+ribbon*2.+uT*.26);',
+      '      float spread=uOrbit.x < -1. ? .25 : 1.;',
+      '      float radial=1.+spread*(strand*(1.+.36*sin(2.*theta+uT*.44))+.12*pow(depth,6.)*aD.z);',
+      '      vec2 dir=vec2(cos(theta),sin(theta));',
+      '      vec2 ring=uOrbit.xy+dir*radial*uOrbit.z/vec2(uAsp,1.);',
+      // The selected point deflects the existing stream in screen space, like the hero cursor.
+      '      vec2 target=vec2(cos(uActive.x),sin(uActive.x));',
+      '      float focus=pow(max(dot(dir,target),0.),16.);',
+      '      vec2 offset=(dir*radial-target)*uOrbit.z;',
+      '      float dist=length(offset)/uActive.y;',
+      '      float lens=exp(-.83*dist*dist);',
+      '      if(dist<3.){',
+      '        vec2 normal=normalize(offset+vec2(.000001));',
+      '        vec2 tangent=vec2(-normal.y,normal.x);',
+      '        float twist=lens*(1.5+1.25*sin(ph+uT*.82)+.62*sin(ribbon+uT*.61));',
+      '        float rim=max(1.,dist)+lens*(.04+.28*rnd+.10*depth);',
+      '        vec2 bent=(cos(twist)*normal+sin(twist)*tangent)*rim*uActive.y;',
+      '        ring+=(bent-offset)/vec2(uAsp,1.);',
+      '      }',
+      '      float shine=.5+.5*cos(wave+ribbon);',
+      '      float copper=smoothstep(-.68,.58,dir.y+.24*sin(ribbon)+.26*sin(theta*3.-uT*.38));',
+      '      vec3 tint=mix(vec3(.64,.75,.92),vec3(1.,.48,.21),copper);',
+      '      tint=mix(tint,vec3(1.,.85,.65),.48*focus+.17*shine);',
+      '      tint=mix(tint,vec3(1.,.69,.40),.68*lens);',
+      '      float k=smoothstep(.04*depth,.94+.06*depth,uOrbit.w);',
+      '      float bright=(.34+.67*shine*shine+.31*focus)*(.61+.39*rnd);',
+      '      bright+=lens*(.26+.31*shine);',
+      '      if(aR.z<.065){',
+      '        ring=cloud;',
+      '        bright=.14*depth;',
+      '      }',
+      '      gl_Position.xy=mix(gl_Position.xy,ring,k);',
+      '      gl_PointSize=mix(gl_PointSize,uDpr*(1.94+1.78*depth*depth+.42*focus),k);',
+      '      vA=mix(vA,bright,k);',
+      '      vC=mix(vC,tint,k);',
+      // Unroll the arc into travelling ribbons, then land on the terminal character grid.
+      '      if(uTransfer>0.){',
+      '        float q=uTransfer;',
+      '        float unfold=smoothstep(.059,.352,q);',
+      // Stagger the landing, then hold all glyphs in place before the glass fades in at .82.
+      '        float gather=smoothstep(.375+.028*depth,.635+.09*depth,q);',
+      '        float lane=abs(aProduct.w)>.1 ? 1.+sign(aProduct.w) : floor(aR.z*3.);',
+      // Keep neighbouring points together until the three ribbons have unfurled.
+      '        float x=atan(dir.y,dir.x)*.365+.023*aD.z;',
+      '        float crest=sin(3.35*x-uT*1.48+lane*1.62);',
+      '        float curl=sin(5.8*x-uT*1.14+ribbon);',
+      '        float width=.012+.048*pow(depth,3.);',
+      '        float y=.147*crest+.043*curl+width*(rnd-.5)+.009*aD.z;',
+      '        float split=1.-pow(1.-gather,3.);',
+      '        vec2 stream=vec2(mix(x,aProduct.w,split),y+.023);',
+      '        float fan=sin(gather*3.14159);',
+      '        vec2 landing=aProduct.xy+vec2(.028*aD.x,.09*curl+.055*aD.y)*fan;',
+      '        vec2 flow=mix(stream,landing,gather);',
+      '        float bend=sin(unfold*3.14159);',
+      '        gl_Position.xy=mix(gl_Position.xy,flow,vec2(unfold)+vec2(.11,-.17)*bend);',
+      '        vec3 silk=mix(vec3(.6,.78,1.),vec3(1.,.49,.18),lane*.5);',
+      '        float glint=pow(.5+.5*cos(7.*x-3.*uT+lane),4.);',
+      '        silk=mix(silk,vec3(1.,.94,.84),.49*glint);',
+      '        vC=mix(vC,mix(silk,vec3(1.,.93,.81),gather),unfold);',
+      '        float sheen=(.34+.68*depth*depth)*(.81+.55*glint)*(1.-.46*fan);',
+      '        vA=mix(vA,mix(sheen,aProduct.z,gather),unfold);',
+      '        gl_PointSize=mix(gl_PointSize,uDpr*(2.25+1.72*depth),unfold);',
+      '      }',
+      '    }',
+      '    return;',
+      '  }',
       '  if (z < 0.06) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; vC = vec3(0.0); return; }',
       '  vec2 ndc = vec2(v.x / (z * uTan * uAsp), v.y / (z * uTan));',
       '  vec2 asp = vec2(uAsp, 1.0);',
@@ -183,18 +309,18 @@ class Component extends PageLogic {
       '  gl_Position = vec4(ndc, clamp(z / 40.0, 0.0, 1.0) * 2.0 - 1.0, 1.0);',
       '  float s = aR.y * uDpr * uH * 0.0066 / z * (1.0 + f * 1.3);',
       '  gl_PointSize = clamp(s, 0.0, 48.0 * uDpr);',
-      '  float c = aR.z; vec3 col = vec3(0.69, 0.353, 0.2);',
-      '  if (c < 0.85) col = vec3(0.945, 0.62, 0.396);',
-      '  if (c < 0.38) col = vec3(1.0, 0.82, 0.565);',
-      '  if (c < 0.12) col = vec3(1.0, 0.945, 0.886);',
-      '  col = mix(col, vec3(1.0, 0.945, 0.886), clamp(f, 0.0, 1.0) * 0.7);',
+      '  vec3 copper = vec3(241.0,158.0,101.0) / 255.0;',
+      '  vec3 silver = vec3(0.93,0.95,1.0);',
+      '  vec3 col = mix(silver, copper, smoothstep(-0.05,0.05,height));',
+      '  if (!core) col = mix(silver, copper, smoothstep(-1.0,1.0,p.y));',
+      '  col = mix(col, vec3(1.0,0.96,0.91), 0.56*clamp(f,0.0,1.0));',
       '  vC = col * shade;',
       '  vA = a * smoothstep(0.06, 0.9, z) * (0.55 + 0.45 * shade) * clamp(10.0 * uDpr / max(gl_PointSize, 1.0), 0.12, 1.0);',
       '}'
     ].join('\n');
     var FS = [
       'precision mediump float; varying vec3 vC; varying float vA;',
-      'void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); float a = smoothstep(0.5, 0.0, d); a = a * a * 0.6 + a * 0.4; gl_FragColor = vec4(vC * a * vA * 1.5, a * vA); }'
+      'void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); float a = 1.0 - smoothstep(0.0, 0.5, d); a = a * a * 0.6 + a * 0.4; gl_FragColor = vec4(vC * a * vA * 1.5, a * vA); }'
     ].join('\n');
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; }
     var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
@@ -203,59 +329,70 @@ class Component extends PageLogic {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { this.setState({ fxFail: true }); return; }
     gl.useProgram(pr);
 
-    // --- геометрия: сфера-«ядро» (оболочка, наполнение, два орбитальных кольца) → буква X; звёздное поле ---
-    var NC = MOB ? 11000 : 26000, NS = MOB ? 2500 : 6500, N = NC + NS;
-    var A = new Float32Array(N * 3), Bp = new Float32Array(N * 3), D = new Float32Array(N * 3), R = new Float32Array(N * 4);
+    // Тонкая оболочка с рассеянными частицами вдоль складок.
+    var NC = MOB ? 49000 : 138000, NS = MOB ? 2500 : 6500, N = NC + NS;
+    var carriers = MOB ? 5200 : 14500;
+    var A = new Float32Array(N * 3), D = new Float32Array(N * 3), R = new Float32Array(N * 4);
     var seed = 7; function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     function gauss() { return Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(6.2831 * rand()); }
     function unit() { var z = rand() * 2 - 1, th = rand() * 6.2831, r = Math.sqrt(1 - z * z); return [r * Math.cos(th), r * Math.sin(th), z]; }
-    var S2 = Math.SQRT1_2;
-    function xPoint() {
-      var bar = rand() < 0.5 ? 1 : -1, L = 2.5, w = 0.34;
-      var tt = (rand() - 0.5) * L, u = (rand() - 0.5) * w, vv = (rand() - 0.5) * w;
-      if (rand() < 0.65) { if (rand() < 0.5) u = (rand() < 0.5 ? -1 : 1) * w / 2; else vv = (rand() < 0.5 ? -1 : 1) * w / 2; }
-      var dx = S2, dy = S2 * bar, nx = -S2 * bar, ny = S2;
-      return [dx * tt + nx * u, dy * tt + ny * u, vv];
-    }
     for (var i = 0; i < N; i++) {
-      var a, b, d, k = rand(), sz, kind = 0;
+      var a, d, sz, kind = i < carriers ? -1 : 0;
       if (i < NC) {
-        if (k < 0.62) { var u0 = unit(), rr = 1 + gauss() * 0.015; a = [u0[0] * rr, u0[1] * rr, u0[2] * rr]; sz = 1.6 + rand() * 1.0; }
-        else if (k < 0.8) { var u1 = unit(), r1 = 0.15 + 0.75 * Math.cbrt(rand()); a = [u1[0] * r1, u1[1] * r1, u1[2] * r1]; sz = 1.2 + rand() * 0.8; }
-        else {
-          var ring = rand() < 0.5, th2 = rand() * 6.2831, r2 = 1.35 + rand() * 0.2 + gauss() * 0.01, px = Math.cos(th2) * r2, py = Math.sin(th2) * r2, pz = gauss() * 0.012;
-          if (ring) { var c1 = Math.cos(1.22), s1 = Math.sin(1.22); a = [px, py * c1 - pz * s1, py * s1 + pz * c1]; }
-          else { var c2 = Math.cos(1.05), s2 = Math.sin(1.05); a = [px * c2 - py * s2, px * s2 + py * c2, pz]; var c3 = Math.cos(0.5), s3 = Math.sin(0.5); a = [a[0], a[1] * c3 - a[2] * s3, a[1] * s3 + a[2] * c3]; }
-          sz = 1.2 + rand() * 1.0;
-        }
-        b = xPoint(); d = unit();
+        var normal = unit();
+        var radius = 1 + gauss() * (rand() < 0.85 ? 0.012 : 0.045);
+        a = [normal[0] * radius, normal[1] * radius, normal[2] * radius];
+        sz = 0.9 + rand() * 1.15;
+        d = unit();
       } else {
-        kind = 1; var sa = rand() * 6.2831, sr = 0.35 + Math.pow(rand(), 0.7) * 3.6; a = [Math.cos(sa) * sr * 1.5, Math.sin(sa) * sr, -40 + rand() * 43]; sz = 2.2 + rand() * 2.0; b = a; d = [0, 0, 0];
+        kind = 1; var sa = rand() * 6.2831, sr = 0.35 + Math.pow(rand(), 0.7) * 3.6; a = [Math.cos(sa) * sr * 1.5, Math.sin(sa) * sr, -40 + rand() * 43]; sz = 2.2 + rand() * 2.0; d = [0, 0, 0];
       }
-      A.set(a, i * 3); Bp.set(b, i * 3); D.set(d, i * 3); R.set([rand(), sz, rand(), kind], i * 4);
+      A.set(a, i * 3); D.set(d, i * 3); R.set([rand(), sz, rand(), kind], i * 4);
     }
-    function attr(name, arr, n) { var loc = gl.getAttribLocation(pr, name); var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); }
-    attr('aA', A, 3); attr('aB', Bp, 3); attr('aD', D, 3); attr('aR', R, 4);
-    var U = {}; ['uT', 'uMorph', 'uFly', 'uIntro', 'uCamZ', 'uScale', 'uTan', 'uAsp', 'uH', 'uDpr', 'uMouseOn', 'uStarA', 'uRotY', 'uRotX', 'uOff', 'uM0', 'uM1', 'uM2'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    function attr(name, arr, n) { var loc = gl.getAttribLocation(pr, name); var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return buf; }
+    attr('aA', A, 3); attr('aD', D, 3); attr('aR', R, 4);
+    var destinations = attr('aProduct',new Float32Array(N*4),4);
+    self.frCount = carriers;
+    self.frUpload = function(points) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,destinations);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,points);
+    };
+    var U = {}; ['uTransfer', 'uT', 'uFly', 'uIntro', 'uCamZ', 'uScale', 'uTan', 'uAsp', 'uH', 'uDpr', 'uMouseOn', 'uStarA', 'uRotY', 'uRotX', 'uOff', 'uM0', 'uM1', 'uM2', 'uRelease', 'uTravel', 'uScatter', 'uOrbit', 'uActive'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
 
     // --- курсор: три точки с разной скоростью дают «хвост» ---
     var TAN = Math.tan(19 * Math.PI / 180);
     var m = { x: 9, y: 9, on: 0, last: -1e9, m0: [9, 9], m1: [9, 9], m2: [9, 9] };
-    this.fxMove = function (e) { var r = cv.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom) return; m.x = (e.clientX - r.left) / r.width * 2 - 1; m.y = -((e.clientY - r.top) / r.height * 2 - 1); m.last = performance.now(); if (m.m0[0] > 5) { m.m0 = [m.x, m.y]; m.m1 = [m.x, m.y]; m.m2 = [m.x, m.y]; } };
+    this.fxMove = function (e) { var r = (self.heroMirror || cv).getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom) return; m.x = (e.clientX - r.left) / r.width * 2 - 1; m.y = -((e.clientY - r.top) / r.height * 2 - 1); m.last = performance.now(); if (m.m0[0] > 5) { m.m0 = [m.x, m.y]; m.m1 = [m.x, m.y]; m.m2 = [m.x, m.y]; } };
     this.fxLeave = function () { m.last = -1e9; };
     window.addEventListener('pointermove', this.fxMove, { passive: true });
     window.addEventListener('pointerleave', this.fxLeave);
 
-    var st = { morph: 0, mouseOn: 0, rx: 0, ry: 0, ang: 0, prev: 0 }, t0 = performance.now();
+    var st = { mouseOn: 0, rx: 0, ry: 0, ang: 0, prev: 0 }, t0 = performance.now();
     function cl(x) { return Math.max(0, Math.min(1, x)); }
     function sm(a, b, x) { var q = cl((x - a) / (b - a)); return q * q * (3 - 2 * q); }
     function frame(now) {
       self.fxRaf = reduced ? 0 : requestAnimationFrame(frame);
       var sec = document.getElementById('hero'); if (!sec) return;
       var rc = sec.getBoundingClientRect(), vh = window.innerHeight || 900;
-      if (rc.bottom < -50 && !reduced) return;
+
       var hp = reduced ? 0 : cl(-rc.top / Math.max(1, rc.height - vh));
+      hp = self.frUpdate(now,hp) ?? hp;
+      if (cv.style.display === 'none') return;
+      // The returning hero and arc can share the viewport. Use the same GPU scene for both.
+      var mirror = self.heroMirror;
+      if (mirror) {
+        paint(now,0);
+        if (mirror.width!==cv.width || mirror.height!==cv.height) {
+          mirror.width=cv.width; mirror.height=cv.height;
+        }
+        var copy=mirror.getContext('2d');
+        copy.globalCompositeOperation='copy';
+        copy.drawImage(cv,0,0);
+      }
+      paint(now,hp);
+    }
+    function paint(now,hp) {
       var mob = window.innerWidth < 768, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       var W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -264,8 +401,15 @@ class Component extends PageLogic {
       var intro = reduced ? 1 : 1 - Math.pow(1 - cl(t / 2.8), 3);
       // сцена по скроллу: 0–0.32 ядро уходит в центр, 0.28–0.9 камера пролетает сквозь облако
       var cen = sm(0.08, 0.32, hp), fly = cl((hp - 0.28) / 0.62), flyE = fly * fly * (3 - 2 * fly);
-      var ox = mob ? 0 : 1.3 * (1 - cen), oy = mob ? 0.62 * (1 - cen) : 0.05 * (1 - cen);
-      var scale = (mob ? 0.72 : 1) * (1 + 0.15 * cen);
+      var ox = mob ? 0 : Math.min(1.3, asp * 0.69) * (1 - cen), oy = -0.13 * (1 - cen);
+      var scale = mob ? Math.min(0.59, asp * 1.04) : Math.min(0.86, asp * 0.57);
+      if (mob && actions && cen < 1) {
+        // До начала пролёта ядро занимает свободное место под кнопками.
+        var room = Math.max(0, 1 - (actions.offsetTop + actions.offsetHeight) / H);
+        oy = -4.6 * TAN * (1 - room) * (1 - cen);
+        scale += (Math.min(scale, room * 1.05) - scale) * (1 - cen);
+      }
+      scale *= 1 + 0.15 * cen;
       var camZ = 4.6 - flyE * 13.5;
       // курсор
       var active = (now - m.last) < 2500 && !mob && hp < 0.3;
@@ -273,86 +417,169 @@ class Component extends PageLogic {
       m.m0[0] += (m.x - m.m0[0]) * 0.35; m.m0[1] += (m.y - m.m0[1]) * 0.35;
       m.m1[0] += (m.x - m.m1[0]) * 0.12; m.m1[1] += (m.y - m.m1[1]) * 0.12;
       m.m2[0] += (m.x - m.m2[0]) * 0.05; m.m2[1] += (m.y - m.m2[1]) * 0.05;
-      // наведение на ядро → X; без мыши (телефон, бездействие) — смена формы по таймеру
-      var cx = ox / (camZ * TAN * asp), cy = oy / (camZ * TAN), rad = 1.15 * scale / (camZ * TAN);
-      var hov = active && Math.hypot((m.x - cx) * asp, m.y - cy) < rad;
-      var idle = (now - m.last) > 6000;
-      var target = 0; // всегда шар: превращение в X отключено
-      if (reduced) target = 0;
-      st.morph += (target - st.morph) * 0.035;
       st.ry += ((active ? m.m1[0] : 0) * 0.35 - st.ry) * 0.04; st.rx += ((active ? m.m1[1] : 0) * 0.2 - st.rx) * 0.04;
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uMorph, st.morph); gl.uniform1f(U.uFly, sm(0.42, 0.95, hp)); gl.uniform1f(U.uIntro, intro);
+      gl.uniform1f(U.uT, t); gl.uniform1f(U.uFly, sm(0.42, 0.95, hp)); gl.uniform1f(U.uIntro, intro);
       gl.uniform1f(U.uCamZ, camZ); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uTan, TAN); gl.uniform1f(U.uAsp, asp);
-      gl.uniform1f(U.uH, H); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uMouseOn, st.mouseOn); gl.uniform1f(U.uStarA, 0.22 + 0.78 * sm(0.25, 0.6, hp));
-      st.ang += dt * (0.12 + 0.6 * flyE); var ang = st.ang % 6.2831853; if (ang > 3.14159) ang -= 6.2831853; gl.uniform1f(U.uRotY, ang + st.ry); gl.uniform1f(U.uRotX, -0.22 + 0.12 * Math.sin(t * 0.2) - st.rx);
+      gl.uniform1f(U.uH, H); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uMouseOn, st.mouseOn); gl.uniform1f(U.uStarA, (0.025 + 0.975 * sm(0.25, 0.6, hp))*(1-sm(.60,.86,hp)));
+      gl.uniform1f(U.uRelease, sm(.36,.57,hp));
+      gl.uniform1f(U.uTravel, sm(.43,1,hp));
+      gl.uniform1f(U.uScatter, self.frScatter);
+      if (self.frOrbit) {
+        gl.uniform4fv(U.uOrbit, self.frOrbit);
+        gl.uniform2f(U.uActive, self.frActive, self.frHole);
+        gl.uniform1f(U.uTransfer,self.frTransfer || 0);
+      }
+      st.ang += dt * (0.23 + 0.49 * flyE); var ang = st.ang % 6.2831853; if (ang > 3.14159) ang -= 6.2831853; gl.uniform1f(U.uRotY, ang + st.ry); gl.uniform1f(U.uRotX, -0.22 + 0.12 * Math.sin(t * 0.2) - st.rx);
       gl.uniform2f(U.uOff, ox, oy); gl.uniform2f(U.uM0, m.m0[0], m.m0[1]); gl.uniform2f(U.uM1, m.m1[0], m.m1[1]); gl.uniform2f(U.uM2, m.m2[0], m.m2[1]);
-      gl.drawArrays(gl.POINTS, 0, N);
+      gl.drawArrays(gl.POINTS, 0, hp>=.86 ? carriers : N);
     }
     this.fxRaf = requestAnimationFrame(frame);
   }
 
+  initDialogs() {
+    this.dialogEvents = new AbortController();
+    const options = {signal:this.dialogEvents.signal};
+    for (const [selector,key] of [['.mdBox','md'],['.bnModal','bnOpen']]) {
+      const box = document.querySelector(selector);
+      box.addEventListener('close', () => {
+        if (box.open) return;
+        this.setState({[key]:null});
+        if (box.launcher?.isConnected) box.launcher.focus({preventScroll:true});
+        box.launcher = null;
+      },options);
+      box.addEventListener('click', e => {
+        if (e.target!==box) return;
+        const r = box.getBoundingClientRect();
+        if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) box.close();
+      },options);
+      box.addEventListener('keydown', e => {
+        if (e.key!=='Tab') return;
+        const items = [...box.querySelectorAll('button,a[href],input,textarea,select,[tabindex]')]
+          .filter(el => el.tabIndex>=0 && !el.disabled && el.getClientRects().length);
+        const first=items[0], last=items[items.length-1];
+        if (e.shiftKey ? document.activeElement===first : document.activeElement===last) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      },options);
+    }
+  }
+  openDialog(selector,patch,event) {
+    const box = document.querySelector(selector);
+    box.launcher = event?.currentTarget || document.activeElement;
+    this.setState(patch);
+    requestAnimationFrame(() => {
+      if (!box.isConnected || box.open) return;
+      box.showModal();
+      box.scrollTop=0;
+      box.querySelector('button').focus({preventScroll:true});
+    });
+  }
+  hxColumns() {
+    return window.innerWidth >= 1050 ? 3 : window.innerWidth >= 720 ? 2 : 1;
+  }
   hxVals() {
-    var p = this.state.hxp || 0, f = p * 5, out = {}, self = this;
-    var mob = typeof window !== 'undefined' && window.innerWidth < 768;
-    var reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var act = Math.max(0, Math.min(5, Math.round(f)));
-    for (var k = 0; k < 6; k++) {
-      var rel = k - f, a = Math.abs(rel);
-      out['hxTab' + k] = k === act ? '0' : '-1';
-      out['hxN' + k] = 'hxNb' + (k === act ? ' on' : '');
-      out['hxGo' + k] = (function (kk) { return function () { self.hxGo(kk); }; })(k);
-      if (reduced) { out['hxC' + k] = ''; continue; }
-      if (a > 2.6) { out['hxC' + k] = 'opacity: 0; visibility: hidden; transform: translate(-50%, -50%);'; continue; }
-      var x = rel * (mob ? 94 : 34), y = mob ? rel * 2 : rel * 14, z = -Math.min(a, 2) * 260;
-      var rot = mob ? -rel * 10 : Math.max(-42, Math.min(42, -rel * 30));
-      var s = 1 - 0.24 * Math.min(a, 1.6);
-      var op = (rel < 0 ? Math.max(0, 1 - a * 1.15) : Math.max(0, 1 - a * 0.34)) * (this.state.hxEn == null ? 1 : this.state.hxEn);
-      var bl = a < 0.06 ? 0 : Math.min(a, 2) * 2.6;
-      out['hxC' + k] = 'transform: translate(-50%, -50%) translate3d(' + x.toFixed(2) + 'vw, ' + y.toFixed(2) + 'vh, ' + z.toFixed(0) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + s.toFixed(3) + '); ' +
-        'opacity: ' + op.toFixed(3) + '; filter: ' + (bl ? 'blur(' + bl.toFixed(1) + 'px)' : 'none') + '; z-index: ' + (10 - Math.round(a * 3)) + '; pointer-events: ' + (a < 0.45 ? 'auto' : 'none') + ';';
+    var p = this.state.hxp || 0, out = {};
+    var columns = this.hxColumns();
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 590px)').matches;
+    var act = Math.round(p * 5);
+    var start = p * (6 - columns);
+    if (Math.abs(start - Math.round(start)) < .002) start = Math.round(start);
+    for (let k = 0; k < 6; k++) {
+      var offset = k - start;
+      var visible = reduced || (offset > -1 && offset < columns);
+      out['hxTab' + k] = reduced || (offset >= -0.01 && offset <= columns - 0.99) ? '0' : '-1';
+      out['hxActive' + k] = !reduced && k === act ? 'true' : 'false';
+      out['hxC' + k] = 'transform:translateX(' + (offset * 100) + '%);visibility:' + (visible ? 'inherit' : 'hidden');
     }
     out.hxNo = '0' + (act + 1);
     out.hxPinCls = 'hxPin' + (this.state.hxDrag ? ' drag' : '') + (this.state.hxOn || reduced ? '' : ' hxOff');
     return out;
   }
-  // перетаскивание карточек: мышь с зажатой кнопкой, палец, горизонтальная прокрутка тачпада.
-  // Карточки привязаны к прокрутке страницы, поэтому жест сдвигает прокрутку, а после отпускания карточка доводится до центра.
+  // Жесты по обеим осям меняют одну позицию в ряду.
   hxDragInit() {
-    var pin = document.querySelector('#services .hxPin'); if (!pin) return;
-    var self = this, st = { down: false, x: 0, moved: false, id: null }, snapT = null;
-    function perCard() { var sec = document.getElementById('services'); return sec ? (sec.offsetHeight - window.innerHeight) * 0.88 / 5 : 0; }
-    function pxPerCard() { return Math.max(240, window.innerWidth * (window.innerWidth < 768 ? 0.9 : 0.34)); }
-    function snap() { var p = self.state.hxp || 0; self.hxGo(Math.max(0, Math.min(5, Math.round(p * 5)))); }
-    function move(dx) { window.scrollBy(0, -dx * perCard() / pxPerCard()); }
-    this.hxDown = function (e) { if (e.button !== 0) return; if (e.target.closest && e.target.closest('.hxNav')) return; st.down = true; st.x = e.clientX; st.moved = false; st.id = e.pointerId; };
-    this.hxMove = function (e) {
-      if (!st.down || e.pointerId !== st.id) return;
-      var dx = e.clientX - st.x;
-      if (!st.moved) { if (Math.abs(dx) < 6) return; st.moved = true; self.setState({ hxDrag: true }); try { pin.setPointerCapture(st.id); } catch (er) {} }
-      st.x = e.clientX; move(dx);
+    const section = document.getElementById('services');
+    const pin = section.querySelector('.hxPin');
+    const card = pin.querySelector('.hxCard');
+    const staticGrid = matchMedia('(prefers-reduced-motion: reduce), (max-height: 590px)');
+    let drag, gesture, timer, moved = false;
+    const stop = () => {
+      clearTimeout(timer);
+      gesture = null;
     };
-    this.hxUp = function (e) { if (!st.down) return; st.down = false; if (st.moved) { self.setState({ hxDrag: false }); snap(); setTimeout(function () { st.moved = false; }, 0); } };
-    this.hxClick = function (e) { if (st.moved) { e.preventDefault(); e.stopPropagation(); } };
-    this.hxWheel = function (e) {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) return;
-      e.preventDefault(); move(-e.deltaX);
-      clearTimeout(snapT); snapT = setTimeout(snap, 220);
+    const move = dx => {
+      if (!gesture) {
+        const rect = section.getBoundingClientRect();
+        const steps = 6 - this.hxColumns();
+        const stride = (rect.height-innerHeight)/steps;
+        const start = Math.max(0, Math.min(steps, -rect.top/stride));
+        gesture = {top:scrollY+rect.top, stride, steps, start, pos:start, width:card.offsetWidth};
+      }
+      const g = gesture;
+      g.pos = Math.max(0,Math.min(g.steps,g.pos+dx/g.width));
+      window.scrollTo({top:g.top+g.stride*g.pos,behavior:'instant'});
     };
-    pin.addEventListener('pointerdown', this.hxDown);
-    window.addEventListener('pointermove', this.hxMove, { passive: true });
-    window.addEventListener('pointerup', this.hxUp); window.addEventListener('pointercancel', this.hxUp);
-    pin.addEventListener('click', this.hxClick, true);
-    pin.addEventListener('wheel', this.hxWheel, { passive: false });
-    pin.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    const settle = () => {
+      const g = gesture;
+      stop();
+      if (!g || staticGrid.matches) return;
+      let target = Math.round(g.pos);
+      const distance = g.pos-g.start;
+      // Короткого уверенного свайпа достаточно для перехода на соседнюю карточку.
+      if (Math.abs(distance)*g.width >= 48 && target === Math.round(g.start)) {
+        target = distance>0 ? Math.ceil(g.pos) : Math.floor(g.pos);
+      }
+      window.scrollTo({top:g.top+g.stride*target,behavior:'smooth'});
+    };
+    const wheel = e => {
+      if (e.ctrlKey || staticGrid.matches || drag) return;
+      if (!e.deltaX || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) { stop(); return; }
+      e.preventDefault();
+      const scale = e.deltaMode===1 ? 16 : e.deltaMode===2 ? card.offsetWidth : 1;
+      move(e.deltaX*scale);
+      clearTimeout(timer);
+      timer = setTimeout(settle,150);
+    };
+    const down = e => {
+      if (!e.isPrimary || e.button!==0 || staticGrid.matches) return;
+      stop();
+      moved = false;
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    const slide = e => {
+      if (!drag || drag.id!==e.pointerId) return;
+      const dx = drag.x-e.clientX;
+      if (!moved) {
+        if (Math.abs(dx)<6 || Math.abs(dx)<Math.abs(e.clientY-drag.y)) return;
+        moved = true;
+        this.setState({hxDrag:true});
+        pin.setPointerCapture(drag.id);
+      }
+      drag.x = e.clientX;
+      move(dx);
+    };
+    const up = e => {
+      if (!drag || drag.id!==e.pointerId) return;
+      drag = null;
+      if (!moved) return;
+      this.setState({hxDrag:false});
+      if (e.type==='pointercancel') stop(); else settle();
+      setTimeout(()=>{moved=false;},0);
+    };
+    const click = e => { if (moved) { e.preventDefault(); e.stopPropagation(); } };
+    const listeners = new AbortController();
+    const opts = {signal:listeners.signal};
+    pin.addEventListener('wheel',wheel,{...opts,passive:false});
+    pin.addEventListener('pointerdown',down,opts);
+    pin.addEventListener('click',click,{...opts,capture:true});
+    window.addEventListener('pointermove',slide,{...opts,passive:true});
+    window.addEventListener('pointerup',up,opts);
+    window.addEventListener('pointercancel',up,opts);
+    window.addEventListener('resize',stop,opts);
+    this.stopHxDrag = () => {stop(); listeners.abort();};
   }
 
-  hxGo(k) {
-    var sec = document.getElementById('services'); if (!sec) return;
-    var top = sec.getBoundingClientRect().top + window.pageYOffset;
-    var y = top + (sec.offsetHeight - window.innerHeight) * (k / 5 * 0.88 + 0.06);
-    window.scrollTo({ top: y, behavior: 'smooth' });
-  }
   // ===== Продукты: двойная спираль из медных частиц, вращается от скролла =====
   hxInit() {
     var cv = document.getElementById('hxCv'); if (!cv) return;
@@ -363,9 +590,10 @@ class Component extends PageLogic {
       var sec = document.getElementById('services'); if (!sec) return null;
       var rc = sec.getBoundingClientRect(), vh = window.innerHeight || 900;
       var raw = cl(-rc.top / Math.max(1, rc.height - vh));
-      var p = cl((raw - 0.06) / 0.88);
-      var on = rc.top <= 0.5, en = Math.round(cl(raw / 0.05) * 100) / 100;
-      if (Math.abs(p - (self.state.hxp || 0)) > 0.0015 || on !== !!self.state.hxOn || en !== self.state.hxEn) self.setState({ hxp: Math.round(p * 2000) / 2000, hxOn: on, hxEn: en });
+      var p = Math.round(raw * 10000) / 10000;
+      var on = rc.top < vh;
+      self.rollExit?.(rc, vh);
+      if (p !== (self.state.hxp || 0) || on !== !!self.state.hxOn) self.setState({ hxp: p, hxOn: on });
       return { rc: rc, vh: vh, p: p, raw: raw };
     }
     if (reduced) return;
@@ -434,102 +662,89 @@ class Component extends PageLogic {
     this.hxRaf = requestAnimationFrame(frame);
   }
 
-  // ===== Второй экран: звёзды → поток в луче → кольцо вокруг луча → спираль продуктов =====
-  // Буферы спирали строятся тем же генератором (seed 3), что и в hxInit: последний кадр совпадает с первым кадром продуктов.
   frInit() {
-    var cv = document.getElementById('frCv'); if (!cv) return;
-    var self = this, reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function cl(x) { return Math.max(0, Math.min(1, x)); }
-    function prog() {
-      var sec = document.getElementById('abSceneSec'); if (!sec) return null;
-      var rc = sec.getBoundingClientRect(), vh = window.innerHeight || 900;
-      var p = cl(-rc.top / Math.max(1, rc.height - vh));
-      var on = rc.top <= 0.5; if (Math.abs(p - (self.state.frp || 0)) > 0.0015 || on !== !!self.state.frOn) self.setState({ frp: Math.round(p * 2000) / 2000, frOn: on });
-      return { rc: rc, vh: vh, p: p };
-    }
-    if (reduced) return;
-    var gl = null; try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true }); } catch (e) { gl = null; }
-    if (!gl) { var lp = function () { self.frRaf = requestAnimationFrame(lp); prog(); }; this.frRaf = requestAnimationFrame(lp); return; }
-    var VS = [
-      'attribute vec4 aP; attribute vec4 aR; attribute vec4 aQ;',
-      'uniform float uT, uRot, uTan, uAsp, uH, uDpr, uCamZ, uX, uFade, uCX; uniform vec3 uW;',
-      'varying vec3 vC; varying float vA;',
-      'void main(){',
-      '  float rnd = aR.x, ph = rnd * 6.2831; vec3 p;',
-      '  if (aR.w < 1.5) {',
-      '    float yy = aP.x; float ang = aP.y + yy * 1.15 + uRot; float rr = aP.z;',
-      '    vec3 H = vec3(cos(ang) * rr, yy, sin(ang) * rr);',
-      '    H += aP.w * vec3(sin(ph * 3.1 + uT * 0.7), cos(ph * 2.3 + uT * 0.6), sin(ph * 1.7 + uT * 0.8));',
-      '    H.y = mod(H.y + 7.0, 14.0) - 7.0; H.x += uX;',
-      '    vec3 S = vec3(aQ.x * 9.0, aQ.y * 5.5, mod(aQ.z * 9.0 + uT * 0.8 * (0.5 + aQ.w), 9.0) - 6.0);',
-      '    float fy = fract(aQ.y * 0.5 + 0.5 + uT * (0.12 + 0.18 * aQ.w));',
-      '    float ca = ph + uT * 0.6, rc = (0.03 + 0.34 * aQ.w * aQ.w * aQ.w) * (1.3 - fy * 0.8);',
-      '    vec3 C = vec3(uCX + cos(ca) * rc, -2.75 + fy * 5.5, sin(ca) * rc);',
-      '    float ra = ph + uT * (0.25 + 0.35 * aQ.w), rg = 1.35 + aQ.x * 0.1;',
-      '    vec3 R = vec3(cos(ra) * rg, -0.55 + aQ.y * 0.05 + sin(ra * 3.0 + ph) * 0.04, sin(ra) * rg);',
-      '    R = vec3(R.x + uCX, R.y * 0.94 - R.z * 0.34, R.y * 0.34 + R.z * 0.94);',
-      '    float st = rnd * 0.35;',
-      '    float a1 = smoothstep(st, st + 0.65, uW.x), a2 = aQ.w < 0.28 ? 0.0 : smoothstep(st, st + 0.65, uW.y), a3 = smoothstep(st, st + 0.65, uW.z);',
-      '    p = mix(mix(mix(S, C, a1), R, a2), H, a3);',
-      '    vec3 dr = normalize(vec3(-p.z, 0.0, p.x - uCX) + 0.0001);',
-      '    p += dr * (sin(a1 * 3.14159) + sin(a2 * 3.14159) + sin(a3 * 3.14159)) * 0.35 * (rnd - 0.5);',
-      '  } else { p = vec3(aP.x + uX, aP.y, aP.z); }',
-      '  vec3 v = vec3(p.x, p.y, p.z - uCamZ); float z = -v.z;',
-      '  if (z < 0.1) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; vC = vec3(0.0); return; }',
-      '  gl_Position = vec4(v.x / (z * uTan * uAsp), v.y / (z * uTan), 0.0, 1.0);',
-      '  float shade = aR.w < 1.5 ? 0.35 + 0.65 * smoothstep(-1.2, 1.2, p.z) : 1.0;',
-      '  gl_PointSize = clamp(aR.y * uDpr * uH * 0.0092 / z, 0.0, 30.0 * uDpr);',
-      '  float c = aR.z; vec3 col = vec3(0.69, 0.353, 0.2);',
-      '  if (c < 0.85) col = vec3(0.945, 0.62, 0.396);',
-      '  if (c < 0.42) col = vec3(1.0, 0.82, 0.565);',
-      '  if (c < 0.14) col = vec3(1.0, 0.945, 0.886);',
-      '  float edge = 1.0 - smoothstep(4.2, 6.8, abs(p.y));',
-      '  vC = col * shade; vA = (aR.w < 0.5 ? 1.0 : (aR.w < 1.5 ? 0.75 : 0.3 + 0.2 * sin(uT * 2.0 + ph * 9.0))) * (aR.w < 1.5 ? edge : 1.0) * (0.5 + 0.5 * shade) * uFade;',
-      '}'
-    ].join('\n');
-    var FS = 'precision mediump float; varying vec3 vC; varying float vA; void main(){ vec2 q = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(q)); a = a * a * 0.6 + a * 0.4; gl_FragColor = vec4(vC * a * vA * 2.1, a * vA); }';
-    function sh(type, s) { var o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; }
-    var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return;
-    var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); gl.useProgram(pr);
-    // тот же генератор, что в hxInit
-    var MOB = window.innerWidth < 768, NH = MOB ? 8000 : 22000, NR = MOB ? 1400 : 3600, ND = MOB ? 900 : 2200, N = NH + NR + ND;
-    var Pa = new Float32Array(N * 4), Ra = new Float32Array(N * 4), Qa = new Float32Array(N * 4);
-    var seed = 3; function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    function gauss() { return Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(6.2831 * rand()); }
-    var seed2 = 17; function rand2() { seed2 = (seed2 * 16807) % 2147483647; return (seed2 - 1) / 2147483646; }
-    for (var i = 0; i < N; i++) {
-      var y, a0, r0, j, kind, sz;
-      if (i < NH) { y = rand() * 14 - 7; a0 = rand() < 0.5 ? 0 : Math.PI; r0 = 1.05 + gauss() * 0.15; j = Math.abs(gauss()) * 0.1; kind = 0; sz = 1.4 + rand() * 1.6; Pa.set([y, a0 + gauss() * 0.08, r0, j], i * 4); }
-      else if (i < NH + NR) { y = Math.round((rand() * 14 - 7) / 0.32) * 0.32; var u = rand() * 2 - 1; kind = 1; sz = 1.1 + rand() * 0.9; Pa.set([y, u < 0 ? Math.PI : 0, Math.abs(u) * 1.05, 0.012], i * 4); }
-      else { kind = 2; sz = 1.0 + rand() * 1.6; Pa.set([(rand() - 0.5) * 18, (rand() - 0.5) * 11, -9 + rand() * 7, 0], i * 4); }
-      Ra.set([rand(), sz, rand(), kind], i * 4);
-      Qa.set([rand2() * 2 - 1, rand2() * 2 - 1, rand2(), rand2()], i * 4);
-    }
-    function attr(name, arr) { var loc = gl.getAttribLocation(pr, name), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); }
-    attr('aP', Pa); attr('aR', Ra); attr('aQ', Qa);
-    var U = {}; ['uT', 'uRot', 'uTan', 'uAsp', 'uH', 'uDpr', 'uCamZ', 'uX', 'uW', 'uFade', 'uCX'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
-    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
-    var TAN = Math.tan(19 * Math.PI / 180);
-    function frame(now) {
-      self.frRaf = requestAnimationFrame(frame);
-      var s = prog(); if (!s) return;
-      if (s.rc.top > s.vh || s.rc.bottom < 0) return;
-      var W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-      gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
-      var t = now / 1000, p = s.p, mob = W < 768;
-      // центр луча и кольца — середина экрана; спираль — там же, где в продуктах
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uRot, t * 0.18);
-      gl.uniform1f(U.uTan, TAN); gl.uniform1f(U.uAsp, W / H); gl.uniform1f(U.uH, H); gl.uniform1f(U.uDpr, dpr);
-      gl.uniform1f(U.uCamZ, mob ? 9.5 : 7.2); gl.uniform1f(U.uFade, cl(p / 0.04));
-      var camZ = mob ? 9.5 : 7.2, cxw = mob ? 0 : 0.36 * camZ * TAN * (W / H);
-      gl.uniform1f(U.uCX, cxw);
-      gl.uniform1f(U.uX, (mob ? 0 : 0.55) * cl((p - 0.8) / 0.15));
-      gl.uniform3f(U.uW, cl((p - 0.08) / 0.16), cl((p - 0.36) / 0.14), cl((p - 0.8) / 0.15));
-      gl.drawArrays(gl.POINTS, 0, N);
-    }
-    this.frRaf = requestAnimationFrame(frame);
+    const scene = document.getElementById('abSceneSec');
+    const pin = scene.querySelector('.frPin'), title = pin.querySelector('.frT');
+    const list = pin.querySelector('.frList'), cards = Array.from(list.children);
+    const compact = matchMedia('(max-width:1100px),(max-height:670px),(prefers-reduced-motion:reduce)');
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+    const cv = document.getElementById('fxCv'), home = cv.parentNode, next = cv.nextSibling;
+    const clamp = v => Math.max(0, Math.min(1,v));
+    const smooth = v => { const u = clamp(v); return u*u*(3-2*u); };
+    const starts = [];
+    let started, finished = false;
+    // Оставляем место под заголовок, даже если текст переносится на лишнюю строку.
+    const layout = () => {
+      const h = cards[0].offsetHeight;
+      const spare = pin.clientHeight - 84 - title.offsetHeight - h - innerHeight*.12;
+      list.style.setProperty('--drop', (compact.matches ? 0 : Math.max(0,Math.min(h+14,spare)))+'px');
+    };
+    this.frObserver = new ResizeObserver(layout);
+    [pin,title,...cards].forEach(el => this.frObserver.observe(el));
+    layout();
+    this.frRestore = () => {
+      cv.style.opacity = '';
+      cv.style.display = '';
+      if (cv.parentNode !== home) home.insertBefore(cv,next);
+    };
+    this.frScatter = 0;
+    this.frUpdate = (now,hp) => {
+      if (reduced.matches) return;
+      if (hp < .999) {
+        if (started !== undefined) {
+          this.frRestore();
+          started = undefined;
+          starts.length = 0;
+          this.frScatter = 0;
+          finished = false;
+        }
+        return;
+      }
+      if (started === undefined) {
+        pin.prepend(cv);
+        started = now;
+      }
+      const flow = compact.matches, vh = innerHeight;
+      const rect = scene.getBoundingClientRect();
+      const p = flow ? 0 : clamp(-rect.top / Math.max(1,rect.height-vh));
+      // Точки остаются за обоими блоками и гаснут уже внутри каталога.
+      const field = smooth((rect.bottom+vh*.38)/(vh*1.18));
+      cv.style.opacity = field;
+      cv.style.display = field>.001 ? '' : 'none';
+      if (finished && this.frScatter>=1) return;
+      const elapsed = now-started;
+      this.frScatter = 1-Math.pow(1-clamp(elapsed/1250),3);
+      const enter = clamp(elapsed/760);
+      title.style.opacity = smooth(enter/.78);
+      title.style.transform = enter<1 ? 'translateY('+(-52*Math.pow(1-enter,3)).toFixed(2)+'px)' : '';
+
+      // В узкой раскладке отслеживаем исходное положение карточек без сдвига.
+      const top = flow && !finished ? list.getBoundingClientRect().top : 0;
+      const offsets = flow && !finished ? cards.map(card => card.offsetTop-list.offsetTop) : null;
+      const clock = Math.max(elapsed,(p-.325)*2600);
+      let complete = true;
+      for (let i=0;i<cards.length;i++) {
+        const card = cards[i];
+        let phase = 1;
+        if (!finished) {
+          if (flow) {
+            if (top+offsets[i]<vh*.98 && starts[i]===undefined) starts[i]=now;
+            phase = starts[i]===undefined ? 0 : clamp((now-starts[i]-i*45)/780);
+          } else {
+            phase = clamp((clock-90-i*135)/990);
+          }
+        }
+        if (phase<1) complete = false;
+        const remaining = Math.pow(1-clamp(phase/.82),2.5);
+        const dy = (i%2 ? 1 : -1) * (flow ? 34 : Math.min(210,vh*.21)) * remaining;
+        const alpha = smooth(phase/.5);
+        card.style.transform = remaining ? 'translateY('+dy.toFixed(2)+'px)' : '';
+        card.style.opacity = alpha;
+        card.style.visibility = alpha>0 ? '' : 'hidden';
+        card.style.setProperty('--fr-content',smooth((phase-.55)/.45));
+      }
+      finished = complete;
+    };
   }
 
   // ===== «Как внедряем»: звёздная пыль и медный поток частиц по линии шагов =====
@@ -593,45 +808,1288 @@ class Component extends PageLogic {
     this.impRaf = requestAnimationFrame(frame);
   }
 
+  printingCase() {
+    return {
+      name: 'Щербинская типография', tag: 'ИИ-платформа',
+      ind: 'Щербинская типография · Полиграфия · группа РТ-Техприёмка',
+      title: 'Тестируем ИИ-помощника для технолога',
+      lead: 'ИИ сверяет заказ с планом производства до запуска тиража.',
+      task: 'Проверить, достаточно ли данных в заказе и все ли требования учтены в плане производства.',
+      sol: 'В Щербинской типографии тестируют корпоративную ИИ-платформу. ИИ-агент анализирует заказ и сопоставляет требования клиента с запланированными операциями.',
+      res: 'Технолог может заметить расхождения и уточнить детали у заказчика до запуска тиража.',
+      link: 'https://rttec.ru/media/news/896/', linkText: 'Читать новость о проекте'
+    };
+  }
+
+  bonusCase() {
+    return {
+      name: 'Система премирования', tag: 'Корпоративная цифровая система',
+      ind: 'АО «РТ-Техприёмка» · Система премирования', title: 'Автоматизировали расчёт премий',
+      lead: 'Система учитывает выполнение КПЭ за квартал и год.',
+      task: 'Связать цели компании с показателями каждого сотрудника и рассчитывать премии по единым правилам.',
+      sol: 'Сотрудники и руководители согласуют ключевые показатели эффективности (КПЭ) в системе. Она автоматически собирает данные о выполнении плана и показывает их на персональной панели.',
+      res: 'Сотрудники видят свои результаты в реальном времени. Подготовка документов для премирования занимает меньше времени.',
+      link: 'https://rttec.ru/media/news/877/', linkText: 'Читать новость о внедрении'
+    };
+  }
+
+  qualityCase() {
+    return {
+      name: 'TexxAI', tag: 'Управление качеством',
+      ind: 'АО «РТ-Техприёмка» · Управление качеством',
+      title: 'Проверяем отчёты с помощью TexxAI',
+      lead: 'ИИ сверяет отчёт с документами и отмечает, где не хватает подтверждений.',
+      task: 'Проверить, какие работы по проекту выполнены, и оценить, устраняют ли предложенные меры причины нарушений.',
+      sol: 'В TexxAI загрузили внутренние стандарты и методики проверки проектов. Платформа сопоставляет отчёты с документами и помогает эксперту оценить риск повторных нарушений.',
+      res: 'Эксперт видит, по каким пунктам не хватает данных, и получает список вопросов для рабочего совещания.',
+      link: 'https://rttec.ru/media/news/885/', linkText: 'Читать новость о TexxAI'
+    };
+  }
+
   bnVals() {
     var self = this, k = this.state.bnOpen, out = {};
     var D = [
-      { ind: 'Щербинская типография · Полиграфия', title: 'Запустили ИИ-платформу в типографии',
-        task: 'Данные о качестве и производстве собирались вручную в таблицах, сводка для руководства готовилась несколько дней.',
-        sol: 'Подключили платформу ТехИкс: единые формы ввода с проверкой, автоматическая сводка и дашборды для руководства.',
-        res: 'Отклонения видны в одном окне сразу после ввода данных. [подтвердить]', m1: '[N] дней', m1t: 'экономия на подготовке сводки', m2: '2026', m2t: 'запуск платформы' },
-      { ind: 'АО «РТ-Техприёмка» · Система премирования', title: 'Перевели премирование сотрудников в цифру',
-        task: 'Показатели для расчёта премий собирались из разных подразделений вручную, расчёт занимал время и вызывал вопросы.',
-        sol: 'Внедрили корпоративную цифровую систему премирования на базе платформы ТехИкс.',
-        res: 'Расчёт по единым показателям, прозрачный для руководителей и сотрудников. [подтвердить]', m1: '[N]', m1t: 'сотрудников в системе', m2: '2026', m2t: 'запуск системы' },
-      { ind: 'АО «РТ-Техприёмка» · Управление качеством', title: 'Собственная ИИ-платформа для управления качеством',
-        task: 'Нужна единая картина качества по предприятиям группы — от участка до руководства компании.',
-        sol: 'Платформа собирает данные по всей структуре, считает отклонения, а ИИ-агенты готовят отчёты по запросу на естественном языке.',
-        res: 'Руководство получает сводку по качеству без ручного свода. [подтвердить]', m1: '[N]', m1t: 'подразделений подключено', m2: '2026', m2t: 'представлена платформа' }
+      this.printingCase(),
+      this.bonusCase(),
+      this.qualityCase(),
+      { ind: 'АО «РТ-Техприёмка» · Совместная работа', title: 'Разработали онлайн-доску MyBoards',
+        lead: 'Команды собирают идеи, рисуют схемы и ведут задачи на одной доске.',
+        task: 'Дать участникам проекта общий холст, на котором можно вместе разбирать идеи и планировать работу.',
+        sol: 'В MyBoards участники одновременно редактируют доску, добавляют стикеры, рисуют блок-схемы и строят интеллект-карты. Автор выбирает, кто может вносить изменения.',
+        res: 'После обсуждения команда может на том же холсте разложить задачи по колонкам канбан-доски и следить за ходом работы.',
+        link: 'https://myboards.ru/', linkText: 'Открыть MyBoards' }
     ];
-    for (var i = 0; i < 3; i++) out['bnOpen' + i] = (function (ii) { return function () { self.setState({ bnOpen: ii }); }; })(i);
-    out.bnClose = function () { self.setState({ bnOpen: null }); };
+    D.forEach((item,i) => {
+      if (!item.link) return;
+      out['bnLabel'+i] = item.ind;
+      out['bnTitle'+i] = item.title;
+      out['bnLead'+i] = item.lead;
+    });
+    for (let i=0;i<D.length;i++) out['bnOpen'+i] = e => {
+      const currentTarget = e.currentTarget;
+      const open = () => self.openDialog('.bnModal',{bnOpen:i},{currentTarget});
+      const wave = self.glassWaves?.get(currentTarget);
+      if (wave && e.detail && !e.target.closest('.bnBody')) wave(e,open);
+      else open();
+    };
+    out.bnClose = e => {
+      const box = document.querySelector('.bnModal');
+      if (e.currentTarget.matches('a[href="#contact"]')) {
+        box.launcher = null;
+        box.close();
+        document.querySelector('#contact input[name=fname]').focus({preventScroll:true});
+      } else box.close();
+    };
     var c = (k == null) ? null : D[k];
-    out.bnModalS = c ? 'display: flex;' : 'display: none;';
+    out.bnPublished = !!c?.link;
+    out.bnLink = c?.link || '';
+    out.bnLinkText = c?.linkText || '';
     out.bnMInd = c ? c.ind : ''; out.bnMTitle = c ? c.title : ''; out.bnMTask = c ? c.task : ''; out.bnMSol = c ? c.sol : ''; out.bnMRes = c ? c.res : '';
-    out.bnMm1 = c ? c.m1 : ''; out.bnMm1t = c ? c.m1t : ''; out.bnMm2 = c ? c.m2 : ''; out.bnMm2t = c ? c.m2t : '';
     return out;
   }
   // ===== Кейсы: анимации плиток, наклон за курсором, появление на скролле =====
+  initCaseGlass(card) {
+    const photo = card.querySelector('.bnPhoto img'), glass = card.querySelector('.bnFlutes');
+    const ctx = glass.getContext('2d');
+    if (!ctx) return () => {};
+    // Сохраняем преломлённое изображение. При движении мыши меняется только маска.
+    const paint = () => {
+      const w = glass.clientWidth, h = glass.clientHeight;
+      if (!photo.naturalWidth || !w || !h) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      glass.width = Math.round(w*dpr);
+      glass.height = Math.round(h*dpr);
+      ctx.scale(dpr,dpr);
+      const style = getComputedStyle(photo);
+      const fit = style.objectFit === 'contain' ? Math.min : Math.max;
+      const scale = fit(w/photo.naturalWidth,h/photo.naturalHeight);
+      const iw = photo.naturalWidth*scale, ih = photo.naturalHeight*scale;
+      const rib = w/Math.round(w/Math.max(15, Math.min(32,w/21)));
+      const soft = document.createElement('canvas');
+      soft.width = Math.ceil(w/3); soft.height = Math.ceil(h/4);
+      const blur = soft.getContext('2d');
+      blur.scale(soft.width/w,soft.height/h);
+      blur.imageSmoothingQuality = 'high';
+      const [px,py] = style.objectPosition.split(' ').map(parseFloat);
+      blur.drawImage(photo,(w-iw)*px/100,(h-ih)*py/100,iw,ih);
+      // Каждое ребро сжимает середину кадра и сильнее преломляет края.
+      for (let x=0; x<w; x++) {
+        const u = ((x+.5)/rib%1)*2-1;
+        const shift = (u*.21+u*u*u*.34)*rib;
+        const sx = Math.max(0,Math.min(soft.width-1,(x+shift)*soft.width/w));
+        ctx.drawImage(soft,sx,0,1,soft.height,x,0,1.1,h);
+      }
+      const facet = ctx.createLinearGradient(0,0,rib,0);
+      for (const [at,color] of [[0,'#000007cc'],[.055,'#00000785'],[.12,'#fff8ed4d'],[.18,'#ffffff0d'],[.34,'#00000614'],[.72,'#08080b40'],[.94,'#00000298'],[1,'#080808aa']]) facet.addColorStop(at,color);
+      ctx.fillStyle = '#08090d40';
+      ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = facet;
+      for(let x=0;x<w;x+=rib){ctx.fillRect(0,0,rib+.2,h);ctx.translate(rib,0)}
+    };
+    const observer = new ResizeObserver(paint);
+    observer.observe(glass);
+    photo.addEventListener('load',paint);
+    let timer;
+    const reveal = (event,open) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !photo.naturalWidth) return open();
+      if (timer) return;
+      const r = card.getBoundingClientRect(), x = event.clientX-r.left, y = event.clientY-r.top;
+      card.style.setProperty('--mx',x+'px');
+      card.style.setProperty('--my',y+'px');
+      const reach = Math.hypot(Math.max(x,r.width-x), Math.max(y,r.height-y));
+      card.style.setProperty('--bn-wave', Math.ceil(reach*2)+'px');
+      card.classList.add('bnWave');
+      timer = setTimeout(() => {
+        timer = null;
+        card.classList.remove('bnWave');
+        if (card.isConnected && !document.querySelector('dialog[open]')) open();
+      },330);
+    };
+    this.glassWaves.set(card,reveal);
+    const tap = e => { if (e.target === card) reveal(e, () => {}); };
+    if (card.classList.contains('bnCta')) card.addEventListener('click',tap);
+    return () => {
+      card.removeEventListener('click',tap);
+      observer.disconnect();
+      photo.removeEventListener('load',paint);
+      clearTimeout(timer);
+    };
+  }
+
+  // Один проход от показателей к стеклу кейсов, без дополнительной высоты прокрутки.
+  initCaseEntrance(cards) {
+    const company=document.getElementById('company'),cases=document.getElementById('cases');
+    const stats=company.querySelector('.coStats'),panel=company.querySelector('.coCard');
+    const numbers=[...stats.querySelectorAll('b')],header=cases.querySelector('.bnHead');
+    const pair=cards.slice(0,2),photos=pair.map(card=>card.querySelector('.bnPhoto'));
+    const bodies=pair.map(card=>card.querySelector('.bnBody'));
+    const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    if(!ctx||reduced.matches)return null;
+    const ramp=(a,b,x)=>{
+      const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+      return t*t*(3-2*t);
+    };
+    layer.className='bnRefraction';
+    layer.setAttribute('aria-hidden','true');
+    let geometry,progress=0,peak=0,done=false;
+
+    function measure(base,h){
+      const section=cases.getBoundingClientRect(),cols=pair.map(card=>card.getBoundingClientRect());
+      const w=section.width,source=110,top=cols[0].top-base+source;
+      const height=top+cols[0].height,dpr=Math.min(1.5,devicePixelRatio||1);
+      layer.style.top=(base-source-section.top)+'px';
+      layer.style.height=height+'px';
+      layer.width=Math.ceil(w*dpr);
+      layer.height=Math.ceil(height*dpr);
+      ctx.scale(dpr,dpr);
+      const ribs=[];
+      // Match the pitch of initCaseGlass, including the single-column layout.
+      for(const [i,col] of cols.entries()){
+        if(Math.abs(col.top-cols[0].top)>2)continue;
+        const width=photos[i].clientWidth;
+        const count=Math.max(1,Math.round(width/Math.max(15,Math.min(32,width/21))));
+        const rib=width/count;
+        for(let j=0;j<count;j++){
+          const x=col.left-section.left+pair[i].clientLeft+rib*j,u=(x+rib/2)/w;
+          const phase=Math.min(1,Math.abs(Math.sin((u-.10)*Math.PI*3))*.62+u*.38);
+          ribs.push({x,rib,u,phase});
+        }
+      }
+      geometry={w,h,source,top,height,ribs};
+    }
+
+    function glow(x,y,w,h,opacity){
+      ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+      const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#ffc887');g.addColorStop(.3,'#f58b46aa');g.addColorStop(1,'#da551500');
+      ctx.globalAlpha=opacity;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+    }
+    function paint(p){
+      const {w,h,source,top,height,ribs}=geometry;
+      ctx.clearRect(0,0,w,height);
+      numbers.forEach((number,i)=>number.style.backgroundPosition=100*Math.sin(Math.PI*ramp(i*.04,.36+i*.04,p))+'% 50%');
+      const title=ramp(.3,.64,p);
+      header.style.opacity=title;header.style.translate='0 '+(1-title)*12+'px';
+      for(const [i,card] of pair.entries()){
+        const t=ramp(.41+i*.055,.88+i*.055,p);
+        card.style.opacity=t;
+        card.style.clipPath=t<1?'inset(0 0 '+100*(1-t)+'% 0 round 20px)':'';
+        bodies[i].style.opacity=ramp(.63,.92,p);
+        const photo=photos[i];
+        photo.style.scale=1+.075*(1-t);
+        photo.style.opacity=.78+.22*t;
+      }
+      if(p<=0||p>=1)return;
+      const fall=top-source;
+      for(const {x,rib,u,phase} of ribs){
+        const q=ramp(.03+.19*phase,.73+.21*phase,p);
+        if(q<=0||q>=1)continue;
+        const peak=source+(fall+Math.min(210,h*.28))*q;
+        const energy=Math.sin(Math.PI*q)**.75;
+        const damp=1-.85*(1-ramp(.12,.3,u))*ramp(.36,.55,p);
+        const bright=energy*damp*(.74+.26*Math.cos(u*42-p*9));
+        const span=fall*.60+rib*2;
+        if(peak<top+10)glow(x+rib*.42,peak,rib*2.8,span*.8,.056*bright);
+        ctx.save();ctx.beginPath();ctx.rect(x,source-5,rib,Math.max(1,height-source));ctx.clip();
+        const shaft=ctx.createLinearGradient(0,peak-span,0,peak+span*.8);
+        shaft.addColorStop(0,'#ce551100');shaft.addColorStop(.36,'#f6802929');shaft.addColorStop(.55,'#ffae54b5');shaft.addColorStop(.67,'#ffdca273');shaft.addColorStop(1,'#ff7d2700');
+        ctx.globalAlpha=.37*bright;ctx.fillStyle=shaft;ctx.fillRect(x,source-4,rib*.96,height);
+        ctx.globalAlpha=bright;ctx.fillRect(x+rib*.12,source-4,1.2,height);
+        ctx.globalAlpha=bright*.27;ctx.fillRect(x+rib*.12,source-4,rib*.13,height);
+        ctx.globalAlpha=bright*.44;ctx.fillRect(x+rib*.91,source-4,.65,height);
+        ctx.fillStyle='#fff4ce';ctx.globalAlpha=bright*.88;
+        ctx.fillRect(x+rib*.12,peak-13,1.05,19);
+        ctx.restore();
+        if(q<.25)glow(x+rib*.4,source,rib*1.7,9,.33*Math.sin(q*Math.PI*4));
+      }
+      ctx.globalAlpha=1;
+    }
+
+    function finish(){
+      if(done)return;
+      done=true;
+      window.removeEventListener('scroll',update);
+      window.removeEventListener('resize',refresh);
+      reduced.removeEventListener('change',finish);
+      cases.removeEventListener('focusin',finish);
+      observer.disconnect();
+      layer.remove();
+      header.style.removeProperty('opacity');
+      header.style.removeProperty('translate');
+      stats.classList.remove('coShine');
+      numbers.forEach(n=>n.style.removeProperty('background-position'));
+      pair.forEach((card,i)=>{
+        card.classList.add('in');
+        card.style.removeProperty('clip-path');
+        card.style.removeProperty('opacity');
+        photos[i].style.removeProperty('scale');
+        photos[i].style.removeProperty('opacity');
+        bodies[i].style.removeProperty('opacity');
+      });
+      cases.classList.remove('bnEntering');
+    }
+    function update(){
+      if(done)return;
+      const h=innerHeight,base=panel.getBoundingClientRect().bottom;
+      if(progress>0 && peak-scrollY>4){finish();return}
+      if(!geometry && base>h*.78)return;
+      const sectionTop=company.getBoundingClientRect().top;
+      // Leave the previous number assembly fully visible before starting the shine.
+      const start=Math.min(h*.78,base-sectionTop);
+      if(base>=start && !progress)return;
+      if(!geometry){
+        measure(base,h);
+        cases.append(layer);
+        stats.classList.add('coShine');
+      }
+      const range=geometry.top-geometry.source+start-h*.36;
+      const p=Math.max(progress,(start-base)/Math.max(1,range));
+      if(p>=1){finish();return}
+      peak=Math.max(peak,scrollY);
+      progress=p;
+      paint(p);
+    }
+    function refresh(){geometry=null;update()}
+    const observer=new ResizeObserver(refresh);
+    observer.observe(panel);
+    observer.observe(cases);
+    cases.classList.add('bnEntering');
+    cases.addEventListener('focusin',finish);
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',refresh);
+    reduced.addEventListener('change',finish);
+    update();
+    return finish;
+  }
+
+  // От трёх точек на стекле к первому вопросу, один раз за просмотр.
+  initFaqEntrance() {
+    const cases = document.getElementById('cases'),
+      faq = document.getElementById('faq');
+    const card = cases.querySelector('#case-contact[data-bn="dialog"]'),
+      button = faq?.querySelector('#fq0-q');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!card || !button || reduced.matches || button.getAttribute('aria-expanded') !== 'true') return;
+    const art = card.querySelector('.bnLight'),
+      first = button.parentElement,
+      text = button.firstElementChild;
+    const questions = first.parentElement,
+      title = questions.previousElementSibling,
+      rows = [...questions.children];
+    const layer = document.createElement('canvas'),
+      ctx = layer.getContext('2d'),
+      bubble = document.createElement('div');
+    if (!ctx) return;
+    layer.className = 'bnDots';
+    bubble.className = 'bnTyping';
+    for (const el of [layer, bubble]) el.setAttribute('aria-hidden', 'true');
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    function ramp(a, b, x) {
+      const t = clamp((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    }
+    let geo,
+      minTop = Infinity,
+      minBottom = Infinity,
+      progress = 0,
+      done = false;
+    function measure() {
+      const w = cases.clientWidth,
+        base = cases.getBoundingClientRect();
+      const src = art.getBoundingClientRect(),
+        c = card.getBoundingClientRect();
+      // Координаты реплики в digital-dialog.svg с учётом object-fit: contain.
+      const scale = Math.min(src.width / 1000, src.height / 560),
+        sy = src.top + src.height * 0.5 + 44 * scale;
+      const sx = src.left + src.width * 0.5 + 129 * scale;
+      const b = button.getBoundingClientRect(),
+        endX = b.right - 22;
+      const origin = sy - base.top - 54,
+        foot = c.bottom - base.top - origin,
+        ey = b.top - base.top - origin + b.height * 0.5;
+      const mobile = w <= 767;
+      const destX = endX - 38,
+        curveX = c.right - (mobile ? 18 : 23);
+      const dockX = mobile ? c.left + c.width * 0.66 : c.left + c.width * 0.2;
+      const midY = foot + (faq.getBoundingClientRect().top - c.bottom) * 0.48;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      let d =
+        'M ' +
+        sx +
+        ' 54 C ' +
+        (sx + 85 * scale) +
+        ' 70 ' +
+        curveX +
+        ' 38 ' +
+        curveX +
+        ' ' +
+        foot * 0.51 +
+        ' S ' +
+        curveX +
+        ' ' +
+        (foot + 15) +
+        ' ' +
+        dockX +
+        ' ' +
+        midY;
+      if (mobile)
+        d +=
+          ' C ' +
+          (dockX - 90) +
+          ' ' +
+          (midY + 24) +
+          ' ' +
+          endX +
+          ' ' +
+          (midY - 58) +
+          ' ' +
+          endX +
+          ' ' +
+          (midY + 44) +
+          ' S ' +
+          endX +
+          ' ' +
+          (ey - 45) +
+          ' ' +
+          destX +
+          ' ' +
+          ey;
+      else d += ' C ' + (dockX - 155) + ' ' + (midY + 55) + ' ' + (destX - 130) + ' ' + ey + ' ' + destX + ' ' + ey;
+      path.setAttribute('d', d);
+      const count = 420,
+        total = path.getTotalLength(),
+        pts = Array.from({ length: count + 1 }, (_, i) => path.getPointAtLength((i * total) / count));
+      const dpr = Math.min(1.5, devicePixelRatio || 1),
+        height = ey + 115;
+      layer.style.top = origin + 'px';
+      layer.style.height = height + 'px';
+      layer.width = w * dpr;
+      layer.height = height * dpr;
+      ctx.scale(dpr, dpr);
+
+      geo = { pts, count, w, height, ey, endX, scale, box: b, origin };
+    }
+    function halo(x, y, r, opacity) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, '#fff1c9');
+      g.addColorStop(0.1, '#ffb777cb');
+      g.addColorStop(0.38, '#ff8f424a');
+      g.addColorStop(1, '#ff7c1800');
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    function paint(p) {
+      if (!geo) return;
+      const { pts, count, w, height, origin, ey, endX, scale, box } = geo;
+      ctx.clearRect(0, 0, w, height);
+      const expand = ramp(0.575, 0.78, p),
+        resolve = ramp(0.65, 0.815, p);
+      const showTitle = ramp(0.24, 0.55, p),
+        appear = ramp(0.68, 0.808, p);
+      title.style.opacity = showTitle;
+      title.style.translate = '0 ' + (1 - showTitle) * 14 + 'px';
+      first.style.borderTopColor = 'rgba(255,236,203,' + (0.35 * expand * (1 - resolve) + 0.13 * resolve) + ')';
+      text.style.opacity = appear;
+      text.style.translate = (1 - appear) * 22 + 'px 0';
+
+      first.style.setProperty('--fq-icon', resolve);
+      first.style.setProperty('--fq-tint', 'rgba(255,181,107,' + 0.38 * Math.sin(Math.PI * resolve) + ')');
+      first.style.setProperty('--fq-turn', 45 * ramp(0.76, 0.91, p) + 'deg');
+      const reveal = ramp(0.765, 0.97, p);
+      first.style.setProperty('--fq-open', reveal + 'fr');
+      first.style.setProperty('--fq-answer', ramp(0.79, 0.95, p));
+      for (let i = 1; i < rows.length; i++) {
+        const a = ramp(0.71 + i * 0.023, 0.87 + i * 0.023, p);
+        rows[i].style.opacity = a;
+        rows[i].style.translate = '0 ' + (1 - a) * 12 + 'px';
+      }
+      questions.style.borderBottomColor = 'rgba(255,255,255,' + 0.13 * reveal + ')';
+      const bw = 118 + expand * (box.width - 118),
+        bh = 54 + (box.height - 54) * expand;
+      Object.assign(bubble.style, {
+        top: origin + ey - bh / 2 + 'px',
+        left: box.right - bw + 'px',
+        width: bw + 'px',
+        height: bh + 'px',
+        borderRadius: 25 * (1 - expand) + 4 + 'px',
+        opacity: ramp(0.425, 0.51, p) * (1 - ramp(0.64, 0.83, p)),
+      });
+      bubble.style.setProperty('--sheen', 100 * (1 - expand) + '%');
+      if (p <= 0.001 || p > 0.93) return;
+      function at(u, i) {
+        const t = clamp(u),
+          n = Math.round(t * count),
+          a = pts[n],
+          b = pts[Math.min(count, n + 2)],
+          c = pts[Math.max(0, n - 2)];
+        const tail = Math.atan2(b.y - c.y, b.x - c.x),
+          g = ramp(0, 0.16, t) * (1 - ramp(0.83, 1, t)),
+          off = i * (4 + 5 * Math.cos(t * 9 + p * 7));
+        return [
+          a.x + off * Math.sin(tail) * g + i * 90 * scale * (1 - ramp(0, 0.19, t)) + i * 22 * ramp(0.84, 1, t),
+          a.y - off * Math.cos(tail) * g + i * 9 * scale * (1 - ramp(0, 0.19, t)),
+        ];
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = -1; i <= 1; i++) {
+        const u = ramp(0.04 + (1 - i) * 0.026, 0.44 + (1 - i) * 0.029, p),
+          amp = ramp(0, 0.07, p) * (1 - ramp(0.57, 0.675, p));
+        const tail = 0.33 * ramp(0, 0.14, p) * (1 - ramp(0.42, 0.565, p));
+        if (tail > 0.001) {
+          for (let n = 0; n < 68; n++) {
+            const z = n / 68,
+              t = u - z * tail;
+            if (t < 0) break;
+            const [x, y] = at(t, i),
+              [a, b] = at(Math.max(0, t - tail / 68), i);
+            ctx.strokeStyle = i === 1 ? '#fff1d6' : i === 0 ? '#ffb262' : '#ec863f';
+            ctx.globalAlpha = 0.85 * amp * (1 - z) ** 1.7;
+            ctx.lineWidth = 1.45 - z * 0.92;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(a, b);
+            ctx.stroke();
+            if (n % 3 === 0) halo(x, y, 15, 0.105 * amp * (1 - z));
+            if (n % 2 === 0) {
+              ctx.globalAlpha = 0.7 * (1 - z) * amp;
+              ctx.fillStyle = '#ffc893';
+              ctx.beginPath();
+              ctx.arc(
+                x + Math.sin(n * 678 + i) * z * 18,
+                y + Math.cos(n * 103 + i) * z * 23,
+                1.1 * (1 - z * 0.6),
+                0,
+                Math.PI * 2,
+              );
+              ctx.fill();
+            }
+          }
+        }
+        const [x0, y0] = at(u, i),
+          x = x0 + (endX - x0) * expand,
+          y = y0 - Math.sin(Math.PI * ramp(0.448 + 0.03 * (i + 1), 0.562 + 0.03 * (i + 1), p)) * 6;
+        halo(x, y, 30, amp * 0.9);
+        ctx.fillStyle = '#ffe1bb';
+        ctx.globalAlpha = amp;
+        ctx.beginPath();
+        ctx.arc(x, y, 3 + 2 * ramp(0.39, 0.49, p), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      halo(endX, ey, 65, 0.72 * Math.sin(Math.PI * resolve));
+      ctx.restore();
+    }
+
+    function finish() {
+      if (done) return;
+      done = true;
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', refresh);
+      reduced.removeEventListener('change', finish);
+      faq.removeEventListener('focusin', finish);
+      faq.removeEventListener('click', finish, true);
+      observer.disconnect();
+      layer.remove();
+      bubble.remove();
+      if (!faq.classList.contains('fqEntering')) return;
+      faq.classList.remove('fqEntering');
+      for (const el of [title, text, ...rows.slice(1)]) {
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('translate');
+      }
+      for (const prop of ['--fq-icon', '--fq-tint', '--fq-turn', '--fq-open', '--fq-answer', 'border-top-color'])
+        first.style.removeProperty(prop);
+      questions.style.removeProperty('border-bottom-color');
+    }
+    function update() {
+      if (done) return;
+      // Сворачивание предыдущих сцен меняет scrollY даже при неподвижном FAQ.
+      const faqTop = faq.getBoundingClientRect().top;
+      const bottom = card.getBoundingClientRect().bottom,
+        h = innerHeight;
+      // При выравнивании якоря карточка остаётся на месте, а FAQ смещается.
+      // Возврат вверх двигает оба блока вниз одновременно.
+      if (faqTop > minTop + 4 && bottom > minBottom + 4) return finish();
+      if (!progress && bottom >= h * 0.79) return;
+      const top = button.getBoundingClientRect().top;
+      if (location.hash === '#faq' || top <= h * 0.26) return finish();
+      if (!geo) {
+        measure();
+        cases.append(layer, bubble);
+        faq.classList.add('fqEntering');
+      }
+      // Небольшое замедление на индикаторе набора без дополнительной прокрутки.
+      const t = clamp((h * 0.79 - bottom) / Math.max(1, h * 0.53 + top - bottom));
+      const p = t + 0.066 * (ramp(0.015, 0.4, t) - 2 * ramp(0.4, 0.67, t) + ramp(0.67, 1, t));
+      minTop = Math.min(minTop, faqTop);
+      minBottom = Math.min(minBottom, bottom);
+      progress = Math.max(progress, p);
+      paint(progress);
+    }
+    function refresh() {
+      geo = null;
+      minTop = minBottom = Infinity;
+      update();
+    }
+    const observer = new ResizeObserver(refresh);
+    for (const el of [art, button, cases]) observer.observe(el);
+    faq.addEventListener('focusin', finish);
+    faq.addEventListener('click', finish, true);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', refresh);
+    reduced.addEventListener('change', finish);
+    update();
+    return finish;
+  }
+
+  // Четыре линии от последнего вопроса до подчёркиваний полей.
+  initContactLines() {
+    const faq = document.getElementById('faq'),
+      contact = document.getElementById('contact');
+    const list = faq?.querySelector('#fq0-q')?.parentElement.parentElement;
+    const form = contact?.querySelector('form'),
+      link = faq?.querySelector('a[href="#contact"]');
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+    if (
+      !list ||
+      !form ||
+      !link ||
+      reduced.matches ||
+      location.hash === '#contact' ||
+      contact.contains(document.activeElement)
+    )
+      return;
+    const intro = contact.firstElementChild.firstElementChild;
+    const fields = [...form.querySelectorAll('.fld')],
+      inputs = [...form.querySelectorAll('input.inp')];
+    const grid = fields[0]?.parentElement;
+    const upper = [...intro.children],
+      rest = [...form.children].filter((el) => el !== grid);
+    const canvas = document.createElement('canvas'),
+      c = canvas.getContext('2d');
+    if (!c || inputs.length !== 4) return;
+    canvas.className = 'contactLines';
+    canvas.setAttribute('aria-hidden', 'true');
+    const events = new AbortController(),
+      { signal } = events;
+    let scene,
+      progress = 0,
+      frame = 0,
+      previousY = scrollY;
+    const clamp = (x) => Math.max(0, Math.min(x, 1)),
+      ease = (x) => x * x * (3 - 2 * x),
+      ramp = (a, b, s) => ease(clamp((s - a) / (b - a))),
+      mix = (x, y, t) => x + (y - x) * t;
+
+    function measure(bottom) {
+      const w = document.documentElement.clientWidth,
+        h = innerHeight,
+        dpr = Math.min(devicePixelRatio, 2),
+        mobile = w <= 767;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const r = list.getBoundingClientRect();
+      const rects = inputs.map((el) => {
+        const b = el.getBoundingClientRect();
+        return { x: b.left, end: b.right, y: b.bottom - bottom - 1 };
+      });
+      const ty = rects[0].y,
+        seam = contact.getBoundingClientRect().top - bottom;
+      const curves = rects.map((b, i) => {
+        const route = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const offset = i - 1.5,
+          sx = r.left + r.width * (mobile ? 0.56 : 0.32);
+        let d = `M ${r.right} 0 H ${sx}`;
+        if (mobile) {
+          // На телефоне ведём линии за текстом по правому краю, затем к полям справа налево.
+          const bend = seam + offset * 13, edge = w - 12 - offset * 4.8;
+          d += ` C ${w*.035} 0 ${w*.06} ${bend} ${w*.47} ${bend+26}
+                 S ${edge} ${ty*.39} ${edge} ${ty*.57}
+                 C ${edge} ${ty*.77} ${edge} ${b.y} ${b.end-34} ${b.y} H ${b.x}`;
+        } else {
+          const crest = seam*1.27 + offset*17, right = w*.71 + offset*24;
+          const turn = b.x - Math.min(w*.055, 73);
+          d += ` C ${w*.26-offset*16} 0 ${w*.185-offset*20} ${crest+seam*.28} ${w*.42} ${crest}
+                 S ${right} ${seam*.53+offset*10} ${right} ${ty*.46+offset*15}
+                 C ${right} ${ty*.64+offset*16} ${turn} ${b.y-69} ${turn} ${b.y-38}
+                 Q ${turn} ${b.y} ${b.x} ${b.y} H ${b.end}`;
+        }
+        route.setAttribute('d', d);
+        const length = route.getTotalLength(),
+          n = Math.ceil(length / 3);
+        const points = Array.from({ length: n + 1 }, (_, j) => route.getPointAtLength((j * length) / n));
+        return { points, n, length, runIn: r.right - sx, runOut: b.end - b.x - (mobile ? 34 : 0) };
+      });
+
+      scene = { w, h, mobile, curves, distance: Math.max(200, h * 0.72 + ty - h * (mobile ? 0.36 : 0.29)) };
+    }
+    const inks = ['#fff1e2', '#ffd190', '#f19e65', '#ffc096'];
+    function stroke(curve, i, v) {
+      const { points, n, length, runIn, runOut } = curve;
+      const delay = i * 0.014,
+        t = clamp((v - delay) / 0.95);
+      const landing = 0.685 + i * 0.024,
+        bend = length - runOut;
+      // Последний отрезок каждой линии замедляется над полем.
+      const at =
+        t < 0.2
+          ? (runIn * t) / 0.2
+          : t < landing
+            ? mix(runIn, bend, (t - 0.2) / (landing - 0.2))
+            : bend + runOut * (1 - (1 - clamp((t - landing) / 0.188)) ** 1.65);
+      const settled = ramp(landing, landing + 0.19, t);
+      const fade = ramp(0, 0.06, t) * (1 - ramp(landing + 0.09, landing + 0.22, t));
+      inputs[i].style.borderBottomColor = 'rgba(244,243,239,' + 0.3 * settled + ')';
+      if (fade <= 0) return;
+      const size = (scene.mobile ? 325 : 660) * (1 - 0.24 * settled);
+      const head = (at * n) / length,
+        span = (size * n) / length;
+      const strength = fade * (0.26 + 0.74 * ramp(0.13, 0.32, t));
+      // Непрерывные штрихи смягчают свечение на поворотах.
+      c.strokeStyle = inks[i];
+      const point = (t) => {
+        const j = Math.min(n - 1, Math.floor(t));
+        return [mix(points[j].x, points[j + 1].x, t - j), mix(points[j].y, points[j + 1].y, t - j)];
+      };
+      for (const [width, alpha, steps] of [
+        [18, 0.033, 3],
+        [7, 0.11, 5],
+        [i === 1 ? 1.8 : 1.35, 0.98, 22],
+      ]) {
+        c.lineWidth = width;
+        c.globalAlpha = (strength * alpha) / steps;
+        for (let j = 0; j < steps; j++) {
+          const f = (j + 0.5) / steps;
+          const from = Math.max(0, head - span * (1 - 0.78 * mix(ease(f), f, 0.65)));
+          const to = Math.min(n, head - span * 0.047 * f);
+          if (to <= from) continue;
+          c.beginPath();
+          c.moveTo(...point(from));
+          for (let k = Math.floor(from) + 1; k < to; k++) c.lineTo(points[k].x, points[k].y);
+          c.lineTo(...point(to));
+          c.stroke();
+        }
+      }
+    }
+    function show(el, t) {
+      el.style.opacity = t;
+      el.style.translate = '0 ' + (1 - t) * 10 + 'px';
+    }
+    function draw(v, bottom) {
+      const { w, h, mobile, curves } = scene;
+      c.clearRect(0, 0, w, h);
+      c.save();
+      c.translate(0, bottom);
+      c.globalCompositeOperation = 'lighter';
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      curves.forEach((curve, i) => stroke(curve, i, v));
+      c.restore();
+      upper.forEach((el, i) =>
+        show(el, ramp((mobile ? 0.46 : 0.545) + 0.045 * i, (mobile ? 0.665 : 0.805) + 0.045 * i, v)),
+      );
+      fields.forEach((el, i) => (el.style.opacity = ramp(0.715 + i * 0.03, 0.835 + i * 0.03, v)));
+      rest.forEach((el) => (el.style.opacity = ramp(0.88, 1, v)));
+    }
+
+    function finish() {
+      if (signal.aborted) return;
+      events.abort();
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      if (!canvas.isConnected) return;
+      canvas.remove();
+      contact.classList.remove('linesEntering');
+      for (const el of [...upper, ...fields, ...rest]) el.style.removeProperty('opacity');
+      for (const el of upper) el.style.removeProperty('translate');
+      for (const el of inputs) el.style.removeProperty('border-bottom-color');
+    }
+    function update() {
+      if (signal.aborted) return;
+      const y = scrollY;
+      if (progress > 0 && previousY - y > 4) return finish();
+      previousY = progress ? Math.max(y, previousY) : y;
+      const bottom = list.getBoundingClientRect().bottom - 1;
+      const travel = innerHeight * 0.72 - bottom;
+      if (travel <= 0 && !scene) return;
+      if (contact.getBoundingClientRect().bottom <= 0) return finish();
+      if (!scene) measure(bottom);
+      const next = travel / scene.distance;
+      if (next >= 1) return finish();
+      if (!canvas.isConnected) {
+        document.body.append(canvas);
+        contact.classList.add('linesEntering');
+      }
+      progress = Math.max(progress, next);
+      draw(progress, bottom);
+    }
+    function resize() {
+      scene = null;
+      previousY = scrollY;
+      update();
+    }
+    // Только кнопка под заголовком FAQ запускает плавную прокрутку к форме.
+    function follow(e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return;
+      if (frame) {
+        finish();
+        return;
+      }
+      const from = scrollY,
+        bottom = list.getBoundingClientRect().bottom - 1;
+      if (!scene) measure(bottom);
+      const distance = bottom - innerHeight * 0.72 + scene.distance;
+      if (distance < 1) {
+        finish();
+        return;
+      }
+      e.preventDefault();
+      history.pushState(null, '', '#contact');
+      const start = performance.now();
+      const duration = 2700 * (1 - progress);
+      function step(now) {
+        const t = clamp((now - start) / duration);
+        window.scrollTo({ top: from + distance * ease(t), behavior: 'instant' });
+        if (t < 1) frame = requestAnimationFrame(step);
+        else {
+          finish();
+          if (e.detail === 0) inputs[0].focus({ preventScroll: true });
+        }
+      }
+      frame = requestAnimationFrame(step);
+    }
+    const observer = new ResizeObserver(resize);
+    for (const el of [contact, grid, inputs[0]]) observer.observe(el);
+    const passive = { passive: true, signal };
+    window.addEventListener('scroll', update, passive);
+    window.addEventListener('resize', resize, passive);
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(
+        type,
+        () => {
+          if (frame) finish();
+        },
+        passive,
+      );
+    }
+    window.addEventListener(
+      'hashchange',
+      () => {
+        if (frame || location.hash === '#contact') finish();
+      },
+      { signal },
+    );
+    reduced.addEventListener('change', finish, { signal });
+    link.addEventListener('click', follow, { signal });
+    form.addEventListener('focusin', finish, { signal });
+    form.addEventListener('pointerdown', finish, passive);
+    form.addEventListener('submit', finish, { signal });
+    update();
+    return finish;
+  }
+
+  // Из разделителя под формой свет переходит в пять фотографий.
+  initDirectionEntrance() {
+    const section = document.getElementById('xsell'),
+      grid = document.getElementById('xsGrid');
+    const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+    if (!grid || !section || reduce.matches || location.hash === '#xsell' || section.contains(document.activeElement))
+      return;
+    const head = section.querySelector('.mCol'),
+      footer = grid.nextElementSibling,
+      cards = [...grid.children];
+    if (!head || !footer || !cards.length) return;
+    const canvas = document.createElement('canvas'),
+      ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.className = 'xsBeams';
+    canvas.setAttribute('aria-hidden', 'true');
+    const events = new AbortController(),
+      { signal } = events;
+    const clamp = (x) => Math.min(1, Math.max(0, x)),
+      ease = (x) => x * x * (3 - 2 * x),
+      ramp = (a, b, x) => ease(clamp((x - a) / (b - a)));
+    const mix = (a, b, u) => a + (b - a) * u;
+    let scene,
+      peak = 0,
+      position = 0;
+    // Все координаты отсчитываются от разделителя, в том числе после изменения высоты формы.
+    function measure(top) {
+      const w = document.documentElement.clientWidth,
+        h = innerHeight,
+        px = Math.min(2, devicePixelRatio || 1),
+        mobile = w <= 767;
+      const rects = cards.map((card) => {
+        const b = card.getBoundingClientRect();
+        return { x: b.left, y: b.top - top, w: b.width, h: b.height, cx: b.left + b.width / 2 };
+      });
+      const last = rects.at(-1),
+        two = !mobile && last.y > rects[0].y + 10;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const from = -h * 0.86,
+        end = mobile ? last.y + last.h - h * 0.74 : -margin;
+      scene = { w, h, from, end, rects, mobile, two };
+      canvas.width = Math.round(w * px);
+      canvas.height = Math.round(h * px);
+      ctx.setTransform(px, 0, 0, px, 0, 0);
+    }
+    function glow(x, y, rx, ry, a, col = '#ffae60') {
+      if (a <= 0 || rx <= 0 || ry <= 0) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(rx, ry);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, '#fff2d5');
+      g.addColorStop(0.15, col + 'b0');
+      g.addColorStop(0.5, col + '33');
+      g.addColorStop(1, col + '00');
+      ctx.fillStyle = g;
+      ctx.globalAlpha = clamp(a);
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    }
+    function ray(x, y, X, Y, strength, stops, width = 1) {
+      if (strength <= 0.001 || Math.hypot(X - x, Y - y) < 0.25) return;
+      const color = ctx.createLinearGradient(x, y, X, Y);
+      stops.forEach(([p, c]) => color.addColorStop(p, c));
+      ctx.globalAlpha = clamp(strength);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(X, Y);
+      ctx.stroke();
+    }
+    const silk = [
+      [0, '#ff9c4900'],
+      [0.38, '#ffb25963'],
+      [0.83, '#ffb972'],
+      [1, '#fff5da'],
+    ];
+    const glass = [
+      [0, '#ff9b4800'],
+      [0.14, '#ffb46b'],
+      [0.46, '#fff7ed'],
+      [0.87, '#ffc88b'],
+      [1, '#ff9e4f00'],
+    ];
+    function expose(card, b, q, mobile) {
+      // На телефоне фотографии открываются по высоте, на широком экране — по ширине.
+      const length = mobile ? b.w : b.h,
+        across = mobile ? b.h : b.w;
+      const rise = ramp(0.07, 0.52, q),
+        open = ramp(0.41, 0.89, q),
+        fade = ramp(0.04, 0.16, q) * (1 - ramp(0.57, 0.97, q));
+      const slice = mix(1, across * 0.065, ramp(0.22, 0.52, q));
+      const half = mix(slice / 2, across / 2, open),
+        border = across / 2 - half;
+      let a = (1 - rise) * length,
+        z = 0;
+      if (mobile) {
+        a /= 2;
+        z = a;
+      }
+      card.style.clipPath =
+        q >= 0.89
+          ? 'none'
+          : mobile
+            ? 'inset(' + border + 'px ' + z + 'px ' + border + 'px ' + a + 'px round 12px)'
+            : 'inset(0 ' + border + 'px ' + a + 'px ' + border + 'px round 12px)';
+      const labels = ramp(0.8, 0.988, q);
+      card.style.setProperty('--details', labels);
+      card.style.setProperty('--shift', 10 * (1 - labels) + 'px');
+      card.style.setProperty('--shade', 0.32 + 0.68 * open);
+      card.style.setProperty('--zoom', 1 + 0.115 * (1 - open));
+      card.classList.toggle('xsShown', q >= 0.98);
+      if (fade < 0.001) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(b.x - 8, b.y - 12, b.w + 16, b.h + 24);
+      ctx.clip();
+      if (mobile) {
+        ctx.translate(b.x, b.y + b.h / 2);
+        ctx.transform(0, 1, 1, 0, 0, 0);
+      } else ctx.translate(b.cx, b.y);
+      const top = mobile ? a : 0,
+        bottom = mobile ? length - z : length - a;
+      const beam = fade * (1 - ramp(0.3, 0.58, q));
+      ray(0, top, 0, bottom, beam, glass, 1.65);
+      glow(0, (top + bottom) / 2, 30, (bottom - top) * 0.85, beam * 0.54);
+      const shine = fade * ramp(0.25, 0.46, q);
+      for (const side of [-1, 1]) {
+        const x = side * half;
+        ray(x, top, x, bottom, 0.84 * shine, glass, 1.2);
+        ray(x, top, x, bottom, 0.16 * shine, glass, 5);
+        glow(x, mix(top, bottom, 0.28 + 0.37 * open), 18, (bottom - top) * 0.69, shine * 0.32);
+      }
+      if (!mobile) {
+        glow(0, bottom, 56, 5, beam * 0.93);
+        glow(0, bottom, 14, 14, beam * 0.76);
+      } else {
+        glow(0, top, 14, 10, beam * 0.7);
+        glow(0, bottom, 14, 10, beam * 0.7);
+      }
+      ctx.restore();
+    }
+    function paint(p, top) {
+      const { w, h, rects, from, end, mobile, two } = scene;
+      const scroll = mix(from, end, p);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(0, top);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      const progress = mobile ? (scroll - from) / h : p;
+      const surge = ramp(0, 0.31, progress),
+        heat = ramp(0, 0.045, progress) * (1 - ramp(0.22, 0.47, progress));
+      glow(w / 2, 0, w * 0.38, 64, heat * 0.38);
+      for (const side of [-1, 1]) {
+        const x = (w / 2) * (1 + side * surge),
+          back = mix(w / 2, x, ramp(0.15, 0.47, progress));
+        ray(back, 0, x, 0, heat, silk, 1.55);
+        glow(x, 0, 98, 5, heat * 0.84);
+        glow(x, 0, 25, 19, heat * 0.57);
+      }
+      const title = ramp(mobile ? 0.26 : 0.39, mobile ? 0.46 : 0.66, progress);
+      head.style.opacity = title;
+      head.style.translate = '0 ' + (1 - title) * 9 + 'px';
+      let lastProgress = 0;
+      rects.forEach((b, i) => {
+        const distance = Math.abs(b.cx - w * 0.5) / (w * 0.5);
+        const offset = 0.038 + distance * 0.165;
+        let q;
+        if (mobile) {
+          const finishAt = Math.min(end - 26, b.y - 0.41 * h);
+          const startAt = Math.min(finishAt - 0.29 * h, b.y - 0.84 * h);
+          q = (scroll - startAt) / (finishAt - startAt);
+        } else {
+          const second = two && i >= 2;
+          const begin = 0.18 + offset + (second ? 0.13 : 0);
+          q = (p - begin) / ((two ? 0.965 : 0.935) + distance * 0.06 - begin);
+          if (!second) {
+            const fall = ramp(offset, begin + 0.065, p),
+              tail = ramp(begin - 0.06, begin + 0.25, p);
+            const strength = ramp(offset - 0.018, offset + 0.04, p) * (1 - ramp(begin + 0.015, begin + 0.21, p));
+            const y1 = b.y * tail,
+              y2 = b.y * fall;
+            ray(b.cx, y1, b.cx, y2, 0.85 * strength, silk, 1.15);
+            glow(b.cx, 0, 45, 5, strength * (1 - tail));
+            glow(b.cx, y2, 11, 13, strength * 0.67);
+            glow(b.cx, b.y, 60, 8, strength * fall * 0.78);
+          }
+        }
+        lastProgress = q;
+        expose(cards[i], b, clamp(q), mobile);
+      });
+      ctx.restore();
+      const more = ramp(0.78, 1, lastProgress);
+      footer.style.opacity = more;
+      footer.style.translate = '0 ' + (1 - more) * 10 + 'px';
+    }
+
+    function finish() {
+      if (signal.aborted) return;
+      events.abort();
+      observer.disconnect();
+      section.classList.remove('xsOpening');
+      if (!canvas.isConnected) return;
+      canvas.remove();
+      for (const card of cards) {
+        card.classList.remove('xsShown');
+        for (const key of ['clip-path', '--details', '--shift', '--shade', '--zoom']) card.style.removeProperty(key);
+      }
+      for (const el of [head, footer]) {
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('translate');
+      }
+    }
+    function update() {
+      if (signal.aborted) return;
+      if (location.hash === '#xsell' || (position > 0 && peak - scrollY > 5)) return finish();
+      const top = section.getBoundingClientRect().top;
+      if (!position && top >= innerHeight * 0.86) return;
+      if (top + section.offsetHeight <= 0) return finish();
+      if (!scene) {
+        if (!canvas.isConnected) document.body.append(canvas);
+        measure(top);
+      }
+      const p = (-top - scene.from) / (scene.end - scene.from);
+      if (p >= 0.999) return finish();
+      peak = Math.max(peak, scrollY);
+      position = Math.max(position, p);
+      paint(position, top);
+    }
+    function refresh() {
+      scene = null;
+      peak = scrollY;
+      update();
+    }
+    // Скрываем карточки до первого кадра, пока разделитель входит в экран.
+    section.classList.add('xsOpening');
+    const observer = new ResizeObserver(refresh);
+    observer.observe(grid);
+    observer.observe(section);
+    window.addEventListener('scroll', update, { passive: true, signal });
+    window.addEventListener('resize', refresh, { signal });
+    window.addEventListener('hashchange', update, { signal });
+    section.addEventListener('focusin', finish, { signal });
+    reduce.addEventListener('change', finish, { signal });
+    update();
+    return finish;
+  }
+
+  // Из разделителя между направлениями и подвалом собирается знак Ростеха.
+  initFooterEntrance() {
+    const section = document.getElementById('xsell');
+    const footer = document.querySelector('footer');
+    const logo = footer?.querySelector('img[src$="logo_white.png"]');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!section || !logo || reduce.matches || footer.contains(document.activeElement)) return;
+
+    const events = new AbortController(), { signal } = events;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.className = 'xsSignature';
+    canvas.setAttribute('aria-hidden','true');
+    const effects = [];
+    let lastY = scrollY, peak = 0, frame = 0, armed = false;
+    function finish() {
+      events.abort();
+      cancelAnimationFrame(frame);
+      for (const effect of effects) effect.cancel();
+      footer.classList.remove('xsSigning');
+      canvas.remove();
+    }
+
+    function play() {
+      const box = footer.getBoundingClientRect(), mark = logo.getBoundingClientRect();
+      const unit = mark.width / 899, left = mark.left - box.left, top = mark.top - box.top;
+      if (!unit || !logo.naturalWidth || top < 32) return finish();
+      const width = box.width, inset = 32, height = inset + top + mark.height + 18;
+      const dpr = Math.min(2,devicePixelRatio || 1);
+      canvas.width = Math.ceil(width*dpr);
+      canvas.height = Math.ceil(height*dpr);
+      canvas.style.height = height+'px';
+      ctx.setTransform(dpr,0,0,dpr,0,inset-1);
+      footer.append(canvas);
+      // Центры шести квадратов в исходном logo_white.png (899 × 200).
+      const tiles = [[27,27],[94,27],[162,27],[94,94],[162,94],[162,162]];
+      const smooth = (a,b,v) => {
+        const x = Math.max(0,Math.min(1,(v-a)/(b-a)));
+        return x*x*(3-2*x);
+      };
+      function light(x,y,w,h,a) {
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.scale(w,h);
+        const glow = ctx.createRadialGradient(0,0,0,0,0,1);
+        glow.addColorStop(0,'#ffe2ae');
+        glow.addColorStop(.22,'#f19e6580');
+        glow.addColorStop(1,'#f19e6500');
+        ctx.globalAlpha = a;
+        ctx.fillStyle = glow;
+        ctx.fillRect(-1,-1,2,2);
+        ctx.restore();
+      }
+      // Сначала виден только знак, затем открывается надпись оригинального логотипа.
+      effects.push(logo.animate([
+        {opacity:0,clipPath:'inset(0 77% 0 0)'},
+        {opacity:1,clipPath:'inset(0 77% 0 0)',offset:.19},
+        {opacity:1,clipPath:'inset(0 0 0 0)'}
+      ],{delay:1080,duration:560,fill:'both',easing:'cubic-bezier(.22,.7,.24,1)'}));
+      const row = logo.parentElement.parentElement;
+      [logo.nextElementSibling,row.lastElementChild].forEach((el,i)=>{
+        if (el) effects.push(el.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],
+          {delay:440+i*110,duration:760,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'}));
+      });
+
+      const start = performance.now();
+      function draw(now) {
+        const ms = now-start;
+        if (ms >= 1640) return finish();
+        ctx.clearRect(0,1-inset,width,height);
+        const fade = 1-smooth(1030,1270,ms);
+        ctx.globalCompositeOperation = 'lighter';
+        const front = width*(1-smooth(-120,850,ms));
+        light(front,0,width*.32,3,.72*fade);
+        light(front,0,width*.19,29,.22*fade);
+        tiles.forEach(([cx,cy],i)=>{
+          const t = (ms-i*43)/850;
+          if (t<0 || t>1.4) return;
+          const x = left+cx*unit, y = top+cy*unit;
+          // След тянется вдоль стыка и мягко поворачивает к своей ячейке.
+          const point = u => {
+            const k = 1-Math.min(1,Math.max(0,u));
+            const bend = smooth(.4,1,u);
+            return [x+(width-x)*k*k, y*bend*bend + (i-2.5)*4*Math.sin(Math.PI*u)*Math.sin(5*u)];
+          };
+          const trail = fade*(1-smooth(.87,1.28,t));
+          const [px,py] = point(Math.min(t,1));
+          ctx.fillStyle = '#ffd190';
+          for(let j=1;j<=56;j++) {
+            const u = t-j*.0055;
+            if (u<0 || u>1) continue;
+            const [sx,sy] = point(u);
+            const flicker = Math.sin(j*73+i*11);
+            const size = 1.1+flicker*.66;
+            ctx.globalAlpha = trail*(1-j/57)*.84;
+            ctx.fillRect(sx,sy+flicker*j*.21,size,size);
+          }
+          light(px,py,27,14,.38*trail);
+          light(px,py,7,6,.85*trail);
+          const size = 2+(54*unit-2)*smooth(.74,1,t);
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = t>.96?'#fff1e2':'#ffd190';
+          ctx.fillRect(px-size/2,py-size/2,size,size);
+        });
+        light(left+95*unit,top+90*unit,96,60,.32*smooth(760,1050,ms)*(1-smooth(1050,1570,ms)));
+        frame = requestAnimationFrame(draw);
+      }
+      frame = requestAnimationFrame(draw);
+    }
+
+    function update() {
+      const down = scrollY > lastY;
+      lastY = scrollY;
+      if (armed && peak-scrollY>5) {
+        if (frame) return finish();
+        footer.classList.remove('xsSigning');
+        armed = false;
+      }
+      if (!down) return;
+      peak = scrollY;
+      if (frame) return;
+      const edge = footer.getBoundingClientRect().top;
+      if (edge >= innerHeight-8) return;
+      if (edge < 0) return finish();
+      if (!armed) {
+        armed = true;
+        footer.classList.add('xsSigning');
+      }
+      if (logo.getBoundingClientRect().top < innerHeight-32) play();
+    }
+    window.addEventListener('scroll',update,{passive:true,signal});
+    window.addEventListener('resize',()=>{ if (armed) finish(); },{signal});
+    footer.addEventListener('focusin',finish,{signal});
+    reduce.addEventListener('change',finish,{signal});
+    return finish;
+  }
+
+  initDirectionVideos() {
+    const events = new AbortController();
+    const { signal } = events;
+    const motion = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+    const videos = document.querySelectorAll('#xsGrid .xpVid');
+    for (const video of videos) {
+      const card = video.closest('.xp');
+      const stop = () => {
+        video.pause();
+        video.classList.remove('isPlaying');
+      };
+      card.addEventListener('mouseenter', () => {
+        if (!motion.matches) return;
+        video.muted = true;
+        video.play().catch(() => {}); // При отказе браузера остаётся фотография.
+      }, { signal });
+      video.addEventListener('playing', () => {
+        if (!video.paused) video.classList.add('isPlaying');
+      }, { signal });
+      card.addEventListener('mouseleave', stop, { signal });
+      motion.addEventListener('change', stop, { signal });
+      signal.addEventListener('abort', stop);
+    }
+    return () => events.abort();
+  }
+
   bnInit() {
+    if (new URLSearchParams(location.search).get('v') === 'orb5') {
+      const card = document.getElementById('case-contact');
+      card.dataset.bn = 'orbit';
+      const art = card.querySelector('.bnLight img');
+      art.width = 800;
+      art.height = 800;
+      art.src = '/assets/digital-orb.svg';
+    }
+    this.glassWaves = new WeakMap();
+    const disposeGlass = Array.from(document.querySelectorAll('#cases .bnPhoto'), photo => this.initCaseGlass(photo.closest('.bnCard')));
     var cards = [].slice.call(document.querySelectorAll('#cases .bnCard')); if (!cards.length) return;
     var self = this, reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+    const stopEntrance = this.initCaseEntrance(cards);
+    const stopFaq = this.initFaqEntrance();
+    this.stopGlass = () => {
+      stopFaq?.();
+      stopEntrance?.();
+      disposeGlass.forEach(dispose => dispose());
+    };
+    const remaining = stopEntrance ? cards.slice(2) : cards;
     if ('IntersectionObserver' in window && !reduced) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var i = cards.indexOf(e.target); setTimeout(function () { e.target.classList.add('in'); }, (i % 3) * 120); io.unobserve(e.target); } }); }, { threshold: 0.2 });
-      cards.forEach(function (c) { io.observe(c); });
-    } else cards.forEach(function (c) { c.classList.add('in'); });
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.boundingClientRect.top <= 0) {
+            // A deep link can skip the cases. They should already be readable on the way back.
+            e.target.style.transition = 'none';
+            e.target.classList.add('in');
+            requestAnimationFrame(() => requestAnimationFrame(() => e.target.style.removeProperty('transition')));
+          } else if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('in'), (cards.indexOf(e.target) % 3) * 120);
+          } else return;
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '100000px 0px 0px', threshold: 0.2 });
+      remaining.forEach(function (c) { io.observe(c); });
+    } else remaining.forEach(function (c) { c.classList.add('in'); });
     var T = cards.map(function (c) { return { el: c, cv: c.querySelector('.bnCv'), kind: c.getAttribute('data-bn'), sp: 1, hov: false, ph: 0 }; });
     if (!touch && !reduced) T.forEach(function (o) {
       o.el.addEventListener('pointermove', function (e) {
         var r = o.el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         o.el.style.setProperty('--ry', ((x - 0.5) * 7).toFixed(2) + 'deg'); o.el.style.setProperty('--rx', ((0.5 - y) * 6).toFixed(2) + 'deg');
-        o.el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); o.el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); o.hov = true;
+        o.el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); o.el.style.setProperty('--my', (o.kind === 'kpi' || o.kind === 'quality' || o.kind === 'orbit' || o.kind === 'dialog') ? (e.clientY - r.top) + 'px' : (y * 100).toFixed(1) + '%'); o.hov = true;
       });
       o.el.addEventListener('pointerleave', function () { o.el.style.setProperty('--ry', '0deg'); o.el.style.setProperty('--rx', '0deg'); o.hov = false; });
     });
@@ -641,80 +2099,50 @@ class Component extends PageLogic {
     sg.fillStyle = gr; sg.fillRect(0, 0, 64, 64);
     var seed = 21; function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     var R = []; for (var i = 0; i < 400; i++) R.push([rand(), rand(), rand(), rand()]);
-    function fr(x) { return x - Math.floor(x); }
     function dot(ctx, x, y, s, a, col) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, s, 0, 6.2832); ctx.fill(); }
     function glow(ctx, x, y, g, a) { ctx.globalAlpha = a; ctx.drawImage(spr, x - g / 2, y - g / 2, g, g); }
-    function dRect(ctx, x, y, w, h, a, col) { ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.setLineDash([2, 4]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]); }
     var DRAW = {
-      // листы отчётов → частицы → общая сводка
-      report: function (ctx, W, H, t) {
-        var sx = W * 0.8, sy = H * 0.36, sw = Math.min(150, W * 0.2), sh = sw * 1.25;
-        var pages = []; for (var i = 0; i < 4; i++) pages.push([W * (0.36 + 0.075 * i), H * (0.16 + 0.07 * i) + Math.sin(t * 0.8 + i) * 4]);
-        ctx.lineWidth = 1;
-        pages.forEach(function (p, i) {
-          dRect(ctx, p[0], p[1], 54, 70, 0.55, '#F19E65');
-          for (var l = 0; l < 5; l++) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#F4F3EF'; ctx.fillRect(p[0] + 8, p[1] + 12 + l * 11, 38 - (l % 3) * 9, 2); }
-        });
-        ctx.globalCompositeOperation = 'lighter';
-        for (var k = 0; k < 90; k++) {
-          var r = R[k], pg = pages[Math.floor(r[0] * 4)], u = fr(t * 0.22 + r[1]);
-          var x0 = pg[0] + 54, y0 = pg[1] + 35, x1 = sx - sw / 2, y1 = sy + 20 + r[2] * (sh - 40), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 40 - r[3] * 50;
-          var x = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * cy + u * u * y1;
-          dot(ctx, x, y, 1.1 + r[3] * 1.2, Math.sin(u * 3.1416) * 0.9, r[2] < 0.3 ? '#FFF1E2' : (r[2] < 0.7 ? '#FFD190' : '#F19E65'));
+      // Световой импульс по трём точкам в реплике.
+      dialog(ctx,W,H,t) {
+        const scale = Math.min(W/1000,H/560);
+        ctx.save();
+        ctx.translate(W*.5+129*scale,H*.5+44*scale);
+        ctx.scale(scale,scale);
+        ctx.rotate(7*Math.PI/180);
+        ctx.globalCompositeOperation='lighter';
+        for (let i=0;i<3;i++) {
+          const light=Math.max(0,Math.cos(t*3.2-i*.85))**4;
+          glow(ctx,(i-1)*90,0,150,.14+.85*light);
         }
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(241,158,101,.8)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(sx - sw / 2, sy, sw, sh, 10); else ctx.rect(sx - sw / 2, sy, sw, sh); ctx.stroke();
-        for (var b = 0; b < 6; b++) {
-          var w = (sw - 28) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.9 + b * 1.3)));
-          ctx.globalAlpha = 0.85; ctx.fillStyle = b === 0 ? '#FFD190' : '#F19E65'; ctx.fillRect(sx - sw / 2 + 14, sy + 18 + b * (sh - 36) / 6, w, 4);
-        }
-        ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx - sw / 2, sy + sh / 2, 120, 0.35 + 0.15 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over';
-      },
-      // столбики показателей из точек, растут и перестраиваются
-      bars: function (ctx, W, H, t) {
-        var n = 7, x0 = W * 0.18, x1 = W * 0.92, base = H * 0.56, step = (x1 - x0) / n, top = H * 0.12;
-        var hs = []; for (var i = 0; i < n; i++) hs.push(0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.55 + i * 1.7)));
-        var mx = Math.max.apply(null, hs);
-        ctx.globalAlpha = 0.18; ctx.strokeStyle = '#F4F3EF'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 - 10, base + 6); ctx.lineTo(x1, base + 6); ctx.stroke();
-        for (var i2 = 0; i2 < n; i2++) {
-          var h = hs[i2] * (base - top), cx = x0 + step * (i2 + 0.5), best = hs[i2] === mx;
-          for (var yy = 0; yy < h; yy += 7) for (var c = -1; c <= 1; c++) dot(ctx, cx + c * 6, base - yy, 1.4, 0.35 + 0.6 * (yy / h), best ? '#FFD190' : '#F19E65');
-          if (best) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, cx, base - h, 70, 0.8); ctx.globalCompositeOperation = 'source-over'; }
-        }
-      },
-      // скан детали: рамка с уголками, медная линия, отметки отклонений
-      scan: function (ctx, W, H, t) {
-        var cx = W * 0.5, cy = H * 0.3, Rr = Math.min(W * 0.26, H * 0.2), u = fr(t * 0.25), sxl = cx - Rr * 1.35 + u * Rr * 2.7;
-        var pts = [];
-        for (var i = 0; i < 260; i++) { var a = i / 260 * 6.2832, rr = Rr * (1 + 0.13 * (Math.sin(a * 8) > 0 ? 1 : -1)); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
-        for (var j = 0; j < 90; j++) { var a2 = j / 90 * 6.2832; pts.push([cx + Math.cos(a2) * Rr * 0.42, cy + Math.sin(a2) * Rr * 0.42]); }
-        pts.forEach(function (p) { var sc = p[0] < sxl; dot(ctx, p[0], p[1], sc ? 1.4 : 1, sc ? 0.9 : 0.25, sc ? '#FFD190' : '#F4F3EF'); });
-        var defects = [[0.62, 0.2], [2.4, 0.9], [4.3, 1.0]];
-        defects.forEach(function (d) {
-          var px = cx + Math.cos(d[0]) * Rr * d[1] * 1.08, py = cy + Math.sin(d[0]) * Rr * d[1] * 1.08;
-          if (px < sxl) { ctx.globalAlpha = 0.9; ctx.strokeStyle = '#F19E65'; ctx.lineWidth = 1.2; ctx.strokeRect(px - 7, py - 7, 14, 14); ctx.globalCompositeOperation = 'lighter'; glow(ctx, px, py, 36, 0.7); ctx.globalCompositeOperation = 'source-over'; }
-        });
-        var fx = cx - Rr * 1.45, fy = cy - Rr * 1.45, fw = Rr * 2.9, L = 16;
-        ctx.globalAlpha = 0.7; ctx.strokeStyle = '#F4F3EF'; ctx.lineWidth = 1.2; ctx.beginPath();
-        [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fw, 1, -1], [fx + fw, fy + fw, -1, -1]].forEach(function (q) { ctx.moveTo(q[0] + q[2] * L, q[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + q[3] * L); });
-        ctx.stroke();
-        var lg = ctx.createLinearGradient(sxl - 40, 0, sxl, 0); lg.addColorStop(0, 'rgba(241,158,101,0)'); lg.addColorStop(1, 'rgba(241,158,101,.22)');
-        ctx.globalAlpha = 1; ctx.fillStyle = lg; ctx.fillRect(sxl - 40, fy, 40, fw);
-        ctx.globalAlpha = 0.95; ctx.fillStyle = '#FFD190'; ctx.fillRect(sxl - 1, fy, 2, fw);
-      },
-      // частицы поднимаются по лучу под пилюлей
-      beam: function (ctx, W, H, t) {
-        var cx = W / 2, y0 = H * 0.2 + 30, y1 = H * 0.62;
-        ctx.globalCompositeOperation = 'lighter';
-        for (var k = 0; k < 120; k++) { var r = R[k], u = fr(r[0] - t * (0.08 + r[1] * 0.1)), y = y0 + (y1 - y0) * u, spread = (r[2] - 0.5) * W * 0.3 * u; dot(ctx, cx + spread, y, 0.8 + r[3] * 1.2, (1 - u) * 0.8, r[3] < 0.4 ? '#FFF1E2' : '#FFD190'); }
-        ctx.globalCompositeOperation = 'source-over';
+        ctx.restore();
       },
       // медленная орбита точек за призывом
       orbit: function (ctx, W, H, t) {
-        var cx = W * 0.72, cy = H * 0.28, rr = Math.min(W, H) * 0.24;
-        for (var k = 0; k < 140; k++) { var r = R[k + 150], a = r[0] * 6.2832 + t * (0.12 + r[1] * 0.1), rad = rr * (0.85 + r[2] * 0.3); dot(ctx, cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.42, 0.7 + r[3], 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(a)), '#F19E65'); }
-        ctx.globalCompositeOperation = 'lighter'; glow(ctx, cx, cy, 70, 0.5); ctx.globalCompositeOperation = 'source-over';
+        const unit = Math.min(W,H), radius = unit*.2875;
+        const rx = Math.min(W*.44,unit*.61), ry = radius*.44;
+        ctx.save();
+        ctx.translate(W*.5,H*.5);
+        ctx.rotate(-.33);
+        ctx.globalCompositeOperation = 'lighter';
+        const point = (a,spread) => [Math.cos(a)*rx*spread, Math.sin(a)*ry*spread];
+        const behind = (x,y) => y < 0 && x*x+y*y < radius*radius;
+        const cut = Math.acos(Math.sqrt((radius*radius-ry*ry)/(rx*rx-ry*ry)));
+        ctx.strokeStyle = 'rgba(255,225,185,.46)';
+        ctx.lineWidth = .8;
+        ctx.beginPath();
+        ctx.ellipse(0,0,rx,ry,0,-cut,Math.PI+cut);
+        ctx.stroke();
+        for (let k=0;k<140;k++) {
+          const r=R[k+150], a=r[0]*Math.PI*2+t*(.12+r[1]*.1);
+          const [x,y]=point(a,.85+r[2]*.3);
+          if (!behind(x,y)) dot(ctx,x,y,.4+r[3],.28+.4*r[2],'#ffe1ac');
+        }
+        const [x,y]=point(t*.46+.26,1);
+        if(!behind(x,y)) {
+          glow(ctx,x,y,unit*.26,.95);
+          dot(ctx,x,y,unit*.014,1,'#ffffff');
+        }
+        ctx.restore();
       }
     };
     var prev = performance.now();
@@ -736,33 +2164,6 @@ class Component extends PageLogic {
     this.bnRaf = requestAnimationFrame(frame);
   }
 
-  frVals() {
-    var p = this.state.frp || 0, out = {};
-    var mob = typeof window !== 'undefined' && window.innerWidth < 768;
-    function cl(x) { return Math.max(0, Math.min(1, x)); }
-    function sm(a, b, x) { var q = cl((x - a) / (b - a)); return q * q * (3 - 2 * q); }
-    // карточка: сжимается из полноэкранной в рамку, в конце снова раскрывается на весь экран
-    var k = sm(0, 0.07, p) * (1 - sm(0.85, 0.96, p));
-    var top = (mob ? 70 : 90) * k, side = (mob ? 8 : 1.5 * window.innerWidth / 100) * k, bot = (mob ? 8 : 1.5 * window.innerHeight / 100) * k;
-    out.frCard = 'inset: ' + top.toFixed(1) + 'px ' + side.toFixed(1) + 'px ' + bot.toFixed(1) + 'px; border-radius: ' + (20 * k).toFixed(1) + 'px; border-color: rgba(244,243,239,' + (0.14 * k).toFixed(3) + ');';
-    var ST = [0.10, 0.38, 0.64], act = 0, gone = 1 - sm(0.82, 0.9, p);
-    for (var m = 0; m < 3; m++) if (p >= ST[m]) act = m;
-    for (var m2 = 0; m2 < 3; m2++) {
-      var w = sm(ST[m2], ST[m2] + 0.06, p), op = w * (m2 === act ? 1 : 0.42) * gone;
-      out['frM' + m2] = 'opacity: ' + op.toFixed(3) + '; --fy: ' + ((1 - w) * 18).toFixed(1) + 'px; --ph: ' + (m2 < act ? 0 : 1) + '; pointer-events: ' + (op > 0.3 ? 'auto' : 'none') + ';';
-      out['frS' + m2] = 'frSt';
-    }
-    out['frS' + act] = 'frSt on';
-    out.frNo = String(act + 1);
-    var reducedF = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    out.frPin = (this.state.frOn || reducedF) ? '' : 'visibility: hidden;';
-    var hp = this.state.hp || 0;
-    out.fxGlowS = 'opacity: ' + (1 - cl((hp - 0.25) / 0.3)).toFixed(3) + ';';
-    out.frBeam = 'opacity: ' + (sm(0.06, 0.2, p) * (1 - sm(0.8, 0.9, p)) * (0.75 + 0.25 * sm(0.6, 0.75, p))).toFixed(3) + ';';
-    out.frHud = 'opacity: ' + (sm(0.05, 0.12, p) * (1 - sm(0.84, 0.9, p))).toFixed(3) + ';';
-    return out;
-  }
-
   svVals() {
     var hp = this.state.hp || 0;
     function cl(x) { return Math.max(0, Math.min(1, x)); }
@@ -779,10 +2180,9 @@ class Component extends PageLogic {
     if (pts) { var pi = Math.round(rmp * 200), pt = pts[Math.max(0, Math.min(200, pi))]; rmv.rmCar = 'transform: translate(' + r(pt[0]) + 'px, ' + r(pt[1]) + 'px); opacity: ' + (rmp > 0.005 && rmp < 0.995 ? 1 : 0) + '; transition: opacity .3s;'; } else rmv.rmCar = 'opacity: 0;';
     var rcur = -1; for (var ri = 0; ri < 5; ri++) { var on = rmp >= rfr[ri] - 0.01; if (on) rcur = ri; rmv['rmN' + ri] = on ? 'rmOn' : ''; rmv['rmL' + ri] = on ? 'rmOnL' : ''; }
     if (rcur >= 0) rmv['rmL' + rcur] += ' vCur';
-    var coK = this.state.coK || 0;
-    rmv.coN0 = String(Math.round(15 * coK)); rmv.coN1 = String(Math.round(5 * coK)); rmv.coN2 = String(Math.round(7 * coK));
     return Object.assign(rmv, { rtCls: this.state.rtOn ? 'imp-on' : '', svC1: st(o1, -1), svC2: st(o2, 1), svC3: st(o3, 1), svR0: act === 0 ? 'on' : '', svR1: act === 1 ? 'on' : '', svR2: act === 2 ? 'on' : '',
-      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', fxBloom: 'opacity: ' + r(Math.max(0, 1 - Math.abs(hp - 0.52) / 0.16) * 0.9) + ';', fxDark: 'opacity: ' + r(cl((hp - 0.86) / 0.12)) + ';', fxFallback: this.state.fxFail ? '' : 'display: none;', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.1) / 0.2)) + ';', svFr: String(fr).padStart(3, '0') }, this.frVals());
+      svBar: 'width: ' + r(cl(hp) * 100) + '%;', svHint: 'opacity: ' + r(1 - cl(hp / 0.06)) + ';', fxBloom: 'opacity: ' + r(Math.max(0, 1 - Math.abs(hp - 0.52) / 0.16) * 0.9) + ';', fxDark: 'opacity: ' + r(this.state.fxFail ? cl((hp - 0.86) / 0.12) : 0) + ';', fxFallback: this.state.fxFail ? '' : 'display: none;', svMetaS: 'opacity: ' + r(1 - cl((hp - 0.1) / 0.2)) + ';', svFr: String(fr).padStart(3, '0'),
+      frPin: this.state.asOn ? '' : 'visibility:hidden;', fxGlowS:'opacity:' + (1-cl((hp-.25)/.3)) });
   }
   rmInit() {
     var pth = document.getElementById('rmPath'); if (!pth || !pth.getTotalLength) return;
@@ -860,13 +2260,10 @@ class Component extends PageLogic {
       var on = fq === i;
       svv['fqSel' + i] = on ? 'true' : 'false';
       svv['fqPick' + i] = function () { var cur = selfQ.state.fq === undefined ? 0 : selfQ.state.fq; selfQ.setState({ fq: cur === i ? -1 : i }); };
-      svv['fqIco' + i] = 'width: 44px; height: 44px; border-radius: 4px; border: 1px solid ' + (on ? '#F4F3EF' : 'rgba(244,243,239,.4)') + '; display: flex; align-items: center; justify-content: center; justify-self: end; transition: border-color .25s;';
+      svv['fqIco' + i] = 'width: 44px; height: 44px; border-radius: 4px; border: 1px solid ' + (on ? 'currentColor' : 'rgba(244,243,239,.4)') + '; display: flex; align-items: center; justify-content: center; justify-self: end; transition: border-color .25s;';
       svv['fqIcoS' + i] = 'display: block; transform: rotate(' + (on ? 45 : 0) + 'deg); transition: transform .35s cubic-bezier(.2,.7,0,1);';
       svv['fqWrap' + i] = 'display: grid; grid-template-rows: ' + (on ? '1fr' : '0fr') + '; opacity: ' + (on ? 1 : 0) + '; transition: grid-template-rows .5s cubic-bezier(.2,.7,0,1), opacity .35s;';
     })(qi);
-    // Кросс-продажи: карточки проявляются по очереди
-    var xp = this.state.xp || 0;
-    for (var xi = 0; xi < 5; xi++) { var xe = ease(clamp(xp * 1.6 - xi * 0.14)); svv['xsC' + xi] = ['grid-column: 1 / span 7; grid-row: 1 / span 2;', 'grid-column: 8 / span 5; grid-row: 1;', 'grid-column: 8 / span 5; grid-row: 2;', 'grid-column: 1 / span 7; grid-row: 3;', 'grid-column: 8 / span 5; grid-row: 3;'][xi] + ' opacity: ' + r(xe) + '; transform: translateY(' + r((1 - xe) * 36) + 'px);'; }
     // «О предприятии» — сцена: фото на весь экран сжимается влево, справа выезжают карточки
     var asp = this.state.asp || 0, ae = ease(clamp(asp / 0.32));
     var akA = (this.state.asks || '').split(',').map(Number);
@@ -883,7 +2280,6 @@ class Component extends PageLogic {
       svv.asPhoto = 'background: #08080A url(/assets/digital_hero.webp) 72% 50% / cover no-repeat; filter: brightness(.7) saturate(.85);';
       svv.asH = 'margin: 0; font-size: 32px; line-height: 1.04; font-weight: 500; letter-spacing: -.04em;';
       for (var am = 0; am < 3; am++) svv['asK' + am] = '';
-      for (var xm = 0; xm < 5; xm++) svv['xsC' + xm] = svv['xsC' + xm].replace(/grid-column:[^;]*; grid-row:[^;]*;/, '');
     }
     svv.abScene = true;
     // Импортозамещение: табло / таблица / карточки
@@ -918,21 +2314,9 @@ class Component extends PageLogic {
     svv.qDone = 'display: flex; align-items: center; gap: 18px; margin-top: 3vh; opacity: ' + r(qd) + '; transform: translateY(' + r((1 - qd) * 20) + 'px);';
     // Кейсы: переключение по ячейкам предприятий
     var CS = [
-      { name: 'Щербинская типография', ind: 'Полиграфия · группа РТ-Техприёмка', tag: 'ИИ-платформа', title: 'Запустили ИИ-платформу в типографии',
-        task: 'Данные о качестве и производстве собирались вручную в таблицах, сводка для руководства готовилась несколько дней.',
-        sol: 'Подключили платформу ТехИкс: единые формы ввода с проверкой, автоматическая сводка и дашборды для руководства.',
-        res: 'Отклонения видны в одном окне сразу после ввода данных. [подтвердить]',
-        m1: '[N] дней', m1t: 'экономия на подготовке сводки', m2: '2026', m2t: 'запуск платформы' },
-      { name: 'Система премирования', ind: 'АО «РТ-Техприёмка»', tag: 'Корпоративная цифровая система', title: 'Перевели премирование сотрудников в цифру',
-        task: 'Показатели для расчёта премий собирались из разных подразделений вручную, расчёт занимал время и вызывал вопросы.',
-        sol: 'Внедрили корпоративную цифровую систему премирования на базе платформы ТехИкс.',
-        res: 'Расчёт по единым показателям, прозрачный для руководителей и сотрудников. [подтвердить]',
-        m1: '[N]', m1t: 'сотрудников в системе', m2: '2026', m2t: 'запуск системы' },
-      { name: 'ИИ-платформа качества', ind: 'АО «РТ-Техприёмка»', tag: 'Управление качеством', title: 'Собственная ИИ-платформа для управления качеством',
-        task: 'Нужна единая картина качества по предприятиям группы — от участка до руководства компании.',
-        sol: 'Платформа собирает данные по всей структуре, считает отклонения, а ИИ-агенты готовят отчёты по запросу на естественном языке.',
-        res: 'Руководство получает сводку по качеству без ручного свода. [подтвердить]',
-        m1: '[N]', m1t: 'подразделений подключено', m2: '2026', m2t: 'представлена платформа' }
+      { ...this.printingCase(), ind: 'Полиграфия · группа РТ-Техприёмка' },
+      { ...this.bonusCase(), ind: 'АО «РТ-Техприёмка»' },
+      { ...this.qualityCase(), ind: 'АО «РТ-Техприёмка»' }
     ];
     var cs = this.state.cs || 0, selfK = this;
     CS.forEach(function (c, i) {
@@ -1026,24 +2410,12 @@ class Component extends PageLogic {
       resetForm: function () { selfF.setState({ sent: false, agree: false, ferr: {}, dir: null }); }
     };
 
-    // Кейсы РТ-Техпоставки (демо)
+    // Кейсы цифровизации
     var MK = typeof window !== 'undefined' && window.innerWidth < 768;
     var CS = [
-      { name: 'Щербинская типография', ind: 'Полиграфия · группа РТ-Техприёмка', tag: 'ИИ-платформа', title: 'Запустили ИИ-платформу в типографии',
-        task: 'Данные о качестве и производстве собирались вручную в таблицах, сводка для руководства готовилась несколько дней.',
-        sol: 'Подключили платформу ТехИкс: единые формы ввода с проверкой, автоматическая сводка и дашборды для руководства.',
-        res: 'Отклонения видны в одном окне сразу после ввода данных. [подтвердить]',
-        m1: '[N] дней', m1t: 'экономия на подготовке сводки', m2: '2026', m2t: 'запуск платформы' },
-      { name: 'Система премирования', ind: 'АО «РТ-Техприёмка»', tag: 'Корпоративная цифровая система', title: 'Перевели премирование сотрудников в цифру',
-        task: 'Показатели для расчёта премий собирались из разных подразделений вручную, расчёт занимал время и вызывал вопросы.',
-        sol: 'Внедрили корпоративную цифровую систему премирования на базе платформы ТехИкс.',
-        res: 'Расчёт по единым показателям, прозрачный для руководителей и сотрудников. [подтвердить]',
-        m1: '[N]', m1t: 'сотрудников в системе', m2: '2026', m2t: 'запуск системы' },
-      { name: 'ИИ-платформа качества', ind: 'АО «РТ-Техприёмка»', tag: 'Управление качеством', title: 'Собственная ИИ-платформа для управления качеством',
-        task: 'Нужна единая картина качества по предприятиям группы — от участка до руководства компании.',
-        sol: 'Платформа собирает данные по всей структуре, считает отклонения, а ИИ-агенты готовят отчёты по запросу на естественном языке.',
-        res: 'Руководство получает сводку по качеству без ручного свода. [подтвердить]',
-        m1: '[N]', m1t: 'подразделений подключено', m2: '2026', m2t: 'представлена платформа' }
+      { ...this.printingCase(), ind: 'Полиграфия · группа РТ-Техприёмка' },
+      { ...this.bonusCase(), ind: 'АО «РТ-Техприёмка»' },
+      { ...this.qualityCase(), ind: 'АО «РТ-Техприёмка»' }
     ];
     var cs = this.state.cs || 0, selfK = this;
     CS.forEach(function (c, i) {
@@ -1059,20 +2431,20 @@ class Component extends PageLogic {
     svv.csTag = cc.tag; svv.csIndT = cc.ind; svv.csTitle = cc.title; svv.csTask = cc.task; svv.csSol = cc.sol; svv.csRes = cc.res;
     svv.csM1 = cc.m1; svv.csM1t = cc.m1t; svv.csM2 = cc.m2; svv.csM2t = cc.m2t;
     svv.csBody = 'display: flex; flex-direction: column; gap: 2.6vh;';
-    svv.xsBento = false; svv.xsPhoto = true; svv.xsList = false;
-    if (MK) for (var xm2 = 0; xm2 < 5; xm2++) if (svv['xsC' + xm2]) svv['xsC' + xm2] = svv['xsC' + xm2].replace(/grid-column:[^;]*; grid-row:[^;]*;/, '');
 
     // Модальная форма по клику на карточки направлений
-    var MDN = ['ТехИкс Монитор — контроль исполнительской дисциплины', 'Платформа «Ядро» — сбор и свод отчётности', 'АСУК — цифровая система управления качеством', 'РМС — управление парком промышленных роботов', 'ИИ-агенты для предприятий', 'Внедрение СЭД «Директум»'];
+    var MDN = ['TexxAI', 'Аудит.Тех', 'CML Tech', 'Фрейма', 'Directum RX', 'Маркет Плюс'];
+    MDN.forEach((name,i) => { svv['product'+i] = name; });
+    svv.product6 = 'Другое';
     var selfM = this, md = this.state.md, mdErr = this.state.mdErr || {};
     MDN.forEach(function (n, i) {
-      svv['mdOpen' + i] = function () { selfM.setState({ md: i, mdSent: false, mdErr: {} }); };
-      svv['mdKey' + i] = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selfM.setState({ md: i, mdSent: false, mdErr: {} }); } };
+      svv['mdOpen'+i] = e => selfM.openDialog('.mdBox',{md:i,mdSent:false,mdErr:{}},e);
     });
-    if (!this.mdEsc && typeof window !== 'undefined') { this.mdEsc = function (e) { if (e.key === 'Escape' && selfM.state.md != null) selfM.setState({ md: null }); }; window.addEventListener('keydown', this.mdEsc); }
-    Object.assign(svv, this.hxVals(), this.bnVals()); svv.mdShow = md != null; svv.mdDir = md != null ? MDN[md] : '';
+    Object.assign(svv, this.hxVals(), this.bnVals());
+    svv.mdDir = md != null ? MDN[md] : '';
+    svv.mdHeading = this.state.mdSent ? 'mdSuccess' : 'mdTitle';
     svv.mdForm = md != null && !this.state.mdSent; svv.mdDone = md != null && !!this.state.mdSent;
-    svv.mdClose = function () { selfM.setState({ md: null }); };
+    svv.mdClose = () => document.querySelector('.mdBox').close();
     svv.mdErrN = mdErr.n || ''; svv.mdErrP = mdErr.p || ''; svv.mdErrM = mdErr.m || '';
     svv.mdInpN = 'inp' + (mdErr.n ? ' bad' : ''); svv.mdInpP = 'inp' + (mdErr.p ? ' bad' : ''); svv.mdInpM = 'inp' + (mdErr.m ? ' bad' : '');
     svv.mdSubmit = function (e) {
@@ -1090,7 +2462,8 @@ class Component extends PageLogic {
       svv['exHov' + k] = function () { if ((selfE.state.ex || 0) !== k) selfE.setState({ ex: k }); };
     })(ek);
     var selfD = this, dsel = this.state.dir;
-    for (var di = 0; di < 6; di++) (function (k) { var on = dsel === k; svv['dirCls' + k] = 'chip' + (on ? ' on' : ''); svv['dirAria' + k] = on ? 'true' : 'false'; svv['dirPick' + k] = function () { selfD.setState({ dir: selfD.state.dir === k ? null : k }); }; })(di);
+    svv.chosenProduct = dsel == null ? '' : svv['product'+dsel];
+    for (var di = 0; di <= MDN.length; di++) (function (k) { var on = dsel === k; svv['dirCls' + k] = 'chip' + (on ? ' on' : ''); svv['dirAria' + k] = on ? 'true' : 'false'; svv['dirPick' + k] = function () { selfD.setState({ dir: selfD.state.dir === k ? null : k }); }; })(di);
     var mOpen = !!this.state.M && !!this.state.menu, selfM = this;
     svv.menuOpen = mOpen; svv.menuExp = mOpen ? 'true' : 'false';
     svv.burgPath = mOpen ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14';

@@ -46,7 +46,7 @@ for(const name of Object.keys(routes)){
  [...root.childNodes].forEach(n=>walk(n));
  root.querySelector('header')?.remove();
  for(const form of root.querySelectorAll('form')){
-  if(name==='Main' && form.closest('#contact')) continue;
+  if((name==='Main' || name==='Digital') && form.closest('#contact')) continue;
   const note=document.createElement('p');
   note.className='form-demo';
   note.textContent='Демонстрационная форма: заявки не отправляются. Приём заявок ещё не подключён.';

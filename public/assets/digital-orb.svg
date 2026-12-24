@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#fff8cb"/>
+      <stop offset=".45" stop-color="#ffbb50"/>
+      <stop offset=".62" stop-color="#ff631c" stop-opacity=".92"/>
+      <stop offset=".79" stop-color="#ff4324" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#ff4c10" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sphere" cx=".4" cy=".34" r=".7" fx=".36" fy=".32">
+      <stop stop-color="#fffef4"/>
+      <stop offset=".15" stop-color="#fff5c3"/>
+      <stop offset=".36" stop-color="#ffd17b"/>
+      <stop offset=".64" stop-color="#ff8a3d"/>
+      <stop offset=".83" stop-color="#fb491a"/>
+      <stop offset=".96" stop-color="#ac2440"/>
+      <stop offset="1" stop-color="#ff9958"/>
+    </radialGradient>
+    <radialGradient id="rim">
+      <stop offset=".74" stop-color="#fff8cc" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#fff8bc" stop-opacity=".08"/>
+      <stop offset=".992" stop-color="#fff8bc" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#fff8e8"/>
+    </radialGradient>
+    <linearGradient id="reflection" x1=".7" y1=".1" x2=".17" y2=".84">
+      <stop stop-color="#fff" stop-opacity=".92"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset=".88" stop-color="#ffe987" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#ffddb6" stop-opacity=".8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="400" cy="400" r="400" fill="url(#aura)"/>
+  <circle cx="400" cy="400" r="230" fill="url(#sphere)"/>
+  <circle cx="400" cy="400" r="230" fill="url(#rim)"/>
+  <ellipse cx="400" cy="400" rx="204" ry="223" transform="rotate(34 400 400)" stroke="url(#reflection)" stroke-width="3" fill="none"/>
+</svg>
