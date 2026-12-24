@@ -100,27 +100,23 @@ class Component extends PageLogic {
       if (i>0 && h<=590) return false; // При такой высоте каталог показан статичной сеткой.
       if (end-y<8 || !canLeave(i,h)) return false;
       const start = performance.now();
-      let from = y, lead = 0, hold = 0;
+      let from = y;
       // Пропускаем неподвижную часть закреплённого полукруга.
       if (ids[i]==='advantages' && getComputedStyle(scene.querySelector('.frPin')).position==='sticky') {
         from = Math.max(y,y+scene.getBoundingClientRect().bottom-h);
       }
-      if (ids[i]==='services') {
-        // Один вертикальный жест сначала показывает оставшиеся продукты.
-        // После горизонтального свайпа продолжаем с текущей карточки.
-        from = Math.max(y,end-h);
-        if (from-y>2) {
-          lead = Math.max(480,Math.min(1660,(from-y)/h*370));
-          hold = 240;
-        }
-      }
-      const duration = durations[i] || Math.max(1750,Math.min(2300,(end-y)*.72));
-      first = i+1;
+      // До конца ряда листаем только продукты. На последней группе следующий
+      // жест запускает сборку линии внедрения, в том числе после бокового свайпа.
+      const lastRow = ids[i]==='services' ? Math.round(y+products.getBoundingClientRect().bottom-h) : y;
+      const paging = lastRow-y>2;
+      const target = paging ? lastRow : end;
+      const duration = paging
+        ? Math.max(480,Math.min(1660,(target-y)/h*370))
+        : durations[i] || Math.max(1750,Math.min(2300,(end-y)*.72));
+      if (!paging) first = i+1;
       const step = now => {
-        const elapsed = Math.max(0,now-start);
-        const p = Math.min(1,Math.max(0,(elapsed-lead-hold)/duration));
-        if (elapsed<lead) go(y+(from-y)*ease(elapsed/lead));
-        else go(from+(end-from)*ease(p));
+        const p = Math.min(1,Math.max(0,(now-start)/duration));
+        go(from+(target-from)*ease(p));
         frame = p<1 ? requestAnimationFrame(step) : 0;
       };
       frame = requestAnimationFrame(step);
