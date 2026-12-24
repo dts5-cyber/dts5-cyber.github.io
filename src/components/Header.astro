@@ -23,8 +23,8 @@ const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18
 ---
 <style set:html={headerStyles} />
 <header class:list={['site-header', { 'home-header': home }]} data-bind={background?.id} style={home ? fixed : sticky}>
-  <a href={ROUTES.home} class="header-logo" aria-label="Ростех Техприёмка, на главную">
-    <img src="/assets/logo_white.png" alt="Ростех Техприёмка" />
+  <a href={ROUTES.home} class="header-logo" aria-label="Ростех Техприемка, на главную">
+    <img src="/assets/logo_white.png" alt="Ростех Техприемка" />
   </a>
   <nav aria-label="Основное меню" style="display: flex; align-items: center; gap: 40px;">
     {header.map(item => item.dropdown ? (

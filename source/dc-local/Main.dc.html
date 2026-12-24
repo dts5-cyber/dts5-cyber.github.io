@@ -492,16 +492,16 @@ html:has(#directions:target){scroll-behavior:auto}
 
 <!-- Шапка -->
 <header style="position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 84px; padding: 0 4vw; display: flex; align-items: center; justify-content: space-between; {{headerBg}}">
-<a href="#" style="position: relative; display: block; width: 180px; height: 40px;" aria-label="Ростех Техприёмка, на главную"><img src="../../assets/logo_white.png" alt="" aria-hidden="true" style="{{hMark}}"><img src="../../assets/logo_white.png" alt="Ростех Техприёмка" style="{{hWord}}"></a>
+<a href="#" style="position: relative; display: block; width: 180px; height: 40px;" aria-label="Ростех Техприемка, на главную"><img src="../../assets/logo_white.png" alt="" aria-hidden="true" style="{{hMark}}"><img src="../../assets/logo_white.png" alt="Ростех Техприемка" style="{{hWord}}"></a>
 <nav aria-label="Основное меню" style="display: flex; align-items: center; gap: 40px;">
-<span class="hnl" style="{{hNav0}}"><a href="#" class="navlink">РТ-Техприёмка</a></span>
+<span class="hnl" style="{{hNav0}}"><a href="#" class="navlink">РТ-Техприемка</a></span>
 <span class="hnl" style="{{hNav1}}"><a href="#directions" class="navlink">Решения</a></span>
 <span class="hnl" style="{{hNav2}}"><a href="#" class="navlink">Карьера</a></span>
 <span class="hnl" style="{{hNav3}}"><a href="#" class="navlink">Пресс-центр</a></span>
 <span style="{{hNav4}}; margin-left: -8px;"><sc-if value="{{hcText}}" hint-placeholder-val="{{ false }}"><a href="#contact" class="hbtn">Подобрать решение</a></sc-if><sc-if value="{{hcIcon}}" hint-placeholder-val="{{ true }}"><a href="#contact" class="hsq" aria-label="Подобрать решение" title="Подобрать решение"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></a></sc-if><sc-if value="{{hcExp}}" hint-placeholder-val="{{ false }}"><a href="#contact" class="hex" aria-label="Подобрать решение"><span class="hex-t">Подобрать решение</span><span class="hex-i" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg></span></a></sc-if></span>
 <span style="{{hNav4}}"><button type="button" class="mburg" aria-label="Меню" aria-expanded="{{menuExp}}" onClick="{{toggleMenu}}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="{{burgPath}}"/></svg></button></span>
 </nav>
-<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mmenu" aria-label="Меню" style="position: absolute; top: 100%; left: 0; right: 0; height: calc(100svh - 64px); box-sizing: border-box; padding: 16px 16px 28px; background: #0D0D0E; border-top: 1px solid #1E1E20; flex-direction: column; overflow-y: auto;"><a href="#" class="mml" onClick="{{closeMenu}}">РТ-Техприёмка<span aria-hidden="true">→</span></a><a href="#directions" class="mml" onClick="{{closeMenu}}">Решения<span aria-hidden="true">→</span></a><a href="#" class="mml" onClick="{{closeMenu}}">Карьера<span aria-hidden="true">→</span></a><a href="#" class="mml" onClick="{{closeMenu}}">Пресс-центр<span aria-hidden="true">→</span></a><div style="display: flex; flex-direction: column; gap: 6px; margin-top: 28px;"><span class="cap">Телефон</span><a href="#" style="font-size: 22px; font-weight: 500;">+7 495 927-07-55</a></div><a href="#contact" class="ctaA" onClick="{{closeMenu}}" style="margin-top: auto; justify-content: center; background: #F4F3EF; color: #0D0D0E; border-color: #F4F3EF;">Подобрать решение<span aria-hidden="true">→</span></a></nav></sc-if>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mmenu" aria-label="Меню" style="position: absolute; top: 100%; left: 0; right: 0; height: calc(100svh - 64px); box-sizing: border-box; padding: 16px 16px 28px; background: #0D0D0E; border-top: 1px solid #1E1E20; flex-direction: column; overflow-y: auto;"><a href="#" class="mml" onClick="{{closeMenu}}">РТ-Техприемка<span aria-hidden="true">→</span></a><a href="#directions" class="mml" onClick="{{closeMenu}}">Решения<span aria-hidden="true">→</span></a><a href="#" class="mml" onClick="{{closeMenu}}">Карьера<span aria-hidden="true">→</span></a><a href="#" class="mml" onClick="{{closeMenu}}">Пресс-центр<span aria-hidden="true">→</span></a><div style="display: flex; flex-direction: column; gap: 6px; margin-top: 28px;"><span class="cap">Телефон</span><a href="#" style="font-size: 22px; font-weight: 500;">+7 495 927-07-55</a></div><a href="#contact" class="ctaA" onClick="{{closeMenu}}" style="margin-top: auto; justify-content: center; background: #F4F3EF; color: #0D0D0E; border-color: #F4F3EF;">Подобрать решение<span aria-hidden="true">→</span></a></nav></sc-if>
 </header>
 
 <div class="opening" style="height: {{openingHeight}}vh; height: {{openingHeight}}dvh;">
@@ -517,7 +517,7 @@ html:has(#directions:target){scroll-behavior:auto}
 </div>
 <div class="hero-content" style="{{heroText}}">
 <div>
-<div class="fadein" style="font-size: 15px; font-weight: 500; letter-spacing: .22em; margin-bottom: 3vh;">РТ — ТЕХПРИЁМКА</div>
+<div class="fadein" style="font-size: 15px; font-weight: 500; letter-spacing: .22em; margin-bottom: 3vh;">РТ — ТЕХПРИЕМКА</div>
 <h1 style="margin: 0; font-size: clamp(44px, 4.7vw, 88px); line-height: .98; font-weight: 500; letter-spacing: -.045em;">
 <span class="line"><span>Создаём</span></span>
 <span class="line"><span style="animation-delay: .1s;">технологическое</span></span>
@@ -583,7 +583,7 @@ html:has(#directions:target){scroll-behavior:auto}
 </div>
 </div>
 <div class="eco-hub">
-<h3 class="eco-brand">РТ-Техприёмка</h3>
+<h3 class="eco-brand">РТ-Техприемка</h3>
 <ul class="eco-facts" role="list">
 <li><strong>86</strong> лет <span class="mobile-label">опыта</span><span class="desktop-label">компании</span></li>
 <li><strong>9</strong> направлений<span class="desktop-label"> деятельности</span></li>
@@ -792,7 +792,7 @@ html:has(#directions:target){scroll-behavior:auto}
 <footer style="padding: 10vh 4vw 40px; background: #0A0A0B; border-top: 1px solid #242425; display: flex; flex-direction: column; gap: 9vh;">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; flex-wrap: wrap;">
 <div style="display: flex; flex-direction: column; gap: 20px;">
-<img src="../../assets/logo_white.png" alt="Ростех Техприёмка" style="height: 52px; width: auto; align-self: flex-start;">
+<img src="../../assets/logo_white.png" alt="Ростех Техприемка" style="height: 52px; width: auto; align-self: flex-start;">
 <span style="font-size: 15px; color: rgba(244,243,239,.62); max-width: 40ch; line-height: 1.5;">АО «РТ-Техприемка» — центр компетенций системы управления качеством, роботизации и автоматизации Государственной корпорации «Ростех».</span>
 </div>
 <div style="display: flex; gap: 48px; align-items: flex-end; flex-wrap: wrap;">
@@ -801,10 +801,10 @@ html:has(#directions:target){scroll-behavior:auto}
 </div>
 </div>
 <nav aria-label="Карта сайта" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 5vh; border-top: 1px solid #242425;">
-<div><a href="#" style="display: block; font-size: 18px; font-weight: 500; margin-bottom: 14px;">Техприёмка</a><a href="#" class="fl">История</a><a href="#" class="fl">Система менеджмента качества</a><a href="#" class="fl">Раскрытие информации</a><a href="#" class="fl">Закупки</a><a href="#" class="fl">Кадровая политика</a><a href="#" class="fl">Противодействие коррупции</a></div><div style="grid-column: span 2;"><a href="#" style="display: block; font-size: 18px; font-weight: 500; margin-bottom: 14px;">Решения для бизнеса</a><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 32px;"><a href="#" class="fl">Автоматизация</a><a href="#" class="fl">Цифровизация и AI</a><a href="#" class="fl">Консалтинг</a><a href="#" class="fl">Контроль качества</a><a href="Metrology.dc.html" class="fl">Метрологическая служба</a><a href="Quality.dc.html" class="fl">Сертификация</a><a href="Etalon.dc.html" class="fl">Оборудование «Эталон»</a><a href="Supply.dc.html" class="fl">Снабжение</a><a href="Printing.dc.html" class="fl">Полиграфия</a></div></div><div style="display: flex; flex-direction: column; gap: 28px;"><div><a href="#" style="display: block; font-size: 18px; font-weight: 500; margin-bottom: 14px;">Пресс-центр</a><a href="#" class="fl">Лента новостей</a></div><a href="#" style="display: block; font-size: 18px; font-weight: 500;">Карьера</a><a href="#" style="display: block; font-size: 18px; font-weight: 500;">Контакты</a></div>
+<div><a href="#" style="display: block; font-size: 18px; font-weight: 500; margin-bottom: 14px;">Техприемка</a><a href="#" class="fl">История</a><a href="#" class="fl">Система менеджмента качества</a><a href="#" class="fl">Раскрытие информации</a><a href="#" class="fl">Закупки</a><a href="#" class="fl">Кадровая политика</a><a href="#" class="fl">Противодействие коррупции</a></div><div style="grid-column: span 2;"><a href="#" style="display: block; font-size: 18px; font-weight: 500; margin-bottom: 14px;">Решения для бизнеса</a><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 32px;"><a href="#" class="fl">Автоматизация</a><a href="#" class="fl">Цифровизация и AI</a><a href="#" class="fl">Консалтинг</a><a href="#" class="fl">Контроль качества</a><a href="Metrology.dc.html" class="fl">Метрологическая служба</a><a href="Quality.dc.html" class="fl">Сертификация</a><a href="Etalon.dc.html" class="fl">Оборудование «Эталон»</a><a href="Supply.dc.html" class="fl">Снабжение</a><a href="Printing.dc.html" class="fl">Полиграфия</a></div></div><div style="display: flex; flex-direction: column; gap: 28px;"><div><a href="#" style="display: block; font-size: 18px; font-weight: 500; margin-bottom: 14px;">Пресс-центр</a><a href="#" class="fl">Лента новостей</a></div><a href="#" style="display: block; font-size: 18px; font-weight: 500;">Карьера</a><a href="#" style="display: block; font-size: 18px; font-weight: 500;">Контакты</a></div>
 </nav>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid #242425; font-size: 14px; color: #8C8B87;">
-<span>© 2026 АО «РТ-Техприёмка» · Государственная корпорация «Ростех»</span>
+<span>© 2026 АО «РТ-Техприемка» · Государственная корпорация «Ростех»</span>
 <span>[Адрес головного офиса]</span>
 <a href="#" style="color: #8C8B87; text-decoration: underline; text-underline-offset: 4px;">Политика обработки персональных данных</a>
 <div style="display: flex; gap: 8px;"><a href="#" class="chip" style="height: 36px; display: inline-flex; align-items: center; font-size: 14px;">Telegram</a><a href="#" class="chip" style="height: 36px; display: inline-flex; align-items: center; font-size: 14px;">ВКонтакте</a></div>
@@ -1494,7 +1494,7 @@ class Component extends DCLogic {
     var data = [
       { title: 'РАЗВИВАТЬ', label: 'Развитие производства', text: 'Роботизируем участки, внедряем цифровые решения и ИИ, консультируем по развитию производства.', links: ['Автоматизация', 'Цифровизация и AI', 'Консалтинг'], caption: 'Кадр: роботизированная ячейка «Кибермодуль» в цеху', g: '160deg' },
       { title: 'КОНТРОЛИРОВАТЬ', label: 'Качество и соответствие', text: 'Контролируем качество продукции и поставщиков, обеспечиваем единство измерений, сертифицируем системы менеджмента.', links: ['Контроль качества', 'Метрологическая служба', 'Сертификация'], caption: 'Кадр: метролог за аттестацией испытательного оборудования', g: '200deg' },
-      { title: 'ОБЕСПЕЧИВАТЬ', label: 'Снабжение и оборудование', text: '[Одна строка о направлении — формулировку даёт подразделение.]', links: ['Оборудование «Эталон»', 'Снабжение', 'Полиграфия'], caption: 'Кадр: оборудование «Эталон» / склад и отгрузка', g: '140deg' }
+      { title: 'ОБЕСПЕЧИВАТЬ', label: 'Снабжение и оборудование', text: 'Обеспечиваем предприятия по всей России всей необходимой продукцией — от средств измерений до полиграфии.', links: ['Средства измерений', 'Снабжение', 'Полиграфия'], caption: 'Кадр: оборудование «Эталон» / склад и отгрузка', g: '140deg' }
     ];
     var cards = data.map(function (d, i) {
       var e = ease(seg(starts[i], starts[i] + 0.85));
@@ -1504,7 +1504,7 @@ class Component extends DCLogic {
       var links = d.links.map(function (t, j) {
         var o = clamp(late * 1.8 - j * 0.16);
         return {
-          t: t, n: '0' + (j + 1), notFirst: j > 0, href: t === 'Контроль качества' ? 'QualityControl.dc.html' : t === 'Консалтинг' ? 'Consulting.dc.html' : t === 'Автоматизация' ? 'Automation.dc.html' : t === 'Цифровизация и AI' ? 'Digital.dc.html' : t.indexOf('Эталон') >= 0 ? 'Etalon.dc.html' : (t === 'Сертификация' ? 'Quality.dc.html' : (t === 'Снабжение' ? 'Supply.dc.html' : (t === 'Метрологическая служба' ? 'Metrology.dc.html' : '#'))),
+          t: t, n: '0' + (j + 1), notFirst: j > 0, href: t === 'Контроль качества' ? 'QualityControl.dc.html' : t === 'Консалтинг' ? 'Consulting.dc.html' : t === 'Автоматизация' ? 'Automation.dc.html' : t === 'Цифровизация и AI' ? 'Digital.dc.html' : t === 'Средства измерений' ? 'Etalon.dc.html' : (t === 'Сертификация' ? 'Quality.dc.html' : (t === 'Снабжение' ? 'Supply.dc.html' : (t === 'Метрологическая служба' ? 'Metrology.dc.html' : '#'))),
           low: j === 0 ? t : (t === 'AI' ? t : t.charAt(0).toLowerCase() + t.slice(1)),
           style: 'border-top: 1px solid #2C2C2E; opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 14) + 'px);',
           cStyle: 'opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 16) + 'px);',

@@ -678,7 +678,7 @@ class Component extends PageLogic {
     var data = [
       { title: 'РАЗВИВАТЬ', label: 'Развитие производства', text: 'Роботизируем участки, внедряем цифровые решения и ИИ, консультируем по развитию производства.', links: ['Автоматизация', 'Цифровизация и AI', 'Консалтинг'], caption: 'Кадр: роботизированная ячейка «Кибермодуль» в цеху', g: '160deg' },
       { title: 'КОНТРОЛИРОВАТЬ', label: 'Качество и соответствие', text: 'Контролируем качество продукции и поставщиков, обеспечиваем единство измерений, сертифицируем системы менеджмента.', links: ['Контроль качества', 'Метрологическая служба', 'Сертификация'], caption: 'Кадр: метролог за аттестацией испытательного оборудования', g: '200deg' },
-      { title: 'ОБЕСПЕЧИВАТЬ', label: 'Снабжение и оборудование', text: '[Одна строка о направлении — формулировку даёт подразделение.]', links: ['Оборудование «Эталон»', 'Снабжение', 'Полиграфия'], caption: 'Кадр: оборудование «Эталон» / склад и отгрузка', g: '140deg' }
+      { title: 'ОБЕСПЕЧИВАТЬ', label: 'Снабжение и оборудование', text: 'Обеспечиваем предприятия по всей России всей необходимой продукцией — от средств измерений до полиграфии.', links: ['Средства измерений', 'Снабжение', 'Полиграфия'], caption: 'Кадр: оборудование «Эталон» / склад и отгрузка', g: '140deg' }
     ];
     var cards = data.map(function (d, i) {
       var e = ease(seg(starts[i], starts[i] + 0.85));
@@ -688,7 +688,7 @@ class Component extends PageLogic {
       var links = d.links.map(function (t, j) {
         var o = clamp(late * 1.8 - j * 0.16);
         return {
-          t: t, n: '0' + (j + 1), notFirst: j > 0, href: t === 'Контроль качества' ? '/activities/quality-control/' : t === 'Консалтинг' ? '/activities/konsalting/' : t === 'Автоматизация' ? '/activities/automation/' : t === 'Цифровизация и AI' ? '/activities/digital-products-and-services/' : t.indexOf('Эталон') >= 0 ? '/solutions/etalon' : (t === 'Сертификация' ? '/activities/certification/' : (t === 'Снабжение' ? '/activities/mto/' : (t === 'Метрологическая служба' ? '/activities/metrolog-service/' : '#'))),
+          t: t, n: '0' + (j + 1), notFirst: j > 0, href: t === 'Контроль качества' ? '/activities/quality-control/' : t === 'Консалтинг' ? '/activities/konsalting/' : t === 'Автоматизация' ? '/activities/automation/' : t === 'Цифровизация и AI' ? '/activities/digital-products-and-services/' : t === 'Средства измерений' ? '/solutions/etalon' : (t === 'Сертификация' ? '/activities/certification/' : (t === 'Снабжение' ? '/activities/mto/' : (t === 'Метрологическая служба' ? '/activities/metrolog-service/' : '#'))),
           low: j === 0 ? t : (t === 'AI' ? t : t.charAt(0).toLowerCase() + t.slice(1)),
           style: 'border-top: 1px solid #2C2C2E; opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 14) + 'px);',
           cStyle: 'opacity: ' + r(o) + '; transform: translateY(' + r((1 - o) * 16) + 'px);',

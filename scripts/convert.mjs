@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import {parseHTML} from 'linkedom';
 import { ROUTES } from '../src/data/routes.ts';
 const routes={Main:ROUTES.home,Etalon:ROUTES.etalon,Quality:ROUTES.quality,Supply:ROUTES.supply,Metrology:ROUTES.metrology,Digital:ROUTES.digital,Printing:ROUTES.printing};
-const titles={Main:'РТ-Техприёмка — решения для промышленности',Etalon:'Эталон — датчики и оборудование',Quality:'Кволити+ — сертификация, экология и обучение',Supply:'РТ-Техпоставка — снабжение предприятий',Metrology:'Метрологическая служба Ростеха | РТ-Техприёмка',Digital:'Цифровизация и ИИ для промышленных предприятий | РТ-Техприёмка',Printing:'Типография для предприятий: полиграфия, мерч, сувениры | РТ-Техприёмка'};
+const titles={Main:'РТ-Техприемка — решения для промышленности',Etalon:'Эталон — датчики и оборудование',Quality:'Кволити+ — сертификация, экология и обучение',Supply:'РТ-Техпоставка — снабжение предприятий',Metrology:'Метрологическая служба Ростеха | РТ-Техприёмка',Digital:'Цифровизация и ИИ для промышленных предприятий | РТ-Техприёмка',Printing:'Типография для предприятий: полиграфия, мерч, сувениры | РТ-Техприёмка'};
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const name of Object.keys(routes)){
  // Supply and Metrology use the approved page data in src/generated and scripts in public/.

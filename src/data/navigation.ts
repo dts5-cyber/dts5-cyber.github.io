@@ -15,7 +15,7 @@ export const footerLinks: {
   company: NavLink; about: NavLink[]; news: NavLink;
   contacts: NavLink; privacy: NavLink; social: NavLink[];
 } = {
-  company: { label: 'Техприёмка' },
+  company: { label: 'Техприемка' },
   about: [
     { label: 'История' },
     { label: 'Система менеджмента качества' },
@@ -41,7 +41,7 @@ export function navigation(page: Page) {
   const jobs = { label: 'Карьера', href: ROUTES.career, active: career };
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
-    { label: 'РТ-Техприёмка', href: ROUTES.home },
+    { label: 'РТ-Техприемка', href: ROUTES.home },
     { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
     jobs,
     { ...press, href: home ? '#news' : '/#news' },
@@ -57,7 +57,7 @@ export function navigation(page: Page) {
     { label: 'Контроль качества', href: ROUTES.qualityControl, active: page === 'QualityControl' },
     { label: 'Метрологическая служба', href: ROUTES.metrology, active: page === 'Metrology' },
     { label: 'Сертификация', href: ROUTES.quality },
-    { label: 'Оборудование «Эталон»', href: ROUTES.etalon },
+    { label: 'Средства измерений', href: ROUTES.etalon },
     { label: 'Снабжение', href: ROUTES.supply },
     { label: 'Полиграфия', href: ROUTES.printing, active: page === 'Printing' },
   ];
