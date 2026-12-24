@@ -5,18 +5,23 @@ import { faqVals } from '../scripts/blocks';
 interface Props {
   items: { q: string; a: string }[];
   lead: string;
+  accent?: boolean;
 }
-const { items, lead } = Astro.props;
+const { items, lead, accent = false } = Astro.props;
 const v = faqVals(0, items.length);
 const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
 ---
-<section id="faq" data-faq style="padding: 0 4vw 16vh;">
+<section id="faq" data-faq class={accent ? 'faq-accent' : undefined} style="padding: 0 4vw 16vh;">
 <div style="display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 6vw; align-items: start;">
 <div style="display: flex; flex-direction: column; gap: 3vh; position: sticky; top: 120px;">
 <span class="aida"><b>A</b>Action · вопросы</span>
-<h2 class="h2">Частые вопросы</h2>
+<h2 class="h2">Частые {accent ? <span>вопросы</span> : 'вопросы'}</h2>
 <p class="lead" style="max-width: 32ch;">{lead}</p>
-<a href="#contact" class="ctaC" style="margin-top: 1vh;"><span class="ctaC-t">Задать вопрос</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
+{accent ? (
+  <a href="#contact" class="ctaA" style="align-self: flex-start; margin-top: 1vh;">Задать вопрос<span aria-hidden="true">→</span></a>
+) : (
+  <a href="#contact" class="ctaC" style="margin-top: 1vh;"><span class="ctaC-t">Задать вопрос</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
+)}
 </div>
 <div style="border-bottom: 1px solid #2C2C2E;">
 {items.map((it, i) => (
@@ -28,6 +33,29 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 </div>
 </div>
 </section>
+
+<style is:global>
+  .faq-accent .h2 span,
+  .faq-accent [data-q][aria-expanded="true"] > span:first-child {
+    background:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+  }
+  .faq-accent [data-q][aria-expanded="true"] > span:first-child { justify-self:start; }
+  .faq-accent [data-q][aria-expanded="true"] > span:last-child {
+    color:#FFD190;
+    border-color:currentColor !important;
+  }
+  @media (forced-colors:active) {
+    .faq-accent .h2 span,
+    .faq-accent [data-q][aria-expanded="true"] > span:first-child {
+      -webkit-text-fill-color:currentColor;
+      color:CanvasText;
+    }
+  }
+</style>
 
 <script>
 import { faqVals } from '../scripts/blocks';

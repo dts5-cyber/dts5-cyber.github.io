@@ -1,7 +1,7 @@
 import { ROUTES } from './routes';
 import { contacts } from './contacts';
 
-export type Page = 'Main' | 'Career' | 'Automation' | 'Material' | 'News' | 'Quality'
+export type Page = 'Main' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
   | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
 interface NavLink {
@@ -54,7 +54,7 @@ export function navigation(page: Page) {
     { label: 'Автоматизация', href: ROUTES.automation },
     { label: 'Цифровизация и AI', href: ROUTES.digital, active: page === 'Digital' },
     { label: 'Консалтинг', href: ROUTES.consulting, active: page === 'Consulting' },
-    { label: 'Контроль качества', href: home ? '#quality-control' : '/#quality-control' },
+    { label: 'Контроль качества', href: ROUTES.qualityControl, active: page === 'QualityControl' },
     { label: 'Метрологическая служба', href: ROUTES.metrology, active: page === 'Metrology' },
     { label: 'Сертификация', href: ROUTES.quality },
     { label: 'Оборудование «Эталон»', href: ROUTES.etalon },
@@ -63,7 +63,7 @@ export function navigation(page: Page) {
   ];
   // В подвале оставляем прежние заглушки демо-страниц.
   const solutions: NavLink[] = headerSolutions.map(item =>
-    item.href.endsWith('#quality-control') || (page === 'Automation' && item.href === ROUTES.printing)
+    page === 'Automation' && item.href === ROUTES.printing
       ? { ...item, href: undefined } : item
   );
   function link(href?: string, className = '') {
@@ -74,8 +74,8 @@ export function navigation(page: Page) {
     header, jobs, press, action, solutions, link,
     headerSolutions,
     logoSize: usesHashPlaceholders ? { width: 200, height: 40 } : {},
-    phone: usesHashPlaceholders ? 'tel:' + contacts.phone.replace(/[^+0-9]/g, '') : undefined,
-    email: usesHashPlaceholders || page === 'Supply' ? 'mailto:' + contacts.email : undefined,
-    directions: { label: 'Решения для бизнеса', href: usesHashPlaceholders ? ROUTES.directions : undefined },
+    phone: usesHashPlaceholders || page === 'QualityControl' ? 'tel:' + contacts.phone.replace(/[^+0-9]/g, '') : undefined,
+    email: usesHashPlaceholders || page === 'QualityControl' || page === 'Supply' ? 'mailto:' + contacts.email : undefined,
+    directions: { label: 'Решения для бизнеса', href: usesHashPlaceholders || page === 'QualityControl' ? ROUTES.directions : undefined },
   };
 }

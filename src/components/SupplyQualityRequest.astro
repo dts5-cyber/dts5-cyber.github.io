@@ -1,0 +1,52 @@
+---
+import QualityRequestForm from './QualityRequestForm.astro';
+
+interface Props { areas: string[] }
+const { areas } = Astro.props;
+---
+<dialog id="ckp-request" aria-labelledby="ckp-request-title">
+  <div class="panel">
+    <div class="heading">
+      <button type="button" class="close" aria-label="Закрыть форму" autofocus>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l16 16M20 4 4 20"/></svg>
+      </button>
+      <h3 id="ckp-request-title">Запрос в <span class="cu">Центр качества поставок</span></h3>
+    </div>
+    <QualityRequestForm source="ckp" areas={areas} />
+  </div>
+</dialog>
+
+<script>
+  import { initQualityRequest } from '../scripts/ckp-request';
+  initQualityRequest();
+</script>
+
+<style>
+  button { font-family:inherit; cursor:pointer; }
+  :global(html:has(#ckp-request[open])) { overflow:hidden; }
+  dialog {
+    width:min(680px,calc(100% - 28px)); max-width:none; max-height:calc(100dvh - 32px);
+    padding:0; margin:auto; border:1px solid var(--line); border-radius:20px;
+    color:var(--fg); background:var(--card-2); overscroll-behavior:contain; scroll-padding-block:145px 16px;
+  }
+  dialog::backdrop { background:rgba(0,0,0,.76); backdrop-filter:blur(6px); }
+  .panel { --pad:clamp(22px,4vw,40px); padding:0 var(--pad) var(--pad); }
+  .heading {
+    position:sticky; top:0; z-index:1; background:var(--card-2);
+    padding:var(--pad) var(--pad) 28px; margin-inline:calc(-1 * var(--pad));
+  }
+  .close {
+    position:absolute; right:12px; top:12px; display:grid; place-items:center;
+    background:none; color:var(--fg-soft); border:0; width:44px; height:44px;
+  }
+  .close:hover { color:var(--cu); }
+  h3 { margin:0 36px 0 0; font-size:clamp(28px,3vw,38px); line-height:1.08; font-weight:500; letter-spacing:-.035em; }
+  @media (max-width:580px) {
+    .panel { --pad:18px; }
+    .heading { padding-block:24px 18px; }
+    .close { top:10px; right:5px; }
+  }
+  @media (max-height:520px) {
+    .heading { position:relative; }
+  }
+</style>

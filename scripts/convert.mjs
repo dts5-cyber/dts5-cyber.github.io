@@ -9,7 +9,7 @@ for(const name of Object.keys(routes)){
  // Supply and Metrology use the approved page data in src/generated and scripts in public/.
  if (name === "Supply" || name === "Metrology") continue;
  let source=fs.readFileSync(`source/dc-local/${name}.dc.html`,'utf8').replaceAll('../../assets/','/assets/');
- for(const [n,r] of Object.entries({...routes,Automation:ROUTES.automation,Consulting:ROUTES.consulting})) source=source.replaceAll(`${n}.dc.html`,r);
+ for(const [n,r] of Object.entries({...routes,QualityControl:ROUTES.qualityControl,Automation:ROUTES.automation,Consulting:ROUTES.consulting})) source=source.replaceAll(`${n}.dc.html`,r);
 
  const {document}=parseHTML(source);const script=document.querySelector('script[data-dc-script]');
  const props=Object.fromEntries(Object.entries(JSON.parse(script.getAttribute('data-props')||'{}')).filter(([k,v])=>v.default!==undefined).map(([k,v])=>[k,v.default]));

@@ -55,9 +55,8 @@ function initHeroScroll(tasks: HTMLElement, reduced: MediaQueryList) {
   reduced.addEventListener('change', stop);
 }
 
-export function initAutomationIntro(hero: HTMLElement, video: HTMLVideoElement, reduced: MediaQueryList) {
+export function initIntroScroll(hero: HTMLElement, tasks: HTMLElement, reduced: MediaQueryList) {
   const scene = hero.parentElement!;
-  const tasks = document.getElementById('tasks')!;
   const copy = hero.querySelector<HTMLElement>('.hero-copy')!;
   initHeroScroll(tasks, reduced);
 
@@ -75,6 +74,11 @@ export function initAutomationIntro(hero: HTMLElement, video: HTMLVideoElement, 
   };
   onFrame(update);
   reduced.addEventListener('change', update);
+}
+
+export function initAutomationIntro(hero: HTMLElement, video: HTMLVideoElement, reduced: MediaQueryList) {
+  const tasks = document.getElementById('tasks')!;
+  initIntroScroll(hero, tasks, reduced);
 
   const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
   let frame = 0;

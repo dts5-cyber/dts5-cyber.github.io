@@ -9,7 +9,7 @@ interface Props {
 const { solutions, mobile = false, active = false } = Astro.props;
 const panelId = mobile ? 'solutions-mobile' : 'solutions-desktop';
 const groups = ['Развивать', 'Контролировать', 'Обеспечивать'];
-// Astro Preview использует trailingSlash: 'never'. Для контроля качества пока есть только карточка на главной.
+// Astro Preview использует trailingSlash: 'never'.
 const directions = solutions.map(({label, href}) => ({
   label, href: href.replace(/\/$/, '')
 }));

@@ -1,0 +1,199 @@
+---
+import Base from '../../automation/layouts/Base.astro';
+import BaseLayout from '../../layouts/Base.astro';
+import ProjectSteps from '../../automation/components/AutomationProject.astro';
+import SupplyQualityCenter from '../../components/SupplyQualityCenter.astro';
+import QualityRequestForm from '../../components/QualityRequestForm.astro';
+import QualityServiceRequest from '../../components/QualityServiceRequest.astro';
+import QualityCompany from '../../components/QualityCompany.astro';
+import Faq from '../../automation/components/Faq.astro';
+import Related from '../../automation/components/AutomationRelated.astro';
+import { ROUTES } from '../../data/routes';
+import { contacts } from '../../data/contacts';
+import { assets, tasks, services, steps, stepIcons, clients, faq } from '../../data/quality-control';
+import '../../automation/styles/automation.css';
+import '../../styles/quality-control.css';
+
+const poster = assets + 'inspection.webp';
+const taskIcons = [
+  'M16 2.5C12 5 8 6.5 4.5 7v7c0 7 4.8 12.3 11.5 15.5C22.7 26.3 27.5 21 27.5 14V7C24 6.5 20 5 16 2.5Z M10.5 15.5l3.7 3.7 7.5-7.5',
+  'M29 16a13 13 0 1 1-26 0 13 13 0 1 1 26 0Z M22 16a6 13 0 1 1-12 0 6 13 0 1 1 12 0Z M3.8 11.5h24.4M3.8 20.5h24.4',
+  'M9 6h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z M11 11h10v10H11Z M10 2v4m6-4v4m6-4v4M10 26v4m6-4v4m6-4v4M2 10h4m-4 6h4m-4 6h4M26 10h4m-4 6h4m-4 6h4',
+];
+const mail = 'mailto:' + contacts.email;
+---
+<Base title="Контроль качества сырья и продукции | РТ-Техприёмка"
+  description="Контроль качества и приёмка материалов и полуфабрикатов на предприятии поставщика. Проверка производства, цифровой контроль и сопровождение поставок."
+  ogImage={poster} pageClass="automation qc">
+  <BaseLayout page="QualityControl">
+    <main id="main">
+      <div class="automation-intro">
+        <section class="auto-hero" aria-labelledby="hero-title">
+          <video muted loop playsinline preload="none" poster={poster} aria-hidden="true" tabindex="-1">
+            <source src="/assets/automation/services/audit.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+          </video>
+          <div class="qc-color" aria-hidden="true"><canvas></canvas></div>
+          <div class="hero-copy solution-hero">
+            <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href={ROUTES.directions}>Решения</a> / Контроль качества</nav>
+            <hgroup class="up">
+              <p class="hero-company eyebrow">АО «РТ-Техприемка»</p>
+              <h1 id="hero-title">Контроль качества<br /> <span class="cu">сырья и продукции</span></h1>
+            </hgroup>
+            <p class="lead up">Контролируем и подтверждаем соответствие сырья и продукции до ее поставки заказчику.</p>
+            <div class="hero-actions up">
+              <a class="btnF" href="#contact">Подать заявку <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="qc-block automation-tasks" id="quality-tasks" aria-labelledby="tasks-title">
+        <h2 class="h2" id="tasks-title">Какие задачи решаем</h2>
+        <div class="task-grid">
+          {tasks.map(([title, text], i) => <article class="task-card" style={`--order:${i}`}>
+            <svg class="task-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none"
+              stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <linearGradient id={`qc-icon-${i}`} x2="100%" y2="45%">
+                  <stop stop-color="#fff1e2" />
+                  <stop offset=".5" stop-color="#ffd190" />
+                  <stop offset="1" stop-color="#f19e65" />
+                </linearGradient>
+              </defs>
+              <path d={taskIcons[i]} stroke={`url(#qc-icon-${i})`} />
+            </svg>
+            <h3>{title}</h3><p>{text}</p>
+          </article>)}
+        </div>
+      </section>
+
+      <section class="qc-block" id="services" aria-labelledby="services-title">
+        <h2 class="h2" id="services-title">Направления <span class="cu">услуг</span></h2>
+        <div class="qc-services">
+          {services.map(([title, text, image, video], i) => <article>
+            <img src={image} alt="" loading="lazy" />
+            <video src={video} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+            <span class="qc-service-number" aria-hidden="true">0{i + 1}</span>
+            <button class="qc-service-video" type="button" hidden aria-label={`Видео «${title}»`} aria-pressed="false"
+              aria-describedby={`service-description-${i}`}></button>
+            <div class="qc-service-body">
+              <h3>{title}</h3>
+              <div class="qc-service-more">
+                <div class="qc-service-details">
+                  <p id={`service-description-${i}`}>{text}</p>
+                  <button class="btnF qc-service-request" type="button" value={title} hidden
+                    aria-haspopup="dialog" aria-controls="service-request">
+                    Оставить заявку<span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>)}
+        </div>
+      </section>
+
+      <SupplyQualityCenter />
+      <QualityCompany />
+
+      <ProjectSteps
+        id="process"
+        heading={['Как', 'мы', 'работаем']}
+        lead="Возможность контроля качества и приёмки определяем по итогам проверки предприятия-поставщика."
+        action="Подать заявку"
+        steps={steps}
+        icons={stepIcons}
+      />
+
+      <section id="clients" class="qc-block qc-clients" aria-labelledby="clients-title">
+        <h2 class="h2" id="clients-title">Нам доверяют</h2>
+        <ul>
+          {clients.map(({ name, logo }, index) => (
+            <li title={name}>
+              <span role="img" aria-label={name}
+                style={`--logo:url('${assets}clients/${logo}'); --order:${index}`}></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Faq accent items={faq} lead="О проверке производства, обращении в компанию и порядке приёмки." />
+      <section id="contact" aria-labelledby="contact-title">
+        <div class="qc-feedback">
+          <div class="qc-contact-copy">
+            <h2 class="h2" id="contact-title">Организуем контроль качества <span class="cu">вашей продукции</span></h2>
+            <p class="lead">Расскажите, что нужно проверить, и оставьте контакты для ответа.</p>
+            <div class="qc-contact-links">
+              <div><span class="cap">Телефон</span><a href={'tel:' + contacts.phone.replace(/[^+0-9]/g, '')}>{contacts.phone}</a></div>
+              <div><span class="cap">Почта</span><a href={mail}>{contacts.email}</a></div>
+            </div>
+          </div>
+          <QualityRequestForm source="quality-control" areas={services.map(([title]) => title)} />
+        </div>
+      </section>
+      <Related current="qualityControl" title="Другие направления" />
+    </main>
+    <QualityServiceRequest />
+  </BaseLayout>
+</Base>
+
+<script>
+  import { initQualityIntro } from '../../scripts/quality-intro';
+  import { initDirectionEntrance } from '../../scripts/quality-directions';
+
+  initQualityIntro();
+  initDirectionEntrance();
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const cards = document.querySelectorAll<HTMLElement>('.qc-services article');
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) entry.target.querySelector('video')?.pause();
+    }
+  });
+
+  function selectService(active: HTMLElement) {
+    cards.forEach(card => {
+      card.classList.toggle('is-active', card === active);
+      if (card !== active) card.querySelector('video')?.pause();
+    });
+  }
+
+  cards.forEach(card => {
+    const video = card.querySelector('video')!;
+    const button = card.querySelector<HTMLButtonElement>('.qc-service-video')!;
+    button.hidden = false;
+    const play = () => {
+      video.muted = true;
+      video.play().catch(() => {}); // При недоступном ролике остаётся фотография.
+    };
+    const sync = () => {
+      const playing = !video.paused && !video.error;
+      card.classList.toggle('is-playing', playing);
+      button.setAttribute('aria-pressed', String(playing));
+    };
+    video.addEventListener('playing', sync);
+    video.addEventListener('pause', sync);
+    video.addEventListener('error', sync);
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      selectService(card);
+      if (motion.matches) play();
+    });
+    card.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'mouse') return;
+      video.pause();
+      if (!card.querySelector(':focus-visible')) card.classList.remove('is-active');
+    });
+    card.addEventListener('focusin', () => selectService(card));
+    button.addEventListener('click', () => {
+      selectService(card);
+      if (video.paused) play();
+      else video.pause();
+    });
+    card.addEventListener('focusout', event => {
+      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+      video.pause();
+      card.classList.remove('is-active');
+    });
+    motion.addEventListener('change', () => video.pause());
+    visibility.observe(card);
+  });
+</script>

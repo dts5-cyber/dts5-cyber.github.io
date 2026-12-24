@@ -1,0 +1,76 @@
+---
+import QualityRequestForm from './QualityRequestForm.astro';
+---
+<dialog id="service-request" aria-labelledby="service-title service-name">
+  <div class="panel">
+    <button class="close" type="button" aria-label="Закрыть" autofocus>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M2 2l10 10M12 2 2 12" />
+      </svg>
+    </button>
+    <span id="service-name"></span>
+    <h2 id="service-title">Заявка по направлению</h2>
+    <p>Опишите задачу — эксперт направления свяжется с вами и уточнит детали.</p>
+    <QualityRequestForm source="quality-control" service />
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#service-request')!;
+  const form = dialog.querySelector('form')!;
+  const area = form.querySelector<HTMLInputElement>('[name="area"]')!;
+  const name = dialog.querySelector<HTMLElement>('#service-name')!;
+  const sent = dialog.querySelector<HTMLElement>('.sent')!;
+  const openers = document.querySelectorAll<HTMLButtonElement>('.qc-service-request');
+
+  openers.forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (area.value !== button.value || !sent.hidden) {
+        form.reset();
+        sent.hidden = true;
+        form.hidden = false;
+        name.textContent = area.value = button.value;
+        area.dispatchEvent(new Event('input', { bubbles:true }));
+      }
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+  });
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  :global(html:has(#service-request[open])) { overflow:hidden; }
+  dialog {
+    width:min(560px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 48px);
+    padding:0; margin:auto; border:1px solid rgba(241,158,101,.3); border-radius:20px;
+    overscroll-behavior:contain; color:var(--fg);
+    background:radial-gradient(ellipse 80% 50% at 100% 0%,rgba(241,158,101,.12),transparent 70%),#121214;
+    box-shadow:0 30px 90px rgba(0,0,0,.6);
+  }
+  dialog::backdrop { background:rgba(5,5,6,.72); backdrop-filter:blur(8px); }
+  .panel { position:relative; padding:36px 36px 30px; }
+  .close {
+    position:absolute; right:16px; top:16px; width:40px; height:40px; border-radius:50%;
+    border:1px solid rgba(244,243,239,.22); background:transparent; color:var(--fg);
+    display:grid; place-items:center; cursor:pointer; transition:border-color .25s,color .25s;
+  }
+  .close:hover { border-color:var(--cu); color:var(--cu); }
+  #service-name {
+    display:inline-flex; align-items:center; min-height:28px; max-width:calc(100% - 44px); padding:4px 12px;
+    border:1px solid rgba(241,158,101,.45); border-radius:999px; font-size:13px; color:var(--cu);
+  }
+  h2 { margin:16px 0 10px; font-size:clamp(28px,2.4vw,38px); line-height:1; font-weight:500; letter-spacing:-.035em; }
+  p { margin:0 0 24px; font-size:15px; line-height:1.5; color:rgba(244,243,239,.66); max-width:44ch; }
+  @media (max-width:767px) { .panel { padding:28px 20px 22px; } }
+  @media (prefers-reduced-motion:no-preference) {
+    dialog[open] { animation:enter .45s var(--ease-out); }
+    dialog[open]::backdrop { animation:fade .3s ease; }
+  }
+  @keyframes enter { from { opacity:0; transform:translateY(4%) scale(.97); } }
+  @keyframes fade { from { opacity:0; } }
+</style>

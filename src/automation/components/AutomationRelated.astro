@@ -2,20 +2,26 @@
 import { ROUTES } from '../../data/routes';
 
 interface Props {
-  current?: 'automation' | 'consulting';
+  current?: 'automation' | 'consulting' | 'qualityControl';
   title?: string;
 }
 
 const { current = 'automation', title = 'РТ-Техприёмка · другие направления' } = Astro.props;
 const isConsulting = current === 'consulting';
 
-const cards = [
+const standardCards = [
   { label: 'Полиграфия', title: 'Мерч, полиграфия на любой вкус!', href: ROUTES.printing + '/', photo: 'supply_d44443b6.webp', position: '40%', video: 'printing_hero.mp4' },
   { label: 'Сертификация', title: 'Нужно сертифицировать продукцию? Экологическое сопровождение?', href: ROUTES.quality, photo: 'certification-inspection.webp', position: '78%' },
   { label: 'Снабжение', title: 'Ищете партнёра по поставке металлопроката и оборудования?', href: ROUTES.supply, photo: 'supply-warehouse.webp', position: '57%', video: 'supply-hero-loop.mp4' },
   { label: 'Оборудование «Эталон»', title: 'Нужны датчики температуры и поверочное оборудование?', href: ROUTES.etalon, photo: 'etalon-equipment.webp', position: '72%' },
   { label: 'Метрология', title: 'Нужна метрологическая экспертиза или аттестация оборудования?', href: ROUTES.metrology, photo: 'metrology-probe.webp', position: '47%', video: 'metrology-hero-montage.mp4' },
 ];
+const isQualityControl = current === 'qualityControl';
+const cards = isQualityControl ? [
+  { label: 'Цифровизация и AI', title: 'Хотите внедрить ИИ на предприятии?', href: ROUTES.digital, photo: 'digital_hero.webp', position: '65%' },
+  { label: 'Автоматизация', title: 'Задумались над автоматизацией производства?', href: ROUTES.automation, photo: 'automation-welding.webp', position: '24%', video: 'printing_xs_auto.mp4' },
+  ...standardCards.slice(0, 3),
+] : standardCards;
 const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
 ---
 <section id="xsell" aria-labelledby="xsell-title">
@@ -23,7 +29,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     <h2 id="xsell-title">{title}</h2>
     <a class="ctaC" href={ROUTES.directions}><span class="ctaC-t">Все решения для бизнеса</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
   </div>
-  <div class="cards">
+  <div class="cards" data-beams={isQualityControl || undefined}>
     {cards.map((card,i) => <a class="direction" data-s={'xsC' + i} href={card.href}>
       <img class="photo" src={'/assets/' + card.photo} alt="" loading="lazy" style={'object-position:' + card.position + ' center'} />
       {card.video && <video src={'/assets/' + card.video} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>}
@@ -32,11 +38,20 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     </a>)}
   </div>
   <div class="more"><span class="cap">Ещё направления</span>
-    <a class="pill" href={ROUTES.digital}>Цифровизация и AI</a>
-    {isConsulting
-      ? <a class="pill" href={ROUTES.automation}>Автоматизация</a>
-      : <a class="pill" href={ROUTES.consulting}>Консалтинг</a>}
-    <span class="pill unavailable" title="Раздел пока не подготовлен">Контроль качества</span>
+    {isQualityControl ? (
+      <>
+        {standardCards.slice(3).map(card => <a class="pill" href={card.href}>{card.label}</a>)}
+        <a class="pill" href={ROUTES.consulting}>Консалтинг</a>
+      </>
+    ) : (
+      <>
+        <a class="pill" href={ROUTES.digital}>Цифровизация и AI</a>
+        {isConsulting
+          ? <a class="pill" href={ROUTES.automation}>Автоматизация</a>
+          : <a class="pill" href={ROUTES.consulting}>Консалтинг</a>}
+        <a class="pill" href={ROUTES.qualityControl}>Контроль качества</a>
+      </>
+    )}
   </div>
 </section>
 
@@ -61,7 +76,6 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
   .question { font-size: clamp(20px,1.55vw,28px); line-height: 1.06; font-weight: 500; letter-spacing: -.03em; overflow-wrap: anywhere; }
   .more { flex-wrap: wrap; gap: 12px; margin-top: 3vh; }
   .more .cap { margin-right: 8px; }
-  .unavailable { opacity: .55; }
   @media (min-width:1101px) and (hover:hover) { .direction:is(:hover,:focus-visible) { flex-grow: 1.9; } }
   @media (max-width:1100px) {
     section { min-height: 0; padding: 56px 16px 40px; }
@@ -84,8 +98,10 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     const progress = motion.matches ? clamp((height * .95 - grid.getBoundingClientRect().top) / (height * .5)) : 1;
     applyStyles(map, xsellVals(progress, slots));
   }
-  onFrame(reveal);
-  motion.addEventListener('change', reveal);
+  if (!grid.hasAttribute('data-beams')) {
+    onFrame(reveal);
+    motion.addEventListener('change', reveal);
+  }
 
   grid.querySelectorAll('video').forEach(video => {
     const card = video.closest('a')!;

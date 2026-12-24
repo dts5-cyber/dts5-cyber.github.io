@@ -9,6 +9,7 @@ export const ROUTES = {
   metrology: '/activities/metrolog-service/',
   printing: '/solutions/printing',
   etalon: '/solutions/etalon',
+  qualityControl: '/activities/quality-control/',
   quality: '/activities/certification/',
   supply: '/activities/mto/',
 } as const;
@@ -20,6 +21,7 @@ export function directionHref(name: string): string {
   if (name === 'Метрологическая служба') return ROUTES.metrology;
   if (name === 'Автоматизация') return ROUTES.automation;
   if (name.includes('Эталон')) return ROUTES.etalon;
+  if (name === 'Контроль качества') return ROUTES.qualityControl;
   if (name === 'Сертификация') return ROUTES.quality;
   if (name === 'Снабжение') return ROUTES.supply;
   return '#';

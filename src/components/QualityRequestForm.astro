@@ -1,0 +1,151 @@
+---
+import { contacts } from '../data/contacts';
+
+interface Props {
+  source: 'ckp' | 'quality-control';
+  areas?: string[];
+  service?: boolean;
+}
+const { source, areas = [], service = false } = Astro.props;
+const errorPrefix = service ? 'service-err-' : 'err-';
+const ckp = source === 'ckp';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT?.trim();
+const mail = 'mailto:' + contacts.email;
+const email = { name:'femail', label:ckp ? 'Электронная почта' : 'Почта', type:'email', autocomplete:'email', maxlength:180, placeholder:'name@company.ru', required:ckp };
+const phone = { name:'fphone', label:'Телефон', type:'tel', autocomplete:'tel', maxlength:28, placeholder:ckp ? '+7 (___) ___-__-__' : '+7', required:!ckp };
+const fields = [
+  { name:'fname', label:'Имя', type:'text', autocomplete:'name', maxlength:90, placeholder:'Как к вам обращаться', required:true },
+  { name:'fcompany', label:'Компания', type:'text', autocomplete:'organization', maxlength:140, placeholder:'Название предприятия', required:false },
+  ...(ckp ? [email, phone] : [phone, email]),
+];
+---
+<div data-quality-request>
+  <form class:list={[ckp ? "compact" : "feedback", { service }]} novalidate={!ckp} method={ckp || service ? "dialog" : "post"} data-source={source} hidden data-endpoint={endpoint} data-mail={mail}>
+    <div class="fields">
+      {fields.map(({label, ...input}) => (
+        <label class="fld">
+          <span class="fld-l">{label}{input.required && ' *'}</span>
+          <input class="inp" {...input} pattern={input.name === 'fname' ? '.*\\S.*' : undefined}
+            aria-describedby={!ckp ? errorPrefix + input.name : undefined} />
+          {!ckp && <span class="err" id={errorPrefix + input.name} aria-live="polite"></span>}
+        </label>
+      ))}
+      {service ? <input type="hidden" name="area" /> : ckp ? (
+        <label class="fld full"><span class="fld-l">Направление</span>
+          <select class="inp" name="area">
+            <option value="">Нужна консультация</option>
+            {areas.map(title => <option>{title}</option>)}
+          </select>
+        </label>
+      ) : (
+        <div class="fld full">
+          <span class="fld-l" id="area-label">Направление</span>
+          <div class="areas" role="group" aria-labelledby="area-label">
+            {[...areas, 'Другое'].map(title => (
+              <button type="button" class="chip" value={title} aria-pressed="false">{title}</button>
+            ))}
+          </div>
+          <input type="hidden" name="area" />
+        </div>
+      )}
+      <label class="fld full"><span class="fld-l">{ckp ? 'Ваш запрос *' : 'Коротко о задаче'}</span>
+        <textarea class="inp" name="fmsg" rows={ckp ? 2 : 3} maxlength="1500" placeholder={ckp ? "Например, нужно проверить поставщика до заключения контракта" : "Какую продукцию нужно проверить и на каком предприятии?"} required={ckp}></textarea>
+      </label>
+    </div>
+    <label class="consent">
+      <input type="checkbox" class={!ckp ? 'cbx' : undefined} name="agree" required aria-describedby={!ckp ? errorPrefix + 'agree' : undefined} />
+      <span>Даю согласие на обработку персональных данных в соответствии с <a href="https://rttec.ru/upload/files-pdf/privacy.pdf" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>.</span>
+      {!ckp && <span class="err" id={errorPrefix + 'agree'} aria-live="polite"></span>}
+    </label>
+    <div class="actions">
+      <button class="btnF" type="submit">{service ? 'Оставить заявку' : ckp ? (endpoint ? 'Отправить запрос' : 'Перейти в почту') : 'Отправить заявку'} <span aria-hidden="true">→</span></button>
+      {!service && (ckp ? <p>{endpoint ? '* — обязательные поля' : 'Откроется готовое письмо. Отправьте его в почтовом приложении.'}</p> : <span class="cap">* — обязательные поля</span>)}
+    </div>
+    <p class="error" role="alert"></p>
+    <div class="fallback" hidden>
+      <p>Скопируйте запрос, чтобы отправить его вручную на <a href={mail}>{contacts.email}</a>.</p>
+      <button class="copy" type="button">Скопировать запрос</button>
+      <textarea class="inp" readonly aria-label="Текст письма" hidden></textarea>
+    </div>
+  </form>
+  {ckp ? <p class="sent" role="status" tabindex="-1" hidden>Запрос отправлен. Спасибо за обращение в ЦКП.</p> : (
+    <div class="sent confirmation" role="status" tabindex="-1" hidden>
+      <span aria-hidden="true">✓</span>
+      <h3>Заявка отправлена</h3>
+      <p>Спасибо за обращение.</p>
+      <button type="button" class="copy">Отправить ещё одну заявку <span aria-hidden="true">↗</span></button>
+    </div>
+  )}
+</div>
+
+<script>
+  import { initQualityForm } from '../scripts/quality-request';
+  document.querySelectorAll<HTMLElement>('[data-quality-request]').forEach(initQualityForm);
+</script>
+
+<style>
+  button { font-family:inherit; cursor:pointer; }
+  a:hover, .copy:hover { color:var(--cu); }
+  .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 28px; }
+  .full { grid-column:1/-1; }
+  .compact .fld-l, p, .consent { font-size:14px; color:var(--fg-soft); line-height:1.45; margin:0; }
+  .compact .fld { gap:2px; }
+  .compact .inp { font-size:17px; height:44px; }
+  .compact .inp::placeholder { color:var(--fg-mute); }
+  .compact .inp:user-invalid { border-color:var(--err); }
+  select { cursor:pointer; text-overflow:ellipsis; }
+  option { background:var(--card); }
+  .compact textarea.inp { height:auto; min-height:78px; padding:8px 0; }
+  .compact .consent { display:flex; gap:12px; align-items:start; cursor:pointer; margin:22px 0 26px; }
+  .compact .consent input { width:20px; height:20px; flex:none; margin:1px 0; accent-color:var(--cu); }
+  a, .copy { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  .compact .actions { display:flex; align-items:center; gap:20px; }
+  .actions p { font-size:13px; }
+  .btnF:disabled { opacity:.65; cursor:wait; }
+  .error:not(:empty) { color:var(--err); margin-top:16px; }
+  .fallback { margin-top:16px; overflow-wrap:anywhere; }
+  .copy { padding:0; border:0; background:none; min-height:44px; font-size:14px; }
+  .sent { font-size:18px; }
+  @media (max-width:580px) {
+    .compact .fields { grid-template-columns:1fr; gap:10px; }
+    .compact .inp { font-size:16px; }
+    .compact .consent { margin:14px 0; font-size:13px; }
+    .compact .actions { flex-direction:column; align-items:stretch; gap:8px; }
+    .btnF { justify-content:center; width:100%; padding-inline:14px; }
+  }
+  .feedback:not([hidden]) { display:flex; flex-direction:column; gap:5vh; }
+  .feedback .fields { gap:3.2vh 32px; }
+  .feedback input { scroll-margin-top:calc(var(--header-h) + 44px); }
+  .areas { display:flex; flex-wrap:wrap; gap:8px; padding-top:6px; }
+  .areas .chip { height:36px; font-size:14px; }
+  .feedback .consent {
+    display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-items:start;
+    cursor:pointer; line-height:1.5; color:rgba(244,243,239,.62);
+  }
+  .feedback .consent a { color:inherit; text-underline-offset:4px; }
+  .feedback .consent a:hover { color:var(--fg); }
+  .consent .err { grid-column:2; }
+  .cbx { appearance:none; margin:0; }
+  .cbx:checked { background:var(--fg); }
+  .cbx:checked::after { content:""; width:5px; height:10px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); }
+  .feedback .actions { display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+  .feedback .error:empty { display:none; }
+  .feedback .error, .feedback .fallback { margin-top:0; }
+  .confirmation:not([hidden]) {
+    display:flex; flex-direction:column; justify-content:center; align-items:start; gap:3vh;
+    min-height:60vh; border:1px solid var(--line); border-radius:10px; padding:6vh 3vw;
+  }
+  .confirmation > span { display:grid; place-items:center; width:56px; height:56px; background:var(--fg); color:var(--bg); border-radius:4px; }
+  .confirmation h3 { margin:0; font-size:clamp(30px,2.6vw,44px); font-weight:500; letter-spacing:-.03em; }
+  .confirmation p, .confirmation button { font-size:18px; }
+  @media (max-width:767px) {
+    .feedback:not([hidden]) { gap:24px; }
+    .feedback .fields { grid-template-columns:1fr; }
+    .feedback .btnF { width:100%; justify-content:center; }
+  }
+  .feedback.service:not([hidden]), .feedback.service .fields { gap:16px; }
+  .service textarea.inp { min-height:84px; padding-top:12px; font-size:17px; }
+  .service .actions button { width:100%; justify-content:center; }
+  .service .consent .err:empty { display:none; }
+  .service .consent { font-size:13px; }
+</style>

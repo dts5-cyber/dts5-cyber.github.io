@@ -1,0 +1,106 @@
+---
+import { statistics } from '../data/quality-control';
+---
+<section id="company" aria-labelledby="company-title">
+  <div class="company-card">
+    <div class="overview">
+      <div class="identity">
+        <img src="/assets/logo_white.png" width="899" height="200" alt="Ростех Техприёмка" loading="lazy" />
+        <h2 id="company-title">АО «РТ-Техприемка»</h2>
+      </div>
+      <p>Технические приёмки — основа деятельности АО «РТ-Техприемка». Именно с этого направления в 1940 году начиналась история компании. Сегодня оно остаётся ключевым инструментом обеспечения качества продукции для авиационной, космической и оборонной промышленности.</p>
+    </div>
+    <ul class="figures">
+      {statistics.map(([number, label]) => (
+        <li>
+          <span class="sr-only">{number}</span>
+          <b aria-hidden="true"><span data-count={parseInt(number, 10)}>{parseInt(number, 10)}</span>{number.endsWith('+') && '+'}</b>
+          <span class="caption">{label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  #company {
+    padding:0 var(--gutter) var(--section-space);
+    scroll-margin-top:calc(var(--header-h) + 24px);
+  }
+  .company-card {
+    --rule:1px solid rgba(244,243,239,.12);
+    --space:clamp(36px,5vw,72px);
+    position:relative; isolation:isolate; overflow:hidden;
+    padding:var(--space);
+    border:1px solid rgba(244,243,239,.1); border-radius:24px;
+    background:radial-gradient(ellipse 60% 80% at 100% 0%,rgba(241,158,101,.12),transparent 60%),
+               linear-gradient(160deg,#17171a,#0f0f10);
+  }
+  .company-card::before {
+    content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(rgba(244,243,239,.06) 1px,transparent 1.2px) 0 0 / 22px 22px;
+    mask-image:linear-gradient(90deg,transparent 40%,#000);
+  }
+  .overview {
+    display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    gap:5vw; align-items:start;
+  }
+  .identity { display:grid; justify-items:start; gap:clamp(14px,1.4vw,26px); }
+  .identity img { width:clamp(154px,14vw,222px); max-width:100%; height:auto; }
+  h2 { margin:0; font-size:clamp(26px,2.6vw,42px); line-height:1.04; font-weight:500; letter-spacing:-.045em; }
+  .overview p { margin:0; font-size:clamp(17px,1.35vw,21px); line-height:1.6; color:rgba(244,243,239,.78); text-wrap:pretty; }
+  #company .figures {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    margin-top:clamp(40px,7vh,72px);
+    border-top:var(--rule);
+  }
+  .figures li { display:flex; flex-direction:column; gap:12px; padding:clamp(28px,4vh,40px) 2vw 0 0; }
+  .figures li + li { padding-left:2.4vw; border-left:var(--rule); }
+  .figures li:last-child { padding-right:0; }
+  b {
+    font-size:clamp(56px,6vw,104px); line-height:.98; font-weight:500; letter-spacing:-.05em;
+    font-variant-numeric:tabular-nums; background:linear-gradient(100deg,#fff1e2,#ffd190 45%,#f19e65);
+    background-clip:text; color:transparent;
+  }
+  .caption { color:var(--fg-soft); font-size:16px; line-height:1.45; text-wrap:pretty; max-width:33ch; }
+  @media (max-width:900px) {
+    .overview { grid-template-columns:1fr; gap:24px; }
+  }
+  @media (max-width:767px) {
+    .company-card { padding:28px 20px; }
+    .overview { gap:16px; }
+    .overview p { font-size:16px; line-height:1.5; }
+    #company .figures { grid-template-columns:1fr; margin:28px 0 0; }
+    .figures li, .figures li + li {
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:14px;
+      align-items:center; border-left:0; padding:20px 0;
+    }
+    .figures li + li { border-top:var(--rule); }
+    .figures li:last-child { padding-bottom:0; }
+    b { font-size:clamp(36px,12vw,64px); }
+    .caption { font-size:15px; }
+  }
+</style>
+
+<script>
+  const figures = document.querySelector<HTMLElement>('#company .figures');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (figures && !reduced.matches && 'IntersectionObserver' in window) {
+    const counters = figures.querySelectorAll<HTMLElement>('[data-count]');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      function count(now: number) {
+        const progress = reduced.matches ? 1 : Math.min(1, (now - start) / 1600);
+        const fraction = 1 - Math.pow(1 - progress, 3);
+        counters.forEach(el => {
+          el.textContent = String(Math.round(Number(el.dataset.count) * fraction));
+        });
+        if (progress < 1) requestAnimationFrame(count);
+      }
+      count(start);
+    });
+    observer.observe(figures);
+  }
+</script>

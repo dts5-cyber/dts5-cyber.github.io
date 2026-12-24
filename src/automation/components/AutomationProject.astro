@@ -11,6 +11,8 @@ const automationIcons = [
 ];
 
 interface Props {
+  id?: string;
+  actionHref?: string;
   heading?: [string, string, string];
   lead?: string;
   action?: string;
@@ -18,6 +20,8 @@ interface Props {
   icons?: string[];
 }
 const {
+  id = 'imp',
+  actionHref = '#contact',
   heading = ['Как', 'реализуем', 'проект'],
   lead = 'Пять шагов от заявки до сервиса.',
   action = 'Обсудить проект',
@@ -25,12 +29,12 @@ const {
   icons = automationIcons,
 } = Astro.props;
 ---
-<section id="imp" aria-labelledby="project-title">
+<section id={id} class="project-section" aria-labelledby="project-title">
   <div class="project">
     <div class="intro">
       <h2 class="h2" id="project-title"><span>{heading[0]}</span> <span>{heading[1]}</span> <span class="cu">{heading[2]}</span></h2>
       <p class="lead">{lead}</p>
-      <a class="btnF" href="#contact">{action}<span aria-hidden="true">→</span></a>
+      <a class="btnF" href={actionHref}>{action}<span aria-hidden="true">→</span></a>
     </div>
     <ol class="project-steps">
       {steps.map(([title, text], index) => (
@@ -52,7 +56,7 @@ const {
 </section>
 
 <style>
-  #imp {
+  .project-section {
     overflow: clip;
     padding: clamp(64px, 7vw, 112px) 4vw;
     margin-bottom: var(--section-space);
@@ -93,7 +97,7 @@ const {
     .project { grid-template-columns: minmax(0,1fr); gap: 36px; }
   }
   @media (max-width: 700px) {
-    #imp { padding: 64px 16px; }
+    .project-section { padding: 64px 16px; }
     ol { grid-template-columns: 1fr; gap: 12px; }
     li { min-height: 160px; }
     li:nth-child(even) { translate: none; }
@@ -138,7 +142,7 @@ const {
 </style>
 
 <script>
-  const project = document.querySelector<HTMLElement>('#imp .project')!;
+  const project = document.querySelector<HTMLElement>('.project-section .project')!;
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const cards = project.querySelectorAll('li');
     const observer = new IntersectionObserver(([entry]) => {
