@@ -2,7 +2,7 @@ import { clamp, lerp as mix } from '../automation/scripts/scene';
 
 // Из разделителя под формой свет переходит в пять фотографий.
 export function initDirectionEntrance() {
-  const section = document.querySelector<HTMLElement>('.qc #xsell'),
+  const section = document.querySelector<HTMLElement>('#xsell.withBeams'),
     grid = section?.querySelector<HTMLElement>('[data-beams]');
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   if (!grid || !section || reduce.matches || location.hash === '#xsell' || section.contains(document.activeElement))

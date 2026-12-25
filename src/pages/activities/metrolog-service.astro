@@ -1,5 +1,31 @@
 ---
 import Page from '../../components/Page.astro';
+import Related from '../../automation/components/AutomationRelated.astro';
 import data from '../../generated/Metrology.json';
 ---
-<Page data={data} title="Метрологическая служба Ростеха | РТ-Техприёмка" name="Metrology" />
+<Page data={data} title="Метрологическая служба Ростеха | РТ-Техприёмка" name="Metrology">
+  <Related current="metrology" title="Другие направления" />
+</Page>
+
+<style is:global>
+  /* Переменные макета Automation, локальные для блока на странице метрологии. */
+  #xsell.withBeams {
+    --bg: var(--background);
+    --fg: var(--text);
+    --card-2: #141415;
+    --font: 'Onest', system-ui, sans-serif;
+    --ease-out: cubic-bezier(.2,.7,0,1);
+    --header-h: 84px;
+    scroll-margin-top: var(--header-h);
+  }
+  #xsell.withBeams a { scroll-margin-block: calc(var(--header-h) + 12px) 16px; }
+  #xsell.withBeams .pill { font-weight: 400; }
+  @media (max-width: 767px) {
+    #xsell.withBeams { --header-h: 64px; }
+  }
+</style>
+
+<script>
+  import { initDirectionEntrance } from '../../scripts/quality-directions';
+  initDirectionEntrance();
+</script>

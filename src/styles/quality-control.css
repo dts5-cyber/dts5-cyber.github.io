@@ -220,37 +220,6 @@
   .qc-contact-copy { gap:24px; }
   .qc-contact-copy #contact-title { font-size:34px; }
 }
-/* «Другие направления» — сетка и раскрытие фотографий со страницы цифровизации. */
-.qc #xsell h2 { color:rgba(244,243,239,.4); }
-.qc #xsell a:focus-visible { outline:2px solid #ffd190; outline-offset:4px; }
-@media (min-width:1101px) {
-  .qc #xsell .direction { container-type:inline-size; padding-inline:clamp(14px,4vw - 30px,26px); }
-  .qc #xsell .question { font-size:min(clamp(20px,1.55vw,28px),11.4cqw); }
-  @container (max-width:170px) {
-    .qc #xsell .label { gap:6px; }
-    .qc #xsell .xb-sq { width:32px; height:32px; }
-  }
-}
-@media (min-width:768px) and (max-width:1100px) {
-  .qc #xsell { min-height:calc(100vh - 84px); padding:7vh 4vw 6vh; }
-  .qc #xsell .top { flex-direction:row; align-items:center; }
-  .qc #xsell .cards {
-    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(260px,1fr));
-    min-height:max(52vh,534px);
-  }
-  .qc #xsell .direction { grid-column:span 2; padding:20px; }
-  .qc #xsell .direction:nth-child(-n+2) { grid-column:span 3; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .qc #xsell .direction, .qc #xsell .photo { transition:none; transform:none; }
-}
-.xsBeams { position:fixed; inset:0; pointer-events:none; z-index:4; width:100%; height:100%; }
-.qc #xsell.xsOpening :is(.top,.more) { opacity:0; }
-.qc #xsell.xsOpening .direction { transition:none; pointer-events:none; clip-path:inset(50%); flex-grow:1; }
-.qc #xsell.xsOpening .photo { transition:none; transform:scale(var(--zoom,1)); }
-.qc #xsell.xsOpening :is(.label,.question) { opacity:var(--details,0); translate:0 var(--shift,0px); }
-.qc #xsell.xsOpening .direction.xsShown { pointer-events:auto; }
-.qc #xsell.xsOpening .direction::after { opacity:var(--shade,1); }
 @media (max-width:1199px) {
   .qc .task-icon { margin-bottom:0; }
 }

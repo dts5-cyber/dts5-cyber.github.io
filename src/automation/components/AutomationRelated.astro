@@ -2,7 +2,7 @@
 import { ROUTES } from '../../data/routes';
 
 interface Props {
-  current?: 'automation' | 'consulting' | 'qualityControl';
+  current?: 'automation' | 'consulting' | 'qualityControl' | 'metrology';
   title?: string;
 }
 
@@ -17,19 +17,20 @@ const standardCards = [
   { label: 'Метрология', title: 'Нужна метрологическая экспертиза или аттестация оборудования?', href: ROUTES.metrology, photo: 'metrology-probe.webp', position: '47%', video: 'metrology-hero-montage.mp4' },
 ];
 const isQualityControl = current === 'qualityControl';
-const cards = isQualityControl ? [
-  { label: 'Цифровизация и AI', title: 'Хотите внедрить ИИ на предприятии?', href: ROUTES.digital, photo: 'digital_hero.webp', position: '65%' },
+const withBeams = isQualityControl || current === 'metrology';
+const cards = withBeams ? [
+  { label: 'Цифровизация и AI', title: current === 'metrology' ? 'Нужна цифровая лаборатория?' : 'Хотите внедрить ИИ на предприятии?', href: ROUTES.digital, photo: 'digital_hero.webp', position: '65%' },
   { label: 'Автоматизация', title: 'Задумались над автоматизацией производства?', href: ROUTES.automation, photo: 'automation-welding.webp', position: '24%', video: 'printing_xs_auto.mp4' },
   ...standardCards.slice(0, 3),
 ] : standardCards;
 const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
 ---
-<section id="xsell" aria-labelledby="xsell-title">
+<section id="xsell" class:list={{ withBeams }} aria-labelledby="xsell-title">
   <div class="top">
     <h2 id="xsell-title">{title}</h2>
     <a class="ctaC" href={ROUTES.directions}><span class="ctaC-t">Все решения для бизнеса</span><span class="ctaC-sq" aria-hidden="true" set:html={arrow} /></a>
   </div>
-  <div class="cards" data-beams={isQualityControl || undefined}>
+  <div class="cards" data-beams={withBeams || undefined}>
     {cards.map((card,i) => <a class="direction" data-s={'xsC' + i} href={card.href}>
       <img class="photo" src={'/assets/' + card.photo} alt="" loading="lazy" style={'object-position:' + card.position + ' center'} />
       {card.video && <video src={'/assets/' + card.video} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>}
@@ -38,9 +39,16 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     </a>)}
   </div>
   <div class="more"><span class="cap">Ещё направления</span>
-    {isQualityControl ? (
+    {withBeams ? (
       <>
-        {standardCards.slice(3).map(card => <a class="pill" href={card.href}>{card.label}</a>)}
+        {isQualityControl ? (
+          standardCards.slice(3).map(card => <a class="pill" href={card.href}>{card.label}</a>)
+        ) : (
+          <>
+            <a class="pill" href={ROUTES.etalon}>Средства измерений</a>
+            <a class="pill" href={ROUTES.qualityControl}>Контроль качества</a>
+          </>
+        )}
         <a class="pill" href={ROUTES.consulting}>Консалтинг</a>
       </>
     ) : (
@@ -84,6 +92,40 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     .top { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion:reduce) { video { display: none; } }
+</style>
+
+<style is:global>
+/* «Другие направления» — сетка и раскрытие фотографий со страницы цифровизации. */
+#xsell.withBeams h2 { color:rgba(244,243,239,.4); }
+#xsell.withBeams a:focus-visible { outline:2px solid #ffd190; outline-offset:4px; }
+@media (min-width:1101px) {
+  #xsell.withBeams .direction { container-type:inline-size; padding-inline:clamp(14px,4vw - 30px,26px); }
+  #xsell.withBeams .question { font-size:min(clamp(20px,1.55vw,28px),11.4cqw); }
+  @container (max-width:170px) {
+    #xsell.withBeams .label { gap:6px; }
+    #xsell.withBeams .xb-sq { width:32px; height:32px; }
+  }
+}
+@media (min-width:768px) and (max-width:1100px) {
+  #xsell.withBeams { min-height:calc(100vh - 84px); padding:7vh 4vw 6vh; }
+  #xsell.withBeams .top { flex-direction:row; align-items:center; }
+  #xsell.withBeams .cards {
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(260px,1fr));
+    min-height:max(52vh,534px);
+  }
+  #xsell.withBeams .direction { grid-column:span 2; padding:20px; }
+  #xsell.withBeams .direction:nth-child(-n+2) { grid-column:span 3; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #xsell.withBeams .direction, #xsell.withBeams .photo { transition:none; transform:none; }
+}
+.xsBeams { position:fixed; inset:0; pointer-events:none; z-index:4; width:100%; height:100%; }
+#xsell.withBeams.xsOpening :is(.top,.more) { opacity:0; }
+#xsell.withBeams.xsOpening .direction { transition:none; pointer-events:none; clip-path:inset(50%); flex-grow:1; }
+#xsell.withBeams.xsOpening .photo { transition:none; transform:scale(var(--zoom,1)); }
+#xsell.withBeams.xsOpening :is(.label,.question) { opacity:var(--details,0); translate:0 var(--shift,0px); }
+#xsell.withBeams.xsOpening .direction.xsShown { pointer-events:auto; }
+#xsell.withBeams.xsOpening .direction::after { opacity:var(--shade,1); }
 </style>
 
 <script>

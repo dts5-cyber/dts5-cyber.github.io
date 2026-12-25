@@ -9,23 +9,6 @@ class Component extends PageLogic {
     this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.taskCards = document.querySelectorAll('.metro-task-grid article');
     this.cardHover = new AbortController();
-    const options = { signal: this.cardHover.signal };
-    for (const video of document.querySelectorAll('#xsell .xpVid')) {
-      const card = video.closest('.xp');
-      const syncVideo = () => {
-        if (!this.motionPreference.matches && card.matches(':hover, :focus-visible')) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-          video.classList.remove('is-playing');
-        }
-      };
-      video.addEventListener('playing', () => video.classList.toggle('is-playing', !video.paused), options);
-      for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
-        card.addEventListener(event, syncVideo, options);
-      }
-      this.motionPreference.addEventListener('change', syncVideo, options);
-    }
     const changeHover = event => {
       if (event.pointerType === 'touch') return;
       this.hoveredTask = event.type === 'pointerenter' ? event.currentTarget : null;
@@ -241,8 +224,6 @@ class Component extends PageLogic {
       var bg = document.getElementById('whyBentoGrid'); if (bg) { var qb = bg.getBoundingClientRect(); wb = Math.max(0, Math.min(1, (h * 0.95 - qb.top) / (h * 0.7))); }
       var wrs = wr.join(',');
       if (Math.abs(wl - (self.state.wl || 0)) > 0.001 || Math.abs(wk - (self.state.wk || 0)) > 0.001 || Math.abs(wb - (self.state.wb || 0)) > 0.002 || wrs !== (self.state.wrs || '')) self.setState({ wl: wl, wk: wk, wb: wb, wrs: wrs });
-      var xg = document.getElementById('xsGrid'), xp = 0; if (xg) { var qx = xg.getBoundingClientRect(); xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); }
-      if (Math.abs(xp - (self.state.xp || 0)) > 0.002) self.setState({ xp: xp });
       var asS = document.getElementById('abSceneSec'), asp = 0;
       if (asS) { var qa = asS.getBoundingClientRect(); asp = Math.max(0, Math.min(1, -qa.top / Math.max(1, qa.height - h))); var aon = qa.top <= 0.5; if (aon !== !!self.state.asOn) self.setState({ asOn: aon }); }
       if (Math.abs(asp - (self.state.asp || 0)) > 0.001) self.setState({ asp: asp });
@@ -357,9 +338,6 @@ class Component extends PageLogic {
       svv['fqIcoS' + i] = 'display: block; transform: rotate(' + (on ? 45 : 0) + 'deg); transition: transform .35s cubic-bezier(.2,.7,0,1);';
       svv['fqWrap' + i] = 'display: grid; grid-template-rows: ' + (on ? '1fr' : '0fr') + '; opacity: ' + (on ? 1 : 0) + '; transition: grid-template-rows .5s cubic-bezier(.2,.7,0,1), opacity .35s;';
     })(qi);
-    // Кросс-продажи: карточки проявляются по очереди
-    var xp = this.state.xp || 0;
-    for (var xi = 0; xi < 5; xi++) { var xe = ease(clamp(xp * 1.6 - xi * 0.14)); svv['xsC' + xi] = ['grid-column: 1 / span 7; grid-row: 1 / span 2;', 'grid-column: 8 / span 5; grid-row: 1;', 'grid-column: 8 / span 5; grid-row: 2;', 'grid-column: 1 / span 7; grid-row: 3;', 'grid-column: 8 / span 5; grid-row: 3;'][xi] + ' opacity: ' + r(xe) + '; transform: translateY(' + r((1 - xe) * 36) + 'px);'; }
     // «О предприятии» — сцена: фото на весь экран сжимается влево, справа выезжают карточки
     var asp = this.state.asp || 0, ae = ease(clamp(asp / 0.32));
     var akA = (this.state.asks || '').split(',').map(Number);
@@ -376,7 +354,6 @@ class Component extends PageLogic {
       svv.asPhoto = 'background: #08080A url(/assets/metrology_about.webp) 84% 50% / cover no-repeat;';
       svv.asH = 'margin: 0; font-size: 32px; line-height: 1.04; font-weight: 500; letter-spacing: -.04em;';
       for (var am = 0; am < 3; am++) svv['asK' + am] = '';
-      for (var xm = 0; xm < 5; xm++) svv['xsC' + xm] = svv['xsC' + xm].replace(/grid-column:[^;]*; grid-row:[^;]*;/, '');
     }
     svv.abScene = true;
     // Импортозамещение: табло / таблица / карточки
@@ -552,9 +529,6 @@ class Component extends PageLogic {
     svv.csTag = cc.tag; svv.csIndT = cc.ind; svv.csTitle = cc.title; svv.csTask = cc.task; svv.csSol = cc.sol; svv.csRes = cc.res;
     svv.csM1 = cc.m1; svv.csM1t = cc.m1t; svv.csM2 = cc.m2; svv.csM2t = cc.m2t;
     svv.csBody = 'display: flex; flex-direction: column; gap: 2.6vh;';
-    svv.xsBento = false; svv.xsPhoto = true; svv.xsList = false;
-    if (MK) for (var xm2 = 0; xm2 < 5; xm2++) if (svv['xsC' + xm2]) svv['xsC' + xm2] = svv['xsC' + xm2].replace(/grid-column:[^;]*; grid-row:[^;]*;/, '');
-
     // Модальная форма по клику на карточки направлений
     var MDN = ['Метрологическая экспертиза технической документации', 'Аттестация испытательного оборудования', 'Мониторинг состояния системы обеспечения единства измерений'];
     var selfM = this, md = this.state.md, mdErr = this.state.mdErr || {};
