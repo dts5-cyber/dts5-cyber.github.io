@@ -17,7 +17,7 @@ interface NavLink {
 }
 
 export const footerLinks: {
-  company: NavLink; about: NavLink[]; news: NavLink;
+  company: NavLink; about: NavLink[];
   contacts: NavLink; privacy: NavLink; social: NavLink[];
 } = {
   company: { label: 'Техприемка' },
@@ -29,7 +29,6 @@ export const footerLinks: {
     { label: 'Кадровая политика' },
     { label: 'Противодействие коррупции' },
   ],
-  news: { label: 'Лента новостей' },
   contacts: { label: 'Контакты', href: ROUTES.contacts },
   privacy: { label: 'Политика обработки персональных данных' },
   social: [
@@ -45,7 +44,7 @@ export function navigation(page: Page) {
   const career = page === 'Career';
   const usesHashPlaceholders = career || page === 'Automation' || page === 'Consulting';
   const jobs = { label: 'Карьера', href: ROUTES.career, active: career };
-  const press = { label: 'Пресс-центр', href: undefined };
+  const press = { label: 'Пресс-центр', href: '/news/' };
   const action = {
     label: isContacts ? 'Обратная связь' : career ? 'Оставить резюме' : 'Подобрать решение',
     href: career ? '#resume' : (page === 'News' || page === 'History') ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
@@ -82,7 +81,7 @@ export function navigation(page: Page) {
       active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && page !== 'History',
     },
     jobs,
-    { ...press, href: '/news/' },
+    press,
   ];
   // В подвале оставляем прежние заглушки демо-страниц.
   const solutions: NavLink[] = headerSolutions.map(item =>

@@ -32,7 +32,7 @@ const value = 'font-size: 26px; font-weight: 500; letter-spacing: -.01em;';
       </div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 28px;">
-      <div><a {...link(nav.press.href)} style={heading}>{nav.press.label}</a><a {...link(links.news.href, 'fl')}>{links.news.label}</a></div>
+      <a {...link(nav.press.href)} style={standalone}>{nav.press.label}</a>
       <a {...link(nav.jobs.href)} style={standalone}>{nav.jobs.label}</a>
       <a {...link(links.contacts.href)} style={standalone}>{links.contacts.label}</a>
     </div>
