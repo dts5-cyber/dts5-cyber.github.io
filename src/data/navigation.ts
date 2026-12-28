@@ -4,11 +4,16 @@ import { contacts } from './contacts';
 export type Page = 'Contacts' | 'Main' | 'History' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
   | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
+export interface HeaderMenu {
+  id: 'company' | 'solutions';
+  groups: { name?: string; items: { label: string; href: string; active?: boolean }[] }[];
+}
+
 interface NavLink {
   label: string;
   href?: string;
   active?: boolean;
-  dropdown?: boolean;
+  dropdown?: HeaderMenu;
 }
 
 export const footerLinks: {
@@ -41,13 +46,6 @@ export function navigation(page: Page) {
   const usesHashPlaceholders = career || page === 'Automation' || page === 'Consulting';
   const jobs = { label: 'Карьера', href: ROUTES.career, active: career };
   const press = { label: 'Пресс-центр', href: undefined };
-  const header: NavLink[] = [
-    { label: 'РТ-Техприемка', href: ROUTES.home },
-    { label: 'История', href: ROUTES.history, active: page === 'History' },
-    { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && page !== 'History' },
-    jobs,
-    { ...press, href: home ? '#news' : '/#news' },
-  ];
   const action = {
     label: isContacts ? 'Обратная связь' : career ? 'Оставить резюме' : 'Подобрать решение',
     href: career ? '#resume' : (page === 'News' || page === 'History') ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
@@ -62,6 +60,29 @@ export function navigation(page: Page) {
     { label: 'Средства измерений', href: ROUTES.etalon },
     { label: 'Снабжение', href: ROUTES.supply },
     { label: 'Полиграфия', href: ROUTES.printing, active: page === 'Printing' },
+  ];
+  const companyLinks = [
+    { label: 'История', href: ROUTES.history, active: page === 'History' },
+    { label: 'Система менеджмента качества', href: 'https://rttec.ru/about/quality-management-system' },
+    { label: 'Раскрытие информации', href: 'https://e-disclosure.azipi.ru/organization/personal-pages/761298/' },
+    { label: 'Закупки', href: 'http://www.etprf.ru/' },
+  ];
+  const solutionGroups = ['Развивать', 'Контролировать', 'Обеспечивать'].map((name, i) => ({
+    name,
+    // Astro Preview использует trailingSlash: 'never' для внутренних страниц.
+    items: headerSolutions.slice(i * 3, i * 3 + 3).map(({label, href}) => ({label, href: href.replace(/\/$/, '')})),
+  }));
+  const header: NavLink[] = [
+    {
+      label: 'РТ-Техприемка', href: ROUTES.home, active: page === 'History',
+      dropdown: { id: 'company', groups: [{ items: companyLinks }] },
+    },
+    {
+      label: 'Решения', dropdown: { id: 'solutions', groups: solutionGroups },
+      active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && page !== 'History',
+    },
+    jobs,
+    { ...press, href: home ? '#news' : '/#news' },
   ];
   // В подвале оставляем прежние заглушки демо-страниц.
   const solutions: NavLink[] = headerSolutions.map(item =>

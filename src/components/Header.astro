@@ -11,7 +11,7 @@ interface Props {
   bindings?: { id: number; template: string }[];
 }
 const { page, nav, bindings = [] } = Astro.props;
-const { header, action, headerSolutions } = nav;
+const { header, action } = nav;
 const home = page === 'Main';
 
 // Только фон главной зависит от положения сцены. Меню работает до загрузки runtime.js.
@@ -28,7 +28,7 @@ const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18
   </a>
   <nav aria-label="Основное меню" style="display: flex; align-items: center; gap: 40px;">
     {header.map(item => item.dropdown ? (
-      <HomeSolutions solutions={headerSolutions} active={item.active} />
+      <HomeSolutions label={item.label} href={item.href} menu={item.dropdown} active={item.active} />
     ) : (
       <a href={item.href} class="navlink hnl" aria-current={item.active ? 'page' : undefined}>{item.label}</a>
     ))}
@@ -41,7 +41,7 @@ const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18
   </nav>
   <nav hidden id="site-menu" class="mmenu" aria-label="Мобильное меню">
     {header.map(item => item.dropdown ? (
-      <HomeSolutions solutions={headerSolutions} mobile />
+      <HomeSolutions label={item.label} href={item.href} menu={item.dropdown} mobile />
     ) : (
       <a href={item.href} class="mml">{item.label}<span aria-hidden="true">→</span></a>
     ))}

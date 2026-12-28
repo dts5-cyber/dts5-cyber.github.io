@@ -1,33 +1,31 @@
 ---
-import type { navigation } from '../data/navigation';
+import type { HeaderMenu } from '../data/navigation';
 
 interface Props {
-  solutions: ReturnType<typeof navigation>['headerSolutions'];
+  label: string;
+  href?: string;
+  menu: HeaderMenu;
   active?: boolean;
   mobile?: boolean;
 }
-const { solutions, mobile = false, active = false } = Astro.props;
-const panelId = mobile ? 'solutions-mobile' : 'solutions-desktop';
-const groups = ['Развивать', 'Контролировать', 'Обеспечивать'];
-// Astro Preview использует trailingSlash: 'never'.
-const directions = solutions.map(({label, href}) => ({
-  label, href: href.replace(/\/$/, '')
-}));
+const { menu, label, href, mobile = false, active = false } = Astro.props;
+const panelId = `${menu.id}-${mobile ? 'mobile' : 'desktop'}`;
 ---
-<div class:list={['home-solutions', mobile ? 'on-phone' : 'hnl']}>
-  <button class:list={['solutions-toggle', mobile ? 'mml' : 'navlink', {active}]} type="button"
-    aria-expanded="false" aria-controls={panelId}>
-    Решения
+<div class:list={['home-solutions', { 'company-menu': menu.id === 'company' }, mobile ? 'on-phone' : 'hnl']}>
+  {href && <a href={href} class:list={[mobile ? 'mml' : 'navlink', {active}]}>{label}</a>}
+  <button class:list={['solutions-toggle', mobile ? 'mml' : 'navlink', {active: active && !href}]} type="button"
+    aria-label={href ? `Меню «${label}»` : undefined} aria-expanded="false" aria-controls={panelId}>
+    {!href && label}
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
       <path d="m3 6 5 5 5-5"/>
     </svg>
   </button>
   <div class="solutions-panel" id={panelId} hidden>
-    {groups.map((name, i) => (
+    {menu.groups.map(({ name, items }) => (
       <div class="solutions-group">
-        <p>{name}</p>
-        {directions.slice(i * 3, i * 3 + 3).map(item => (
-          <a href={item.href}>{item.label}</a>
+        {name && <p>{name}</p>}
+        {items.map(item => (
+          <a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
         ))}
       </div>
     ))}
@@ -42,7 +40,7 @@ const directions = solutions.map(({label, href}) => ({
     const mobileMenu = header.querySelector<HTMLElement>('#site-menu')!;
     const icon = burger.querySelector('path')!;
     function setMobile(open: boolean) {
-      closeSolutions();
+      closeMenus();
       mobileMenu.hidden = !open;
       burger.setAttribute('aria-expanded', String(open));
       icon.setAttribute('d', open ? 'M5 5l10 10M15 5L5 15' : 'M3 7h14M3 13h14');
@@ -55,20 +53,27 @@ const directions = solutions.map(({label, href}) => ({
         button.setAttribute('aria-expanded', String(open));
         panel.hidden = !open;
       }
-      button.addEventListener('click', () => setOpen(panel.hidden));
-      return {button, panel, setOpen};
+      button.addEventListener('click', () => {
+        closeMenus(root);
+        setOpen(panel.hidden);
+      });
+      return {root, button, panel, setOpen};
     });
-    function closeSolutions() {
-      for (const menu of menus) if (!menu.panel.hidden) menu.setOpen(false);
+    function closeMenus(except?: Element | null) {
+      for (const menu of menus) if (menu.root !== except && !menu.panel.hidden) menu.setOpen(false);
     }
     document.addEventListener('click', event => {
       const target = event.target as Element;
-      if (!target.closest('.home-solutions') || target.closest('a')) closeSolutions();
+      if (!target.closest('.home-solutions') || target.closest('a')) closeMenus();
       if (mobileOpen() && target.closest('a')) setMobile(false);
     });
     document.addEventListener('focusin', event => {
-      if (!(event.target as Element).closest('.home-solutions')) closeSolutions();
-      if (mobileOpen() && !header.contains(event.target as Node)) setMobile(false);
+      const target = event.target as Element;
+      // На телефоне сворачиваем соседний список по click, чтобы кнопка не уехала из-под пальца.
+      if (!mobileMenu.contains(target) || target.matches(':focus-visible')) {
+        closeMenus(target.closest('.home-solutions'));
+      }
+      if (mobileOpen() && !header.contains(target)) setMobile(false);
     });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -90,6 +95,6 @@ const directions = solutions.map(({label, href}) => ({
     header.addEventListener('wheel', event => {
       if ((event.target as Element).closest('.solutions-panel,.mmenu')) event.stopPropagation();
     }, {passive:true});
-    window.addEventListener('scroll', closeSolutions, {passive:true});
+    window.addEventListener('scroll', () => closeMenus(), {passive:true});
   }
 </script>
