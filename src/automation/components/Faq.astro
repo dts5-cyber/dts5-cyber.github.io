@@ -15,7 +15,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 <div style="display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 6vw; align-items: start;">
 <div style="display: flex; flex-direction: column; gap: 3vh; position: sticky; top: 120px;">
 <span class="aida"><b>A</b>Action · вопросы</span>
-<h2 class="h2">Частые {accent ? <span>вопросы</span> : 'вопросы'}</h2>
+<slot name="heading"><h2 class="h2">Частые {accent ? <span>вопросы</span> : 'вопросы'}</h2></slot>
 <p class="lead" style="max-width: 32ch;">{lead}</p>
 {accent ? (
   <a href="#contact" class="ctaA" style="align-self: flex-start; margin-top: 1vh;">Задать вопрос<span aria-hidden="true">→</span></a>

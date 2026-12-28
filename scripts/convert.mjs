@@ -7,7 +7,8 @@ const titles={Main:'РТ-Техприемка — решения для пром
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const name of Object.keys(routes)){
  // Supply and Metrology use the approved page data in src/generated and scripts in public/.
- if (name === "Supply" || name === "Metrology") continue;
+ // Certification is now a standalone Astro page.
+ if (name === "Supply" || name === "Metrology" || name === "Quality") continue;
  let source=fs.readFileSync(`source/dc-local/${name}.dc.html`,'utf8').replaceAll('../../assets/','/assets/');
  for(const [n,r] of Object.entries({...routes,QualityControl:ROUTES.qualityControl,Automation:ROUTES.automation,Consulting:ROUTES.consulting})) source=source.replaceAll(`${n}.dc.html`,r);
 

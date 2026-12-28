@@ -32,7 +32,7 @@
   .consulting .task-card p { max-width: 60ch; }
 }
 @media (max-width: 380px) {
-  .consulting #tasks-title { font-size: 8.6vw; }
+  .consulting:not(.certification) #tasks-title { font-size: 8.6vw; }
 }
 .consulting #imp {
   --steps-background: url('/assets/consulting/steps.webp');

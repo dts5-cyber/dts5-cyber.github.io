@@ -14,6 +14,7 @@ interface Props {
   id?: string;
   actionHref?: string;
   heading?: [string, string, string];
+  headingBrand?: string;
   lead?: string;
   action?: string;
   steps?: string[][];
@@ -22,6 +23,7 @@ interface Props {
 const {
   id = 'imp',
   actionHref = '#contact',
+  headingBrand,
   heading = ['Как', 'реализуем', 'проект'],
   lead = 'Пять шагов от заявки до сервиса.',
   action = 'Обсудить проект',
@@ -32,7 +34,11 @@ const {
 <section id={id} class="project-section" aria-labelledby="project-title">
   <div class="project">
     <div class="intro">
-      <h2 class="h2" id="project-title"><span>{heading[0]}</span> <span>{heading[1]}</span> <span class="cu">{heading[2]}</span></h2>
+      <h2 class="h2" id="project-title">
+        <span>{heading[0]}{headingBrand && <> <span class="cu">{headingBrand}</span></>}</span>{' '}
+        <span>{heading[1]}</span>{' '}
+        <span class:list={{ cu: !headingBrand }}>{heading[2]}</span>
+      </h2>
       <p class="lead">{lead}</p>
       <a class="btnF" href={actionHref}>{action}<span aria-hidden="true">→</span></a>
     </div>
@@ -105,7 +111,7 @@ const {
 
   @media (prefers-reduced-motion: no-preference) {
     .pending :is(.intro, li) { opacity: 0; }
-    .entered h2 span { animation: word-in 1s var(--ease-out) both; }
+    .entered h2 > span { animation: word-in 1s var(--ease-out) both; }
     .entered h2 span:nth-child(2) { animation-delay: 60ms; }
     .entered h2 span:nth-child(3) { animation-delay: 120ms; }
     .entered .lead, .entered .btnF { animation: rise .9s var(--ease-out) .28s both; }

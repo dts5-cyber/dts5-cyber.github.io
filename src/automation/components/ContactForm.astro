@@ -35,7 +35,9 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 {eyebrow === 'home'
   ? <span class="cap" style="letter-spacing: .12em; text-transform: uppercase;">Заявка</span>
   : <span class="aida"><b>A</b>Action · заявка</span>}
-<h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">{title}</h2>
+<slot name="heading">
+  <h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">{title}</h2>
+</slot>
 <p style="margin: 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; color: rgba(244,243,239,.7); max-width: 38ch;">{text}</p>
 <div style="display: flex; gap: 48px; flex-wrap: wrap;">
 <div style="display: flex; flex-direction: column; gap: 6px;"><span class="cap">Телефон</span><a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} style="font-size: 22px; font-weight: 500;">{phone}</a></div>

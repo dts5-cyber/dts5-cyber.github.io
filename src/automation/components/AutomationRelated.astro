@@ -2,7 +2,7 @@
 import { ROUTES } from '../../data/routes';
 
 interface Props {
-  current?: 'automation' | 'consulting' | 'qualityControl' | 'metrology';
+  current?: 'automation' | 'consulting' | 'qualityControl' | 'metrology' | 'certification';
   title?: string;
 }
 
@@ -17,11 +17,16 @@ const standardCards = [
   { label: 'Метрология', title: 'Нужна метрологическая экспертиза или аттестация оборудования?', href: ROUTES.metrology, photo: 'metrology-probe.webp', position: '47%', video: 'metrology-hero-montage.mp4' },
 ];
 const isQualityControl = current === 'qualityControl';
-const withBeams = isQualityControl || current === 'metrology';
+const isCertification = current === 'certification';
+const withBeams = isQualityControl || current === 'metrology' || isCertification;
 const cards = withBeams ? [
   { label: 'Цифровизация и AI', title: current === 'metrology' ? 'Нужна цифровая лаборатория?' : 'Хотите внедрить ИИ на предприятии?', href: ROUTES.digital, photo: 'digital_hero.webp', position: '65%' },
   { label: 'Автоматизация', title: 'Задумались над автоматизацией производства?', href: ROUTES.automation, photo: 'automation-welding.webp', position: '24%', video: 'printing_xs_auto.mp4' },
-  ...standardCards.slice(0, 3),
+  standardCards[0],
+  isCertification
+    ? { label: 'Контроль качества', title: 'Нужно проверить качество продукции у поставщика?', href: ROUTES.qualityControl, photo: 'quality-control/inspection.webp', position: '81%', video: 'automation/services/audit.mp4' }
+    : standardCards[1],
+  standardCards[2],
 ] : standardCards;
 const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14 14 4M6 4h8v8"/></svg>';
 ---
@@ -40,7 +45,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
   <div class="more"><span class="cap">Ещё направления</span>
     {withBeams ? (
       <>
-        {isQualityControl ? (
+        {isQualityControl || isCertification ? (
           standardCards.slice(3).map(card => <a class="pill" href={card.href}>{card.label}</a>)
         ) : (
           <>
@@ -90,7 +95,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     .top { flex-direction: column; align-items: flex-start; height: calc(64px + 4vw); }
   }
   @media (max-width: 767px) {
-    #xsell-title { font-size: 32px; line-height: 1.04; }
+    :global(body:not(.certification)) #xsell-title { font-size: 32px; line-height: 1.04; }
     .top { height: auto; margin-bottom: 24px; }
   }
   @media (prefers-reduced-motion:reduce) { video { display: none; } }
