@@ -150,6 +150,7 @@ class Component extends PageLogic {
     const forced = window.matchMedia('(forced-colors: active)');
     const finish = () => {
       title.classList.remove('client-intro');
+      title.classList.add('client-accent');
       first.classList.remove('preview-line');
       title.removeEventListener('animationstart', transfer);
       title.removeEventListener('animationend', open);
@@ -462,16 +463,21 @@ class Component extends PageLogic {
   autoInit() {
     var self = this;
     var busy = false, ty0 = null, tx0 = null, touchTaken = false;
-    var lastWheel = -Infinity;
+    var lastWheel = -Infinity, lastFreeUp = -Infinity;
+    const wheelGap = 160;
     const stops = [0, this.mapStop, this.summaryStop, ...this.cardStops];
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
+    // От «Нам доверяют» до последней карточки прокруткой управляет браузер.
+    function belowCards() {
+      return window.scrollY > Math.round(stops.at(-1) * window.innerHeight);
+    }
     function run(direction) {
       if (self.motion.matches || self.state.menu) return false;
       const vh = window.innerHeight, y0 = window.scrollY, pos = y0 / vh;
       const fromHero = pos < self.mapStop - 1 / vh;
       const tolerance = 1 / vh;
-      if (pos >= self.stackEnd) return false;
+      if (belowCards()) return false;
       const target = direction > 0
         ? stops.find(stop => stop > pos + tolerance)
         : stops.findLast(stop => stop < pos - tolerance);
@@ -497,8 +503,13 @@ class Component extends PageLogic {
     this.onAutoWheel = function (e) {
       if (e.ctrlKey || e.metaKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const now = performance.now();
-      // Импульсы инерционной прокрутки принадлежат тому же жесту.
-      if (busy || now - lastWheel < 160 || run(Math.sign(e.deltaY))) {
+      // Хвост жеста с трекпада не должен перелистывать ещё одну карточку.
+      if (e.deltaY < 0 && (belowCards() || now - lastFreeUp < wheelGap)) {
+        lastFreeUp = now;
+        return;
+      }
+      lastFreeUp = -Infinity;
+      if (busy || now - lastWheel < wheelGap || run(Math.sign(e.deltaY))) {
         lastWheel = now;
         e.preventDefault();
       }
@@ -527,7 +538,7 @@ class Component extends PageLogic {
     this.onAutoStop = function () {
       busy = false;
       cancelAnimationFrame(self.autoRaf);
-      lastWheel = -Infinity;
+      lastWheel = lastFreeUp = -Infinity;
     };
     window.addEventListener('wheel', this.onAutoWheel, { passive: false });
     window.addEventListener('touchstart', this.onAutoTS, { passive: true });

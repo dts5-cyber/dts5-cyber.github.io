@@ -237,7 +237,7 @@ html:has(#directions:target){scroll-behavior:auto}
 :root{--gold-text:linear-gradient(100deg,#FFF1E2 0%,#FFD190 32%,#F19E65 66%,#B05A33 100%)}
 @media (forced-colors:none){
  .eco-facts strong{--accent-fill:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%)}
- .eco-facts strong,.summary-verb{
+ .eco-facts strong,.summary-verb,#clients .client-accent,#contact .contact-accent{
   background:var(--accent-fill,var(--gold-text));
   -webkit-background-clip:text;background-clip:text;color:transparent
  }
@@ -313,7 +313,7 @@ html:has(#directions:target){scroll-behavior:auto}
   from{background-position:100% 0,0 0}
   to{background-position:0 0,0 0}
  }
- @keyframes eco-tint{from{color:#f4f3ef}to{color:transparent}}
+ @keyframes eco-tint{from{color:var(--tint-start,#f4f3ef)}to{color:transparent}}
  .eco.entering .eco-title.in .eco-accent,.summary-verb,#clients .client-intro,#contact .contact-enter .contact-accent{
   background:linear-gradient(90deg,transparent 48%,#f4f3ef 52%) 0 0/210% 100%,
              var(--gold-text);
@@ -331,8 +331,11 @@ html:has(#directions:target){scroll-behavior:auto}
  .eco.entering .eco-map.in .eco-facts strong{
   animation:eco-tint .6s ease-in-out calc(var(--return-delay) + .1s + var(--i)*70ms) backwards
  }
- #clients .client-intro{display:inline-block}
- #clients .client-intro,#contact .contact-enter .contact-accent{
+ /* События eco-tint запускают линию и первый кейс, но заголовок остаётся золотым. */
+ #clients .client-intro{--tint-start:transparent}
+ #clients .client-intro,#clients .client-accent{display:inline-block}
+ #contact .contact-enter .contact-accent{animation:eco-sweep .8s linear .6s backwards}
+ #clients .client-intro{
   animation:eco-sweep .8s linear .6s backwards,eco-tint .6s ease-in-out 2.4s reverse forwards
  }
 }
@@ -966,6 +969,7 @@ class Component extends DCLogic {
     const forced = window.matchMedia('(forced-colors: active)');
     const finish = () => {
       title.classList.remove('client-intro');
+      title.classList.add('client-accent');
       first.classList.remove('preview-line');
       title.removeEventListener('animationstart', transfer);
       title.removeEventListener('animationend', open);
@@ -1278,16 +1282,21 @@ class Component extends DCLogic {
   autoInit() {
     var self = this;
     var busy = false, ty0 = null, tx0 = null, touchTaken = false;
-    var lastWheel = -Infinity;
+    var lastWheel = -Infinity, lastFreeUp = -Infinity;
+    const wheelGap = 160;
     const stops = [0, this.mapStop, this.summaryStop, ...this.cardStops];
     function ease(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
     function go(y) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
+    // От «Нам доверяют» до последней карточки прокруткой управляет браузер.
+    function belowCards() {
+      return window.scrollY > Math.round(stops.at(-1) * window.innerHeight);
+    }
     function run(direction) {
       if (self.motion.matches || self.state.menu) return false;
       const vh = window.innerHeight, y0 = window.scrollY, pos = y0 / vh;
       const fromHero = pos < self.mapStop - 1 / vh;
       const tolerance = 1 / vh;
-      if (pos >= self.stackEnd) return false;
+      if (belowCards()) return false;
       const target = direction > 0
         ? stops.find(stop => stop > pos + tolerance)
         : stops.findLast(stop => stop < pos - tolerance);
@@ -1313,8 +1322,13 @@ class Component extends DCLogic {
     this.onAutoWheel = function (e) {
       if (e.ctrlKey || e.metaKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const now = performance.now();
-      // Импульсы инерционной прокрутки принадлежат тому же жесту.
-      if (busy || now - lastWheel < 160 || run(Math.sign(e.deltaY))) {
+      // Хвост жеста с трекпада не должен перелистывать ещё одну карточку.
+      if (e.deltaY < 0 && (belowCards() || now - lastFreeUp < wheelGap)) {
+        lastFreeUp = now;
+        return;
+      }
+      lastFreeUp = -Infinity;
+      if (busy || now - lastWheel < wheelGap || run(Math.sign(e.deltaY))) {
         lastWheel = now;
         e.preventDefault();
       }
@@ -1343,7 +1357,7 @@ class Component extends DCLogic {
     this.onAutoStop = function () {
       busy = false;
       cancelAnimationFrame(self.autoRaf);
-      lastWheel = -Infinity;
+      lastWheel = lastFreeUp = -Infinity;
     };
     window.addEventListener('wheel', this.onAutoWheel, { passive: false });
     window.addEventListener('touchstart', this.onAutoTS, { passive: true });
