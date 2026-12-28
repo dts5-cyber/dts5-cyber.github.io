@@ -16,6 +16,12 @@ interface NavLink {
   dropdown?: HeaderMenu;
 }
 
+const companyExternalLinks = [
+  { label: 'Система менеджмента качества', href: 'https://rttec.ru/about/quality-management-system' },
+  { label: 'Раскрытие информации', href: 'https://e-disclosure.azipi.ru/organization/personal-pages/761298/' },
+  { label: 'Закупки', href: 'http://www.etprf.ru/' },
+];
+
 export const footerLinks: {
   company: NavLink; about: NavLink[];
   contacts: NavLink; privacy: NavLink; social: NavLink[];
@@ -23,9 +29,7 @@ export const footerLinks: {
   company: { label: 'Техприемка' },
   about: [
     { label: 'История', href: ROUTES.history },
-    { label: 'Система менеджмента качества' },
-    { label: 'Раскрытие информации' },
-    { label: 'Закупки' },
+    ...companyExternalLinks,
     { label: 'Кадровая политика' },
     { label: 'Противодействие коррупции' },
   ],
@@ -62,9 +66,7 @@ export function navigation(page: Page) {
   ];
   const companyLinks = [
     { label: 'История', href: ROUTES.history, active: page === 'History' },
-    { label: 'Система менеджмента качества', href: 'https://rttec.ru/about/quality-management-system' },
-    { label: 'Раскрытие информации', href: 'https://e-disclosure.azipi.ru/organization/personal-pages/761298/' },
-    { label: 'Закупки', href: 'http://www.etprf.ru/' },
+    ...companyExternalLinks,
   ];
   const solutionGroups = ['Развивать', 'Контролировать', 'Обеспечивать'].map((name, i) => ({
     name,
