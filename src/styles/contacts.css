@@ -1,0 +1,117 @@
+/* Подключается только на /contacts/. */
+.contacts *, .contacts *::before, .contacts *::after { box-sizing: border-box }
+.contacts [hidden] { display: none !important }
+.contacts main { padding: 0 var(--gutter); max-width: 1760px; margin: auto }
+.contacts :is(main, section, a, button, input, textarea, select) { scroll-margin-top: calc(var(--header-h) + 16px) }
+.contacts button { font-family: inherit; cursor: pointer }
+.contacts main :is(a,button,input,textarea,select):focus-visible { outline: 2px solid var(--cu); outline-offset: 4px }
+.contacts .crumb { display: flex; gap: 12px; align-items: center; padding: 18px 0 20px; color: var(--fg-mute) }
+.contacts .crumb a { line-height: 44px }
+.office, .contact-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4vw }
+.office-info { display: flex; flex-direction: column; align-items: start }
+.office h1 { margin: 0 0 clamp(32px, 3vw, 52px); font-size: clamp(46px, 4.4vw, 72px); font-weight: 500; letter-spacing: -.045em; line-height: 1 }
+.office h2, .contacts .services h2 { margin: 0; color: var(--fg-soft); font-weight: 400; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.4 }
+.office-info .phone, .office-info .email { display: flex; align-items: center; min-height: 44px; font-weight: 500; letter-spacing: -.035em }
+.office-info .phone { font-size: clamp(31px, 2.85vw, 48px); margin-top: 10px }
+.office-info .email { font-size: clamp(24px, 2.18vw, 38px); color: var(--cu) }
+.office address { font-size: clamp(17px, 1.34vw, 21px); line-height: 1.45; font-style: normal; margin: clamp(26px, 2.6vw, 42px) 0 24px; text-wrap: pretty }
+.office .route { gap: 20px }
+.office .map { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.map > img { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; transform: scale(var(--scale, 1)) }
+.map .marker { display: grid; justify-items: center; gap: 6px; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-100%); filter: drop-shadow(0 2px 5px #0009); color: var(--cu) }
+.map .marker span { padding: 7px 13px; background: var(--bg); border-radius: 4px; color: var(--fg); font-weight: 500; white-space: nowrap }
+.map button, .office dialog button, #details button { display: inline-flex; align-items: center; justify-content: center; border: 0; min-width: 44px; min-height: 44px; padding: 0; color: var(--fg); background: transparent; font-size: 24px; border-radius: var(--r-btn) }
+.map .zoom, .map .map-open, .map .credit { position: absolute; background: var(--bg); border-radius: var(--r-btn) }
+.map .zoom { right: 16px; top: 50%; transform: translateY(-50%); display: grid; gap: 1px }
+.map .zoom button + button { border-top: 1px solid var(--line) }
+.map .map-open { left: 16px; bottom: 16px; font-size: 15px; gap: 12px; padding: 0 16px }
+.map .credit { bottom: 0; right: 0; font-size: 13px; padding: 5px 8px; color: var(--fg-soft); border-bottom-right-radius: 0 }
+.map button:disabled { opacity: .5; cursor: default }
+.map button:enabled:hover, .office dialog button:hover, #details button:hover { color: var(--cu); background: var(--card-2) }
+.office dialog { background: var(--bg); color: var(--fg); border: 1px solid var(--line); width: min(1100px,94vw); border-radius: 12px; padding: 8px 16px 0 }
+.office dialog::backdrop { background: #000b }
+.map-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px }
+.office iframe { width: 100%; height: min(64dvh,720px); border: 0; display: block }
+.office dialog a { display: flex; align-items: center; min-height: 56px; font-size: 15px }
+html:has(.office dialog[open]) { overflow: hidden }
+
+.contacts .services { display: grid; grid-template-columns: .9fr 1fr 1.12fr; gap: 3vw; border-top: 1px solid var(--line); margin-top: clamp(36px, 4vw, 70px); padding: clamp(32px, 3vw, 52px) 0 clamp(48px, 5vw, 76px) }
+.contacts .services div { display: flex; flex-direction: column; align-items: start; gap: 4px }
+.contacts .services a { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(18px, 1.65vw, 28px); font-weight: 500; letter-spacing: -.025em; margin-top: auto }
+.contacts .services a:hover, .contacts .phone:hover { color: var(--cu) }
+.contact-split { border-top: 1px solid var(--line); padding: clamp(56px, 5.6vw, 100px) 0 }
+#details .copy-all { font-size: 17px; gap: 10px; color: var(--cu); margin-top: 22px }
+#details .source { display: flex; align-items: center; width: fit-content; min-height: 44px; font-size: 15px; color: var(--fg-soft) }
+#details dl, #details dd { margin: 0 }
+#details dl > div { display: grid; align-items: center; grid-template-columns: minmax(135px, 30%) 1fr; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--line) }
+#details dl > div:first-child { padding-top: 0 }
+#details dd span { text-wrap: pretty }
+#details dt { color: var(--fg-soft); font-size: 16px }
+#details dd { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: clamp(17px,1.28vw,21px); line-height: 1.45; font-variant-numeric: tabular-nums }
+#details dl button { color: var(--fg-mute) }
+#details .copy-status:not(:empty) { position: fixed; z-index: 52; bottom: 26px; left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 4px; color: var(--bg); background: var(--fg); width: max-content; max-width: 90vw }
+#details .manual { grid-column: 1 / -1 }
+.contacts #contact .lead { margin-top: 24px; max-width: 36ch }
+.contacts #contact a { text-decoration: underline; text-underline-offset: 4px }
+.contacts #contact .lead a { color: var(--cu) }
+.contacts form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 32px }
+.contacts .wide { grid-column: 1/-1 }
+.contacts .hint, .contacts .consent, .contacts .fld-l { color: var(--fg-soft); font-size: 16px; line-height: 1.5; margin: 0 }
+.contacts .consent { cursor: pointer; display: flex; align-items: start; gap: 14px }
+.contacts .consent input { outline: 1px solid var(--fg-mute); outline-offset: -1px; margin: 1px 0; flex: none; width: 22px; height: 22px; accent-color: var(--cu) }
+.contacts .err { display: block; font-size: 15px }
+.contacts .err:empty { display: none }
+.contacts .inp { font-family: inherit; border-color: #797978 }
+.contacts .inp.bad { border-color: var(--err) }
+.contacts .inp::placeholder { color: var(--fg-mute); opacity: 1 }
+.contacts select { cursor: pointer }
+.contacts option { background: var(--card) }
+.contacts .submit { display: flex; gap: 20px; align-items: center; flex-wrap: wrap }
+.contacts .submit span[role] { flex: 1 1 230px; line-height: 1.5 }
+.contacts footer .placeholder-link { cursor: default; color: var(--fg-mute) }
+@media (max-width: 1100px) {
+  .office, .contact-split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3vw }
+  .contacts .services { gap: 2vw }
+  .contacts .services h2 { text-wrap: balance }
+  .office address span { display: block }
+  .office address br { display: none }
+  .contacts form { column-gap: 18px }
+  .contacts .inp { font-size: 17px }
+  .contacts footer nav { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important }
+  .contacts footer nav > div:nth-child(2) { grid-area: 2 / 1 / 3 / -1 }
+}
+@media (max-width: 900px) {
+  .contacts .services, .contact-split { grid-template-columns: 1fr; gap: 26px }
+  .contacts .services div { flex-direction: row; align-items: center; justify-content: space-between }
+  .contacts .services a { margin: 0 }
+  .contacts #contact .lead { max-width: none }
+}
+@media (max-width: 767px) {
+  .contacts { --gutter: max(16px,5vw); --header-h: 64px }
+  .office { grid-template-columns: minmax(0,1fr); gap: 28px }
+  .contacts .crumb { padding: 6px 0 14px }
+  .office h1 { font-size: 42px; margin-bottom: 28px }
+  .office-info .phone { margin-top: 6px }
+  .office address { margin: 16px 0 22px }
+  .office .route { height: 50px; font-size: 16px; padding: 0 20px }
+  .office .map { height: clamp(298px,82vw,400px) }
+  .map .map-open { left: 10px; bottom: 10px; padding: 0 12px; gap: 8px }
+  .map .zoom { right: 10px }
+  .map .credit { font-size: 12px; padding: 6px 5px }
+  .contacts .services { margin-top: 32px; padding: 30px 0 38px; gap: 22px }
+  .contacts .services div { align-items: start; flex-direction: column; gap: 0 }
+  .contacts .services a { font-size: clamp(18px, 5.1vw, 23px) }
+  .contact-split { padding: 44px 0 }
+  #details .copy-all { margin-top: 14px }
+  #details dl > div { grid-template-columns: minmax(0,1fr); gap: 4px 8px; padding: 13px 0 }
+  #details dl dd { min-height: 36px }
+  #details dl button { margin-top: -24px }
+  .contacts footer nav, .contacts footer nav > div > div { grid-template-columns: 1fr !important; grid-template-rows: auto !important; grid-auto-flow: row !important }
+  .contacts footer nav > div, .contacts footer nav > div:nth-child(2) { grid-area: auto !important }
+  .contacts footer a[href^="mailto:"] { font-size: 22px !important }
+  .contacts footer > div:first-child > div:last-child { gap: 24px !important }
+}
+@media (max-width: 560px) {
+  .contacts form { grid-template-columns: minmax(0,1fr) }
+  .contacts .submit button { width: 100%; justify-content: center }
+}

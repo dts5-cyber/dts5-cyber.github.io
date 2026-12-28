@@ -1,18 +1,24 @@
-function setError(input: HTMLInputElement, text: string) {
+export function setError(input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, text: string) {
   input.classList.toggle('bad', Boolean(text));
   input.setAttribute('aria-invalid', String(Boolean(text)));
   document.getElementById(input.getAttribute('aria-describedby')!)!.textContent = text;
 }
 
-function validateFeedback(form: HTMLFormElement) {
+export function validateFeedback(form: HTMLFormElement, local = false) {
   const input = (key: string) => form.elements.namedItem(key) as HTMLInputElement;
   const name = input('fname'), phone = input('fphone'), email = input('femail'), agree = input('agree');
   const digits = phone.value.replace(/\D/g, '');
   setError(name, name.value.trim() ? '' : 'Укажите имя');
-  setError(phone, digits.length >= 10 && digits.length <= 11 ? '' : 'Укажите телефон — 10–11 цифр');
+  let phoneError = digits.length >= 10 && digits.length <= 11 ? '' : 'Укажите телефон — 10–11 цифр';
+  if (local && !phone.value.trim()) {
+    phoneError = email.value.trim() ? '' : 'Укажите телефон или почту';
+  } else if (local && !/^\+?[\d\s()–-]+$/.test(phone.value.trim())) {
+    phoneError = 'Проверьте номер телефона';
+  }
+  setError(phone, phoneError);
   setError(email, email.value && (!email.validity.valid || !email.value.split('@')[1]?.includes('.')) ? 'Проверьте адрес почты' : '');
-  setError(agree, agree.checked ? '' : 'Нужно согласие, чтобы отправить заявку');
-  const firstError = form.querySelector<HTMLInputElement>('.bad');
+  setError(agree, agree.checked ? '' : local ? 'Подтвердите согласие' : 'Нужно согласие, чтобы отправить заявку');
+  const firstError = form.querySelector<HTMLElement>('.bad');
   firstError?.focus();
   return !firstError;
 }

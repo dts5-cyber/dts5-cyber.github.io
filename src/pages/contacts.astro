@@ -1,0 +1,93 @@
+---
+import Base from '../automation/layouts/Base.astro';
+import BaseLayout from '../layouts/Base.astro';
+import Feedback from '../components/ContactsFeedback.astro';
+import { contacts, details, disclosure, office } from '../data/contacts';
+import { ROUTES } from '../data/routes';
+import '../styles/contacts.css';
+
+const services = [
+  ['Для СМИ и журналистов', office.press],
+  ['Пресс-секретарь Евгения Степина', office.spokesperson],
+  ['Центр сертификации «Ростех-Сертификат»', office.certification],
+];
+const copyIcon = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>';
+---
+<Base title="Контакты и реквизиты АО «РТ-Техприемка»"
+  description="Телефон и электронная почта АО «РТ-Техприемка», контакты пресс-службы и центра сертификации. Адрес офиса в Москве, схема проезда и реквизиты организации."
+  pageClass="contacts">
+  <BaseLayout page="Contacts">
+    <main id="main">
+      <nav class="crumb" aria-label="Хлебные крошки"><a href={ROUTES.home}>Главная</a> / <span aria-current="page">Контакты</span></nav>
+      <section class="office" aria-labelledby="page-title">
+        <div class="office-info">
+          <h1 id="page-title">Контакты</h1>
+          <h2>АО «РТ-Техприемка»</h2>
+          <a class="phone" href={'tel:' + contacts.phone.replace(/[^+0-9]/g, '')}>{contacts.phone}</a>
+          <a class="email" href={'mailto:' + contacts.email}>{contacts.email}</a>
+          <address>119435, Москва, <span>муниципальный округ Хамовники,</span><br/> Большой Саввинский пер., д. 12, стр. 6</address>
+          <a class="btnF route" href={office.route} target="_blank" rel="noopener noreferrer">
+            Построить маршрут
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 10 18-7-7 18-2.8-8.2Z"/></svg>
+          </a>
+        </div>
+        <div class="map" role="group" aria-label="Карта офиса">
+          <img src="/assets/contacts/office.svg" width="1260" height="910" alt="Офис на Большом Саввинском переулке, дом 12, строение 6, рядом с Саввинской набережной" />
+          <div class="marker" aria-hidden="true">
+            <span>РТ-Техприемка</span>
+            <svg width="44" height="54" viewBox="0 0 44 54" fill="currentColor"><path d="M22 53C18 47 2 32 2 21a20 20 0 1 1 40 0C42 32 26 47 22 53Z"/><circle cx="22" cy="21" r="8" fill="var(--bg)"/></svg>
+          </div>
+          <div class="zoom" hidden>
+            <button type="button" aria-label="Увеличить масштаб">+</button>
+            <button type="button" aria-label="Уменьшить масштаб">−</button>
+            <span class="sr-only" role="status"></span>
+          </div>
+          <button class="map-open" type="button" aria-haspopup="dialog" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg>
+            Яндекс Карты
+          </button>
+          <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+        </div>
+        <dialog aria-labelledby="map-title">
+          <div class="map-controls">
+            <h2 id="map-title">Большой Саввинский пер., 12с6</h2>
+            <button type="button" aria-label="Закрыть карту">×</button>
+          </div>
+          <iframe title="Офис АО «РТ-Техприемка» на Яндекс Картах" data-src={office.widget} allowfullscreen></iframe>
+          <a href={office.route} target="_blank" rel="noopener noreferrer">Построить маршрут в Яндекс Картах ↗</a>
+        </dialog>
+      </section>
+      <section class="services" aria-label="Контакты по направлениям">
+        {services.map(([label, email]) => (
+          <div><h2>{label}</h2><a href={'mailto:' + email}>{email}</a></div>
+        ))}
+      </section>
+      <section id="details" class="contact-split" aria-labelledby="details-title">
+        <div>
+          <h2 class="h2" id="details-title">Реквизиты</h2>
+          <button class="copy-all" type="button" data-copy={details.map(([key,val]) => key + ' — ' + val).join('\n')} hidden>
+            <Fragment set:html={copyIcon}/> Скопировать все
+          </button>
+          <a class="source" href={disclosure} target="_blank" rel="noopener noreferrer">Раскрытие информации ↗</a>
+        </div>
+        <dl>
+          {details.map(([key,value]) => (
+            <div>
+              <dt>{key}</dt>
+              <dd>
+                <span>{value.replace('РТ-', 'РТ‑')}</span>
+                <button type="button" aria-label={'Скопировать ' + key} title={'Скопировать ' + key} data-copy={value} hidden set:html={copyIcon}/>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="copy-status" role="status"></div>
+        <textarea class="inp manual" aria-label="Реквизиты для копирования вручную" readonly hidden></textarea>
+      </section>
+      <Feedback />
+    </main>
+  </BaseLayout>
+</Base>
+<script>
+  import '../scripts/contacts';
+</script>

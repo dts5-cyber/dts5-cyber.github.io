@@ -1,0 +1,81 @@
+---
+import { contacts, office } from '../data/contacts';
+import { navigation } from '../data/navigation';
+const topics = ['Общие вопросы', ...navigation('Contacts').headerSolutions.map(item => item.label), 'Пресс-служба'];
+const fields = [
+  ['fname', 'Имя *', 'text', 'name', 'Как к вам обращаться', 90],
+  ['fcompany', 'Компания', 'text', 'organization', 'Название организации', 140],
+  ['fphone', 'Телефон', 'tel', 'tel', '+7', 28],
+  ['femail', 'Электронная почта', 'email', 'email', 'name@company.ru', 180],
+] as const;
+---
+<section id="contact" class="contact-split" aria-labelledby="feedback-title">
+  <div>
+    <h2 class="h2" id="feedback-title">Обратная связь</h2>
+    <p class="lead">Демонстрационная форма только проверяет поля. Данные остаются на странице.</p>
+    <p class="lead">Чтобы отправить обращение, напишите на <a href={'mailto:' + contacts.email}>{contacts.email}</a>.</p>
+  </div>
+  <form method="dialog" novalidate>
+    <noscript>Для проверки формы включите JavaScript.</noscript>
+    <p class="wide hint">Заполните поля со звёздочкой и укажите телефон или электронную почту.</p>
+    <label class="fld wide">
+      <span class="fld-l">Тема обращения *</span>
+      <select class="inp" name="area" required aria-describedby="err-area">
+        <option value="">Выберите направление</option>
+        {topics.map(title => <option>{title}</option>)}
+      </select>
+      <span class="err" id="err-area"></span>
+    </label>
+    {fields.map(([name, label, type, autocomplete, placeholder, maxlength]) => (
+      <label class="fld">
+        <span class="fld-l">{label}</span>
+        <input class="inp" {...{name,type,autocomplete,placeholder,maxlength}} required={name === 'fname'} aria-describedby={'err-' + name} />
+        <span class="err" id={'err-' + name}></span>
+      </label>
+    ))}
+    <label class="fld wide">
+      <span class="fld-l">Сообщение *</span>
+      <textarea class="inp" name="fmsg" rows="3" maxlength="1500" required placeholder="Чем мы можем помочь?" aria-describedby="err-fmsg"></textarea>
+      <span class="err" id="err-fmsg"></span>
+    </label>
+    <div class="wide">
+      <label class="consent">
+        <input type="checkbox" name="agree" required aria-describedby="err-agree" />
+        <span>Даю согласие на обработку персональных данных в соответствии с
+          <a href={office.privacy} target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a> и
+          <a href={office.agreement} target="_blank" rel="noopener noreferrer">пользовательским соглашением</a>.</span>
+      </label>
+      <span class="err" id="err-agree"></span>
+    </div>
+    <div class="wide submit">
+      <button class="btnF" type="submit" disabled>Отправить заявку <span aria-hidden="true">→</span></button>
+      <span role="status"></span>
+    </div>
+  </form>
+</section>
+
+<script>
+  import { setError, validateFeedback } from '../scripts/quality-request';
+  const form = document.querySelector<HTMLFormElement>('.contacts #contact form')!;
+  const result = form.querySelector<HTMLElement>('[role="status"]')!;
+  const area = form.querySelector('select')!;
+  const message = form.querySelector('textarea')!;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    setError(area, area.value ? '' : 'Выберите тему обращения');
+    setError(message, message.value.trim() ? '' : 'Введите сообщение');
+    result.textContent = validateFeedback(form, true)
+      ? 'Поля заполнены верно. Обращение не отправлено.'
+      : 'Проверьте отмеченные поля.';
+  });
+  form.addEventListener('input', event => {
+    result.textContent = '';
+    const field = event.target;
+    if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) {
+      if (field.classList.contains('bad')) setError(field, '');
+      const phone = form.querySelector<HTMLInputElement>('[name="fphone"]')!;
+      if (field.name === 'femail' && !phone.value.trim()) setError(phone, '');
+    }
+  });
+  form.querySelector('button')!.disabled = false;
+</script>

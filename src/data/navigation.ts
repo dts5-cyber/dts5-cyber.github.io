@@ -1,7 +1,7 @@
 import { ROUTES } from './routes';
 import { contacts } from './contacts';
 
-export type Page = 'Main' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
+export type Page = 'Contacts' | 'Main' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
   | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
 interface NavLink {
@@ -25,7 +25,7 @@ export const footerLinks: {
     { label: 'Противодействие коррупции' },
   ],
   news: { label: 'Лента новостей' },
-  contacts: { label: 'Контакты' },
+  contacts: { label: 'Контакты', href: ROUTES.contacts },
   privacy: { label: 'Политика обработки персональных данных' },
   social: [
     { label: 'Telegram', href: 'https://t.me/rttechpriemka' },
@@ -35,6 +35,7 @@ export const footerLinks: {
 
 // Сохраняем доступность ссылок на согласованных страницах демо.
 export function navigation(page: Page) {
+  const isContacts = page === 'Contacts';
   const home = page === 'Main';
   const career = page === 'Career';
   const usesHashPlaceholders = career || page === 'Automation' || page === 'Consulting';
@@ -42,12 +43,12 @@ export function navigation(page: Page) {
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
     { label: 'РТ-Техприемка', href: ROUTES.home },
-    { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !home && !career && page !== 'Material' && page !== 'News' },
+    { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' },
     jobs,
     { ...press, href: home ? '#news' : '/#news' },
   ];
   const action = {
-    label: career ? 'Оставить резюме' : 'Подобрать решение',
+    label: isContacts ? 'Обратная связь' : career ? 'Оставить резюме' : 'Подобрать решение',
     href: career ? '#resume' : page === 'News' ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
   };
   const headerSolutions = [
@@ -66,6 +67,7 @@ export function navigation(page: Page) {
     page === 'Automation' && item.href === ROUTES.printing
       ? { ...item, href: undefined } : item
   );
+  const directLinks = isContacts || usesHashPlaceholders || page === 'QualityControl';
   function link(href?: string, className = '') {
     if (href || usesHashPlaceholders) return { href: href || '#', class: className || undefined };
     return { class: (className + ' placeholder-link').trim(), 'aria-disabled': 'true', title: 'Раздел пока не подготовлен' };
@@ -74,8 +76,8 @@ export function navigation(page: Page) {
     header, jobs, press, action, solutions, link,
     headerSolutions,
     logoSize: usesHashPlaceholders ? { width: 200, height: 40 } : {},
-    phone: usesHashPlaceholders || page === 'QualityControl' ? 'tel:' + contacts.phone.replace(/[^+0-9]/g, '') : undefined,
-    email: usesHashPlaceholders || page === 'QualityControl' || page === 'Supply' ? 'mailto:' + contacts.email : undefined,
-    directions: { label: 'Решения для бизнеса', href: usesHashPlaceholders || page === 'QualityControl' ? ROUTES.directions : undefined },
+    phone: directLinks ? 'tel:' + contacts.phone.replace(/[^+0-9]/g, '') : undefined,
+    email: directLinks || page === 'Supply' ? 'mailto:' + contacts.email : undefined,
+    directions: { label: 'Решения для бизнеса', href: directLinks ? ROUTES.directions : undefined },
   };
 }
