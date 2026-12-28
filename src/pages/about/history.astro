@@ -1,4 +1,5 @@
 ---
+import sharp from 'sharp';
 import BaseLayout from '../../layouts/Base.astro';
 import { ROUTES } from '../../data/routes';
 import { epochs, companies } from '../../data/history';
@@ -10,6 +11,12 @@ const description = 'Как развивалась РТ-Техприемка с 
 const canonical = 'https://rttec.ru/about/history/';
 const cover = '/assets/quality-control/casting.webp';
 const frames = [[1939, '1930'], [1940, '1940'], [1999, '1999'], [2006, '2006']];
+// A small complete still is available on first paint, even on a cold cache.
+const stills = await Promise.all(frames.map(async ([,file]) => {
+  const src = `/assets/history/${file}.webp`;
+  const bytes = await sharp('public' + src).resize(320).webp({quality:48}).toBuffer();
+  return {src, preview: `url(data:image/webp;base64,${bytes.toString('base64')})`};
+}));
 const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
 ---
 <!doctype html>
@@ -27,7 +34,7 @@ const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
   <meta property="og:type" content="website" />
   <meta property="og:image" content={new URL(cover, canonical)} />
   <link rel="icon" href="/assets/logo_white.png" />
-  <script is:inline>
+  <script is:inline data-stills={stills.map(s => s.src).join(' ')}>
     // Decide before first paint. No storage, fragment links or data saving: stay static.
     (() => {
       const root = document.documentElement;
@@ -66,6 +73,15 @@ const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
         if (e.animationName === 'settle-film') end();
       }, options);
       root.dataset.intro = variant || 'A';
+      // Decode before swapping, so partial rows never cover the smaller still.
+      document.currentScript.dataset.stills.split(' ').forEach((src, i) => {
+        const image = new Image();
+        image.fetchPriority = 'high';
+        image.src = src;
+        image.decode().then(() => {
+          if (!events.signal.aborted) root.style.setProperty('--history-shot-' + i, 'url(' + src + ')');
+        }).catch(() => { /* Keep the embedded still if the full image fails. */ });
+      });
     })();
   </script>
 </head>
@@ -76,8 +92,8 @@ const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
       <div class="history-hero">
         <div class="history-film" aria-hidden="true">
           <img class="foundry" src={cover} width="1440" height="960" alt="" fetchpriority="high" />
-          {frames.map(([year,file],i) => (
-            <div class="shot" style={`--i:${i};--still:url(/assets/history/${file}.webp)`}></div>
+          {stills.map(({preview},i) => (
+            <div class="shot" style={`--i:${i};--still:var(--history-shot-${i},${preview})`}></div>
           ))}
           <div class="dates">
             {[...frames.map(([year])=>year), 2026].map((year,i) => <span style={`--i:${i}`}>{year}</span>)}
