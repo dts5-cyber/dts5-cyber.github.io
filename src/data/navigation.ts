@@ -82,7 +82,7 @@ export function navigation(page: Page) {
       active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && page !== 'History',
     },
     jobs,
-    { ...press, href: home ? '#news' : '/#news' },
+    { ...press, href: '/news/' },
   ];
   // В подвале оставляем прежние заглушки демо-страниц.
   const solutions: NavLink[] = headerSolutions.map(item =>
