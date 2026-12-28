@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../layouts/Base.astro';
+import { ROUTES } from '../../data/routes';
+import { epochs, companies } from '../../data/history';
+import '../../automation/styles/global.css';
+import '../../styles/history.css';
+
+const title = 'История компании | АО «РТ-Техприемка»';
+const description = 'Как развивалась РТ-Техприемка с 1940 года. От проверки авиационных материалов до управления качеством, метрологии и роботизации предприятий Ростеха.';
+const canonical = 'https://rttec.ru/about/history/';
+const cover = '/assets/quality-control/casting.webp';
+const frames = [[1939, '1930'], [1940, '1940'], [1999, '1999'], [2006, '2006']];
+const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#0D0D0E" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content={new URL(cover, canonical)} />
+  <link rel="icon" href="/assets/logo_white.png" />
+  <script is:inline>
+    // Decide before first paint. No storage, fragment links or data saving: stay static.
+    (() => {
+      const root = document.documentElement;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const net = navigator.connection;
+      const preview = ['localhost', '127.0.0.1'].includes(location.hostname)
+        && new URLSearchParams(location.search).get('intro');
+      const variant = ['A','B'].includes(preview) ? preview : null;
+      const key = 'rttec.history.seen';
+      try {
+        if (!variant && sessionStorage.getItem(key)) return;
+        if (!variant) sessionStorage.setItem(key, '1');
+      } catch { return; }
+      if (location.hash || motion.matches || document.hidden || net?.saveData ||
+          (!variant && (/2g|3g/.test(net?.effectiveType) || net?.downlink < 1.5))) return;
+
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      function end() {
+        delete root.dataset.intro;
+        events.abort();
+        clearTimeout(timer);
+      }
+      const timer = setTimeout(end, 2480);
+      addEventListener('keydown', e => {
+        if (['Escape','Tab','PageDown','ArrowDown',' ','End'].includes(e.key)) end();
+      }, options);
+      addEventListener('scroll', () => { if (scrollY) end(); }, options);
+      addEventListener('pagehide', end, options);
+      document.addEventListener('visibilitychange', end, options);
+      motion.addEventListener('change', end, options);
+      document.addEventListener('click', e => {
+        if (e.target.closest('.skip-film')) end();
+      }, options);
+      document.addEventListener('animationend', e => {
+        if (e.animationName === 'settle-film') end();
+      }, options);
+      root.dataset.intro = variant || 'A';
+    })();
+  </script>
+</head>
+<body class="history">
+  <a href="#main" class="skip">Перейти к содержимому</a>
+  <BaseLayout page="History">
+    <main id="main">
+      <div class="history-hero">
+        <div class="history-film" aria-hidden="true">
+          <img class="foundry" src={cover} width="1440" height="960" alt="" fetchpriority="high" />
+          {frames.map(([year,file],i) => (
+            <div class="shot" style={`--i:${i};--still:url(/assets/history/${file}.webp)`}></div>
+          ))}
+          <div class="dates">
+            {[...frames.map(([year])=>year), 2026].map((year,i) => <span style={`--i:${i}`}>{year}</span>)}
+          </div>
+        </div>
+        <button class="skip-film glass" type="button">Пропустить
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l7 5-7 5zM13 3v10"/></svg>
+        </button>
+        <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / История компании</nav>
+        <div class="history-title">
+          <p aria-hidden="true">1939 <span></span> 2026</p>
+          <h1>История компании</h1>
+        </div>
+      </div>
+      <nav class="year-scale" aria-label="Хронология по годам">
+        <button type="button" hidden aria-expanded="false" aria-controls="year-list">
+          <span>1939</span> Выбрать год
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 6 6 6-6"/></svg>
+        </button>
+        <div id="year-list">
+          {years.map(year => <a href={`#year-${year}`}>{year}</a>)}
+        </div>
+      </nav>
+      <div class="chronicle">
+        {epochs.map(({name,events}, i) => (
+          <section aria-labelledby={`era-${i}`}>
+            <h2 id={`era-${i}`}>{name}</h2>
+            {events.map(({year,title,text,photo,feature,source}) => (
+              <article id={`year-${year}`} tabindex="-1" class:list={{feature, illustrated:photo}}>
+                <h3><time datetime={String(year)}>{year}</time> <span>{title}</span></h3>
+                <div class="account">
+                  {text.map(line => <p>{line}</p>)}
+                  {year === 2022 && <dl>{companies.map(([name,activity])=>(
+                    <div><dt>{name}</dt><dd>{activity}</dd></div>
+                  ))}</dl>}
+                  {source && <a class="source" href={source}>{
+                    year === 1940 ? 'Из архива компании' : 'О платформе'
+                  }<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>}
+                </div>
+                {photo && <figure>
+                  <img src={`/assets/history/${photo[0]}.webp`} loading="lazy" decoding="async" alt={photo[1]} />
+                </figure>}
+              </article>
+            ))}
+          </section>
+        ))}
+        <a class="ctaA" href={ROUTES.directions}>Решения для бизнеса
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </main>
+  </BaseLayout>
+  <script>
+    const scale = document.querySelector<HTMLElement>('.year-scale')!;
+    const toggle = scale.querySelector('button')!;
+    const links = Array.from(scale.querySelectorAll('a'));
+    const articles = links.map(a => document.querySelector<HTMLElement>(a.hash)!);
+    const compact = matchMedia('(max-width: 900px)');
+    const close = () => toggle.setAttribute('aria-expanded', 'false');
+    toggle.hidden = false;
+    toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', e => {
+      if (!toggle.contains(e.target as Node)) close();
+    });
+    document.addEventListener('focusin', e => { if (!scale.contains(e.target as Node)) close(); });
+    scale.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && compact.matches) {
+        close();
+        toggle.focus({preventScroll:true});
+      }
+      const i = links.indexOf(e.target as HTMLAnchorElement);
+      if (i < 0) return;
+      const targets: Record<string,number> = { ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:links.length-1 };
+      const target = targets[e.key];
+      if (target !== undefined) {
+        e.preventDefault();
+        links[(target + links.length) % links.length].focus();
+      }
+    });
+    let current = -1;
+    function updateYear() {
+      const top = scale.getBoundingClientRect().bottom + 44;
+      let index = articles.length - 1;
+      while (index > 0 && articles[index].getBoundingClientRect().top > top) index--;
+      if (index === current) return;
+      links[current]?.removeAttribute('aria-current');
+      current = index;
+      links[index].setAttribute('aria-current', 'location');
+      toggle.querySelector('span')!.textContent = links[index].textContent;
+    }
+    updateYear();
+    window.addEventListener('scroll', updateYear, { passive: true });
+    window.addEventListener('resize', updateYear);
+    compact.addEventListener('change', close);
+  </script>
+</body>
+</html>

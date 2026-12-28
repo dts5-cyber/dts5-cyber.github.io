@@ -1,7 +1,7 @@
 import { ROUTES } from './routes';
 import { contacts } from './contacts';
 
-export type Page = 'Contacts' | 'Main' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
+export type Page = 'Contacts' | 'Main' | 'History' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
   | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
 interface NavLink {
@@ -17,7 +17,7 @@ export const footerLinks: {
 } = {
   company: { label: 'Техприемка' },
   about: [
-    { label: 'История' },
+    { label: 'История', href: ROUTES.history },
     { label: 'Система менеджмента качества' },
     { label: 'Раскрытие информации' },
     { label: 'Закупки' },
@@ -43,13 +43,14 @@ export function navigation(page: Page) {
   const press = { label: 'Пресс-центр', href: undefined };
   const header: NavLink[] = [
     { label: 'РТ-Техприемка', href: ROUTES.home },
-    { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' },
+    { label: 'История', href: ROUTES.history, active: page === 'History' },
+    { label: 'Решения', dropdown: true, href: home ? '#directions' : ROUTES.directions, active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && page !== 'History' },
     jobs,
     { ...press, href: home ? '#news' : '/#news' },
   ];
   const action = {
     label: isContacts ? 'Обратная связь' : career ? 'Оставить резюме' : 'Подобрать решение',
-    href: career ? '#resume' : page === 'News' ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
+    href: career ? '#resume' : (page === 'News' || page === 'History') ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
   };
   const headerSolutions = [
     { label: 'Автоматизация', href: ROUTES.automation },
@@ -67,7 +68,7 @@ export function navigation(page: Page) {
     page === 'Automation' && item.href === ROUTES.printing
       ? { ...item, href: undefined } : item
   );
-  const directLinks = isContacts || usesHashPlaceholders || page === 'QualityControl';
+  const directLinks = isContacts || page === 'History' || usesHashPlaceholders || page === 'QualityControl';
   function link(href?: string, className = '') {
     if (href || usesHashPlaceholders) return { href: href || '#', class: className || undefined };
     return { class: (className + ' placeholder-link').trim(), 'aria-disabled': 'true', title: 'Раздел пока не подготовлен' };

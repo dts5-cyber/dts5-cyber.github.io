@@ -76,6 +76,14 @@
 @media (min-width:768px) and (max-width:1023px) {
   .site-header > nav { gap: 2.2vw !important }
 }
+/* Keep the company history link clear of the logo and the expanded action. */
+@media (min-width:768px) and (max-width:850px) {
+  header.site-header > nav:first-of-type { gap:12px !important }
+  header.site-header .navlink { font-size:14px }
+}
+@media (min-width:1024px) and (max-width:1120px) {
+  header.site-header > nav:first-of-type { gap:clamp(21px,calc(20vw - 184px),40px) !important }
+}
 @media (max-width:1023px) {
   .site-header .hex-t { display: none }
 }

@@ -1,6 +1,7 @@
 // Роуты сайта. Ещё не собранные направления ведут на '#' (заглушки, см. README-HANDOFF → «Открытые вопросы»).
 export const ROUTES = {
   home: '/',
+  history: '/about/history',
   contacts: '/contacts/',
   career: '/career',
   directions: '/#directions',
