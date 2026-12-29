@@ -185,9 +185,17 @@ section[style*="padding: 12vh 4vw 0px"]{padding:48px 16px 0!important}
 #abSceneSec{height:auto!important}
 #abSceneSec>div{position:relative!important;top:auto!important;height:auto!important;padding:0!important;display:flex;flex-direction:column;gap:12px}
 .asCards{position:static!important;gap:12px!important}
+.asCard{flex:none}
 .asCard h3{font-size:22px!important}
 .asCard>div:first-child{padding:16px 18px 12px!important}
-.asCard>div:last-child{padding:12px 18px 16px!important}
+/* Не даём SVG определять ширину колонки по своей внутренней геометрии. */
+.asCard>div:last-child{
+  --icon-size:clamp(48px,18vw,80px);
+  grid-template-columns:minmax(0,1fr) var(--icon-size)!important;
+  gap:14px!important;padding:12px 18px 16px!important;flex:none!important
+}
+.asCard>div:last-child>div{width:var(--icon-size);height:var(--icon-size)!important}
+.asCard p{overflow-wrap:anywhere}
 .etStrip{flex-direction:column!important;align-items:flex-start!important;gap:16px!important;margin-top:40px!important}
 .etStrip p{font-size:15px!important}
 #services{padding-top:48px!important}
