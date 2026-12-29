@@ -1,0 +1,111 @@
+@font-face {
+  font-family:Onest;
+  src:url('/assets/news/Onest.ttf') format('truetype');
+  font-weight:100 900;
+  font-display:swap;
+}
+.qms { --space:clamp(44px,4.5vw,84px) }
+.qms *, .qms *::before, .qms *::after { box-sizing:border-box }
+.qms [hidden] { display:none !important }
+.qms .placeholder-link { opacity:.65; cursor:default }
+.qms main :is(h1,h2,h3,p,dl,dd) { margin:0 }
+.qms main :is(h1,h2,h3) { font-weight:500; text-wrap:balance; letter-spacing:-.035em }
+.qms :is(main,button,a) { scroll-margin-top:calc(var(--header-h) + 12px) }
+.qms :focus-visible { outline:2px solid var(--cu); outline-offset:4px }
+
+.qms-hero {
+  position:relative; isolation:isolate; display:grid; align-content:space-between;
+  padding:16px var(--gutter) var(--space); gap:clamp(40px,4.5vw,84px); overflow:hidden;
+}
+.qms-hero img, .qms-hero::after { position:absolute; right:0; bottom:0; z-index:-1 }
+.qms-hero img { width:76%; height:100%; object-fit:cover; object-position:50% 51% }
+.qms-hero::after {
+  content:""; inset:0;
+  background:linear-gradient(90deg,var(--bg) 24%,rgba(13,13,14,.88) 43%,rgba(13,13,14,.62) 57%,rgba(13,13,14,.08) 71%);
+}
+.qms .crumb { display:flex; align-items:center; gap:12px; color:var(--fg-soft) }
+.qms .crumb a { line-height:44px; color:var(--fg) }
+.qms .qms-hero h1 { font-size:clamp(44px,5.1vw,100px); letter-spacing:-.045em; line-height:1.02; max-width:11.5em }
+.qms .qms-hero p {
+  margin-top:24px; max-width:min(43vw,34em); font-size:clamp(17px,1.45vw,26px);
+  line-height:1.45; letter-spacing:-.012em; text-wrap:pretty;
+}
+
+.qms-scope, .qms-docs { margin:0 var(--gutter); padding:var(--space) 0 }
+.qms-scope, .qms-list { display:grid; grid-template-columns:1fr 1fr; gap:var(--gutter) }
+.qms-scope dl { display:flex; flex-direction:column; justify-content:space-between; gap:28px }
+.qms-scope dt { color:var(--fg-soft); font-size:clamp(16px,1.2vw,20px) }
+.qms-scope dd { padding-top:8px; font-size:clamp(28px,2.9vw,56px); letter-spacing:-.04em; font-weight:500; line-height:1.08 }
+.qms-scope dl div:first-child dd { color:var(--cu); font-size:clamp(58px,5.5vw,104px); line-height:1 }
+.qms-scope h2, .qms-caption h3 { font-size:clamp(26px,2.3vw,46px); line-height:1.12 }
+.qms .qms-scope p { margin-top:20px; font-size:clamp(18px,1.5vw,26px); line-height:1.45; text-wrap:pretty }
+.qms .qms-scope .source-note { color:var(--fg-mute); font-size:clamp(15px,1.12vw,19px) }
+
+.qms-docs { border-top:1px solid var(--line); padding-bottom:calc(var(--space)*1.5) }
+.qms-list { margin-top:clamp(30px,3vw,56px) }
+.qms-list article { display:grid; grid-template-columns:45% 1fr; gap:2vw; align-items:start }
+.qms-preview { display:block; cursor:zoom-in }
+.qms-preview img { width:100%; height:auto; display:block; border-radius:var(--r-btn) }
+.qms-preview span, .qms-download {
+  display:inline-flex; align-items:center; gap:10px; min-height:48px; font-size:16px; font-weight:500;
+}
+.qms-preview span { margin-top:4px }
+.qms-preview:hover { text-decoration:none; color:var(--cu) }
+.qms .qms-caption h3 { font-size:clamp(24px,2vw,38px) }
+.qms .qms-caption p { font-size:clamp(16px,1.18vw,21px); color:var(--fg-soft); line-height:1.5; margin-top:16px; text-wrap:pretty }
+.qms-caption p a { text-decoration:underline; text-underline-offset:4px }
+.qms-caption p a:hover { color:var(--cu) }
+.qms-download { margin-top:24px; border:1px solid var(--fg-mute); border-radius:var(--r-btn); padding:0 18px }
+.qms-download:hover { color:var(--bg); background:var(--fg); text-decoration:none }
+
+html:has(.qms-docs dialog[open]) { overflow:hidden }
+.qms-docs dialog {
+  background:var(--card); color:var(--fg); border:1px solid var(--line); padding:0;
+  width:min(94vw,1280px); height:94dvh; max-width:100%; max-height:100%; border-radius:10px;
+}
+.qms-docs dialog::backdrop { background:rgba(0,0,0,.83) }
+.qms-docs dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) }
+.qms-toolbar { display:flex; align-items:center; padding:8px 12px; gap:8px }
+.qms-toolbar h3 { flex:1; padding-left:8px; font-size:20px }
+.qms-toolbar button {
+  font:400 28px/1 var(--font); color:inherit; background:none; border:1px solid var(--fg-mute);
+  cursor:pointer; width:44px; height:44px; border-radius:var(--r-btn);
+}
+.qms-toolbar button[aria-disabled="true"] { opacity:.5; cursor:default }
+.qms-toolbar button:hover:not([aria-disabled="true"]) { color:var(--cu) }
+.qms-toolbar output { min-width:5ch; text-align:center; font-variant-numeric:tabular-nums }
+.qms-toolbar [data-close] { margin-left:16px }
+.qms-sheet { overflow:auto; overscroll-behavior:contain; container-type:size; background:var(--bg-footer) }
+.qms-sheet:focus-visible { outline-offset:-3px }
+.qms-sheet img { transition-property:none; display:block; margin:auto; width:calc(min(100cqw,70cqh) * var(--zoom,1)); height:auto }
+
+@media (max-width:1100px) {
+  .qms-list article { grid-template-columns:1fr; align-content:start; gap:12px }
+  .qms-preview { width:min(100%,340px) }
+  .qms footer nav { grid-template-columns:repeat(2,minmax(0,1fr)) !important }
+  .qms footer nav > div { grid-column:auto !important }
+}
+@media (max-width:900px) {
+  .qms footer nav, .qms footer nav > div > div { grid-template-columns:1fr !important; grid-template-rows:auto !important; grid-auto-flow:row !important }
+}
+@media (max-width:767px) {
+  .qms { --gutter:5vw; --header-h:64px; --space:36px }
+  .qms-hero { gap:22px; padding:8px var(--gutter) 51vw }
+  .qms-hero img { width:100%; height:49vw }
+  .qms-hero::after { top:auto; height:49vw; background:linear-gradient(var(--bg),transparent 40%) }
+  .qms .crumb { font-size:13px; gap:8px }
+  .qms .qms-hero h1 { font-size:clamp(36px,10.6vw,56px) }
+  .qms .qms-hero p { margin-top:18px; max-width:34em }
+  .qms-scope, .qms-list { grid-template-columns:1fr; gap:36px }
+  .qms-scope dl { gap:24px }
+  .qms .qms-scope p { margin-top:14px }
+  .qms-list article { gap:8px }
+  .qms-preview { width:min(100%,400px) }
+  .qms-caption .qms-download { margin-top:18px }
+  .qms-docs dialog { width:100%; height:100dvh; border:none; border-radius:0 }
+  .qms-toolbar { flex-wrap:wrap; justify-content:center; padding:12px }
+  .qms-toolbar h3 { flex:0 0 100%; text-align:center; padding:0; font-size:17px }
+  .qms-sheet { display:grid; align-items:safe center; grid-template-columns:100% }
+  .qms footer { padding-inline:var(--gutter) !important }
+  .qms footer > div { max-width:100%; overflow-wrap:anywhere }
+}

@@ -2,6 +2,7 @@
 export const ROUTES = {
   home: '/',
   history: '/about/history',
+  qualityManagement: '/about/quality-management-system',
   contacts: '/contacts/',
   career: '/career',
   directions: '/#directions',

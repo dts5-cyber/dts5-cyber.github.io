@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/Base.astro';
+import { ROUTES } from '../../data/routes';
+import '../../automation/styles/global.css';
+import '../../styles/quality-management-system.css';
+
+const heading = 'Система менеджмента качества';
+const title = heading + ' | АО «РТ-Техприемка»';
+const description = 'Система менеджмента качества АО «РТ-Техприемка» по ИСО 9001. Область сертификации, сертификат соответствия ГОСТ Р ИСО 9001-2015 и политика в области качества.';
+const canonical = new URL(ROUTES.qualityManagement + '/', 'https://rttec.ru');
+// Morteza Mohammadi, Unsplash License — https://unsplash.com/photos/-kWkoUkFyp0
+const cover = '/assets/qms/steel-coils.webp';
+
+// https://rttec.ru/about/quality-management-system/ — проверено 29.12.2026.
+// PDF по ссылке с обложки возвращает 404. Другой PDF относится к прежнему
+// сертификату 16244. Для 18710 сохраняем опубликованный скан без изменений.
+const documents = [
+  {
+    id: 'certificate', name: 'Сертификат соответствия',
+    image: '/assets/qms/certificate.webp', width: 1236, height: 1755,
+    file: '/assets/qms/certificate.webp', format: 'WebP',
+    alt: 'Сертификат СМК АО «РТ-Техприемка» по ГОСТ Р ИСО 9001-2015 от 18 августа 2025 года',
+  },
+  {
+    id: 'policy', name: 'Политика в области качества',
+    image: '/assets/qms/policy.webp', width: 1240, height: 1754,
+    file: '/assets/qms/policy.pdf', format: 'PDF',
+    alt: 'Политика АО «РТ-Техприемка» в области качества. Миссия, цели и обязательства компании',
+  },
+];
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#0D0D0E" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content={new URL(cover, canonical)} />
+  <link rel="icon" href="/assets/logo_white.png" />
+</head>
+<body class="qms">
+  <a href="#main" class="skip">Перейти к содержимому</a>
+  <BaseLayout page="QualityManagement">
+    <main id="main">
+      <div class="qms-hero">
+        <img src={cover} alt="" width="2000" height="1333" fetchpriority="high" />
+        <nav class="crumb" aria-label="Хлебные крошки">
+          <a href={ROUTES.home}>Главная</a> / <span aria-current="page">{heading}</span>
+        </nav>
+        <div>
+          <h1>{heading}</h1>
+          <p>АО «РТ-Техприемка» внедрило СМК по стандарту ИСО 9001, чтобы поддерживать стабильное качество услуг.</p>
+        </div>
+      </div>
+
+      <section class="qms-scope" aria-labelledby="scope-title">
+        <dl>
+          <div><dt>Первая сертификация СМК</dt><dd><span class="cu">2006</span></dd></div>
+          <div><dt>Стандарт сертификации</dt><dd>ГОСТ Р ИСО 9001-2015</dd></div>
+        </dl>
+        <div>
+          <h2 id="scope-title">Область сертификации</h2>
+          <p>Оценка соответствия в форме контроля качества и приемки материалов и полуфабрикатов для изготовления изделий авиационной, космической, оборонной техники и техники двойного применения.</p>
+        </div>
+      </section>
+
+      <section class="qms-docs" aria-labelledby="docs-title">
+        <h2 class="h2" id="docs-title">Документы</h2>
+        <div class="qms-list">
+          {documents.map(doc => (
+            <article>
+              <a class="qms-preview" href={doc.image} aria-label={'Открыть для просмотра — ' + doc.name}>
+                <img src={doc.image} width={doc.width} height={doc.height} alt={doc.alt} loading="lazy" />
+                <span>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10h7M10 6.5v7"/>
+                  </svg>
+                  Увеличить
+                </span>
+              </a>
+              <div class="qms-caption">
+                <h3>{doc.name}</h3>
+                {doc.id === 'certificate' ? (
+                  <>
+                    <p>№ RU.MCK.029.102.CM.18710<br/>от 18 августа 2025 года</p>
+                    <p>Срок действия до 18 августа 2028 года.</p>
+                  </>
+                ) : (
+                  <p>Миссия, цели и обязательства АО «РТ-Техприемка» в области качества.</p>
+                )}
+                <a class="qms-download" href={doc.file} download aria-label={'Скачать ' + doc.format + ' — ' + doc.name}>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+                  </svg>
+                  Скачать {doc.format}
+                </a>
+              </div>
+              <dialog aria-labelledby={doc.id + '-title'}>
+                <div class="qms-toolbar">
+                  <h3 id={doc.id + '-title'}>{doc.name}</h3>
+                  <button type="button" aria-label="Уменьшить" data-step="-1">−</button>
+                  <output aria-label="Масштаб">100%</output>
+                  <button type="button" aria-label="Увеличить" data-step="1">+</button>
+                  <button type="button" aria-label="Закрыть просмотр" data-close autofocus>×</button>
+                </div>
+                <div class="qms-sheet" tabindex="0" role="region" aria-label="Прокрутка документа">
+                  <img src={doc.image} width={doc.width} height={doc.height} alt={doc.alt} loading="lazy" />
+                </div>
+              </dialog>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  </BaseLayout>
+  <script>
+    for (const article of document.querySelectorAll('.qms-docs article')) {
+      const opener = article.querySelector<HTMLAnchorElement>('.qms-preview')!;
+      const dialog = article.querySelector('dialog')!;
+      const sheet = dialog.querySelector<HTMLElement>('.qms-sheet')!;
+      const steps = dialog.querySelectorAll<HTMLButtonElement>('[data-step]');
+      let scale = 100;
+      function zoom(value: number) {
+        scale = Math.max(100, Math.min(400, value));
+        sheet.style.setProperty('--zoom', String(scale / 100));
+        dialog.querySelector('output')!.value = scale + '%';
+        for (const button of steps) {
+          const limit = button.dataset.step === '1' ? 400 : 100;
+          button.setAttribute('aria-disabled', String(scale === limit));
+        }
+      }
+      opener.setAttribute('aria-haspopup', 'dialog');
+      opener.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        zoom(100);
+        dialog.showModal();
+        sheet.scrollTo(0, 0);
+      });
+      for (const button of steps) {
+        button.addEventListener('click', () => zoom(scale + Number(button.dataset.step) * 50));
+      }
+      dialog.addEventListener('keydown', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === '+' || event.key === '=') zoom(scale + 50);
+        if (event.key === '-') zoom(scale - 50);
+        if (event.key === '0') zoom(100);
+        if (event.target !== sheet && event.key.startsWith('Arrow')) {
+          event.preventDefault();
+          sheet.scrollBy({
+            left: event.key === 'ArrowRight' ? 60 : event.key === 'ArrowLeft' ? -60 : 0,
+            top: event.key === 'ArrowDown' ? 60 : event.key === 'ArrowUp' ? -60 : 0,
+          });
+        }
+      });
+      dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => opener.focus({preventScroll: true}));
+    }
+  </script>
+</body>
+</html>

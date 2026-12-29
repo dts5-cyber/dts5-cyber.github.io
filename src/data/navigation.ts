@@ -1,7 +1,7 @@
 import { ROUTES } from './routes';
 import { contacts } from './contacts';
 
-export type Page = 'Contacts' | 'Main' | 'History' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
+export type Page = 'Contacts' | 'Main' | 'History' | 'QualityManagement' | 'Career' | 'Automation' | 'Material' | 'News' | 'QualityControl' | 'Quality'
   | 'Supply' | 'Digital' | 'Etalon' | 'Metrology' | 'Printing' | 'Consulting';
 
 export interface HeaderMenu {
@@ -16,8 +16,8 @@ interface NavLink {
   dropdown?: HeaderMenu;
 }
 
+const qualityManagement = { label: 'Система менеджмента качества', href: ROUTES.qualityManagement };
 const companyExternalLinks = [
-  { label: 'Система менеджмента качества', href: 'https://rttec.ru/about/quality-management-system' },
   { label: 'Раскрытие информации', href: 'https://e-disclosure.azipi.ru/organization/personal-pages/761298/' },
   { label: 'Закупки', href: 'http://www.etprf.ru/' },
 ];
@@ -29,6 +29,7 @@ export const footerLinks: {
   company: { label: 'Техприемка' },
   about: [
     { label: 'История', href: ROUTES.history },
+    qualityManagement,
     ...companyExternalLinks,
     { label: 'Кадровая политика' },
     { label: 'Противодействие коррупции' },
@@ -44,6 +45,7 @@ export const footerLinks: {
 // Сохраняем доступность ссылок на согласованных страницах демо.
 export function navigation(page: Page) {
   const isContacts = page === 'Contacts';
+  const isCompany = page === 'History' || page === 'QualityManagement';
   const home = page === 'Main';
   const career = page === 'Career';
   const usesHashPlaceholders = career || page === 'Automation' || page === 'Consulting';
@@ -51,7 +53,7 @@ export function navigation(page: Page) {
   const press = { label: 'Пресс-центр', href: '/news/' };
   const action = {
     label: isContacts ? 'Обратная связь' : career ? 'Оставить резюме' : 'Подобрать решение',
-    href: career ? '#resume' : (page === 'News' || page === 'History') ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
+    href: career ? '#resume' : (page === 'News' || isCompany) ? '/#contact' : page === 'Material' ? ROUTES.metrology + '#contact' : '#contact',
   };
   const headerSolutions = [
     { label: 'Автоматизация', href: ROUTES.automation },
@@ -66,6 +68,7 @@ export function navigation(page: Page) {
   ];
   const companyLinks = [
     { label: 'История', href: ROUTES.history, active: page === 'History' },
+    { ...qualityManagement, active: page === 'QualityManagement' },
     ...companyExternalLinks,
   ];
   const solutionGroups = ['Развивать', 'Контролировать', 'Обеспечивать'].map((name, i) => ({
@@ -75,12 +78,12 @@ export function navigation(page: Page) {
   }));
   const header: NavLink[] = [
     {
-      label: 'РТ-Техприемка', href: ROUTES.home, active: page === 'History',
+      label: 'РТ-Техприемка', href: ROUTES.home, active: isCompany,
       dropdown: { id: 'company', groups: [{ items: companyLinks }] },
     },
     {
       label: 'Решения', dropdown: { id: 'solutions', groups: solutionGroups },
-      active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && page !== 'History',
+      active: !isContacts && !home && !career && page !== 'Material' && page !== 'News' && !isCompany,
     },
     jobs,
     press,
@@ -90,7 +93,7 @@ export function navigation(page: Page) {
     page === 'Automation' && item.href === ROUTES.printing
       ? { ...item, href: undefined } : item
   );
-  const directLinks = isContacts || page === 'History' || usesHashPlaceholders || page === 'QualityControl';
+  const directLinks = isContacts || isCompany || usesHashPlaceholders || page === 'QualityControl';
   function link(href?: string, className = '') {
     if (href || usesHashPlaceholders) return { href: href || '#', class: className || undefined };
     return { class: (className + ' placeholder-link').trim(), 'aria-disabled': 'true', title: 'Раздел пока не подготовлен' };
