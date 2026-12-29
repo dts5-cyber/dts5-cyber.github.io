@@ -549,6 +549,15 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 #hero.svH {height:auto;}
 #hero .svStage::after {content:'';position:absolute;inset:0;pointer-events:none;background:rgba(10,10,12,.36);backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1);opacity:var(--task-tone,0);clip-path:var(--task-mask,none);}
 #hero .svC1 {top:84px;bottom:7vh;justify-content:center;visibility:var(--hero-visibility,visible);}
+/* Сохраняем центрирование текста независимо от положения хлебных крошек. */
+#hero .svC1::before {content:"";font-size:14px;flex:0 0 1lh;}
+#hero .crumb {position:absolute;left:0;top:16px;}
+@media (max-width:767px) {
+  /* Шапка 64px, начало .svC1 остаётся на 84px. */
+  #hero .crumb {top:-4px;}
+}
+@media (max-width:346px) {#hero .svC1::before {flex-basis:2lh;}}
+@media (min-width:768px) and (max-height:560px) {#hero .crumb {top:0;}}
 #metro-tasks {position:relative;z-index:3;box-sizing:border-box;min-height:100vh;display:grid;align-content:center;gap:clamp(28px,5vh,58px);padding:100px 4vw 72px;color:#f4f3ef;}
 #metro-tasks h2 {font-size:clamp(26px,2.8vw,48px);line-height:1.04;letter-spacing:-.045em;font-weight:500;margin:0;text-wrap:balance;}
 .metro-task-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
@@ -670,7 +679,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </header>
 
 <!-- A · ATTENTION: первый экран -->
-<section id="hero" class="svH" aria-label="Метрологическая служба: первый экран"><div class="svPin"><div class="svStage" style="background-image: url(../../assets/metrology_kling.webp);"><video id="etVideo" class="svVid" src="../../assets/metrology-hero-montage.mp4" poster="../../assets/metrology_kling.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Метрологическая служба</nav><h1 class="metro-name"><span>Метрологическая служба <span class="cu">Госкорпорации «Ростех»</span></span></h1><p class="metro-directions"><span>Аттестация
+<section id="hero" class="svH" aria-label="Метрологическая служба: первый экран"><div class="svPin"><div class="svStage" style="background-image: url(../../assets/metrology_kling.webp);"><video id="etVideo" class="svVid" src="../../assets/metrology-hero-montage.mp4" poster="../../assets/metrology_kling.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / Метрологическая служба</nav><h1 class="metro-name"><span>Метрологическая служба <span class="cu">Госкорпорации «Ростех»</span></span></h1><p class="metro-directions"><span>Аттестация
 <span class="cu">испытательного оборудования</span></span><span>Метрологическая экспертиза
 <span class="cu">технической документации</span></span><span>Цифровые сервисы
 <span class="cu">для метрологии</span></span></p><p class="lead metro-detail">Помогаем предприятиям с аттестацией испытательного оборудования, проведением экспертизы технической документации. Внедряем системы автоматизации и управления метрологическими процессами.</p><a href="#contact" class="btnF metro-detail">Оставить заявку<span aria-hidden="true">→</span></a></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div><section id="metro-tasks" aria-labelledby="metro-tasks-title">
