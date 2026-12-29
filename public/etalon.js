@@ -2,18 +2,173 @@
 class Component extends PageLogic {
   constructor(props) {
     super(props);
-    this.state = { agree: false, ferr: {}, sent: false, hp: 0, svc: 0, abSel: 0, rp: 0 };
+    this.state = { agree: false, ferr: {}, sent: false, videoTime: 0, svc: 0, abSel: 0, rp: 0 };
     this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
+    this.scene = this.setupScene();
+    this.services = document.getElementById('svcStack');
+    this.services?.addEventListener('focusin', this.showFocusedService);
+    this.faqPanels = document.querySelectorAll('#faq [role="region"]');
+    this.selectQuestion(0);
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
     this.onScroll();
   }
   componentWillUnmount() {
+    this.scene?.destroy();
+    this.services?.removeEventListener('focusin', this.showFocusedService);
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this.raf) cancelAnimationFrame(this.raf);
+  }
+  showFocusedService({ target, currentTarget: stack }) {
+    if (!target.matches('a.glass:focus-visible')) return;
+    const pin = stack.firstElementChild;
+    const style = getComputedStyle(pin);
+    if (style.position !== 'sticky') return;
+    const rect = target.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    if (target.contains(hit) && getComputedStyle(target.closest('article').lastElementChild).opacity === '1') return;
+    // При переходе Tab / Shift+Tab показываем полностью раскрытую карточку.
+    const index = Array.from(pin.children).indexOf(target.closest('article'));
+    const progress = [0.15, 0.61, 0.96][index];
+    if (progress == null) return;
+    const offset = parseFloat(style.top);
+    const travel = stack.offsetHeight - window.innerHeight + offset;
+    window.scrollBy({ top: stack.getBoundingClientRect().top - offset + progress * travel, behavior: 'instant' });
+  }
+  selectQuestion(index) {
+    this.faqPanels.forEach((panel, i) => { panel.inert = i !== index; });
+    this.setState({ fq: index });
+  }
+  setupScene() {
+    const hero = document.getElementById('hero');
+    const video = document.getElementById('etVideo');
+    const about = document.getElementById('abSceneSec');
+    const copy = hero.querySelector('.et-copy');
+    const header = document.querySelector('header');
+    const still = matchMedia('(prefers-reduced-motion: reduce), (max-width:767px) and (max-height:550px)');
+    const events = new AbortController();
+    const { signal } = events;
+    let phase = 'idle', frame, timer, lastWheel = -Infinity, touch, run = 0;
+    const active = () => phase !== 'idle';
+    const ready = () => !still.matches && scrollY <= 1 && !header.querySelector('[aria-expanded="true"]');
+    const seek = top => window.scrollTo({top, behavior: 'instant'});
+
+    // В конце закрепления нижняя граница секции совпадает с нижней границей экрана.
+    // На телефоне карточки уже раскрыты и идут столбцом под фотографией.
+    function destination() {
+      const stage = about.firstElementChild;
+      const rect = about.getBoundingClientRect();
+      return Math.max(0, scrollY + (getComputedStyle(stage).position === 'sticky'
+        ? rect.bottom - innerHeight
+        : rect.top - header.offsetHeight));
+    }
+    function stop() {
+      run++;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      video.pause();
+    }
+    const reset = () => {
+      stop();
+      phase = 'idle';
+      copy.inert = false;
+      hero.classList.remove('playing', 'exiting');
+      if (video.currentTime) video.currentTime = 0;
+      this.setState({videoTime: 0});
+    };
+    function skip() {
+      seek(destination());
+      reset();
+    }
+    function back() {
+      reset();
+      seek(0);
+    }
+    function finish() {
+      if (phase !== 'playing') return;
+      stop();
+      phase = 'exiting';
+      hero.classList.add('exiting');
+      const start = performance.now(), from = scrollY, to = destination();
+      const duration = to > innerHeight ? 1280 : 620;
+      function move(now) {
+        const p = Math.max(0, Math.min(1, (now - start) / duration));
+        seek(from + (to - from) * p * p * (3 - 2 * p));
+        if (p < 1) frame = requestAnimationFrame(move);
+        else reset();
+      }
+      frame = requestAnimationFrame(move);
+    }
+    const draw = () => {
+      const t = video.currentTime;
+      // У второй сцены самая длинная подпись.
+      const speed = t >= 2.7 && t < 5.1 ? 2.2 : 3.5;
+      if (Math.abs(video.playbackRate - speed) > .01) video.playbackRate = speed;
+      if (t !== this.state.videoTime) this.setState({videoTime: t});
+      frame = requestAnimationFrame(draw);
+    };
+    function start() {
+      if (active()) return;
+      if (still.matches) return skip();
+      const id = ++run;
+      phase = 'playing';
+      hero.classList.add('playing');
+      copy.inert = true;
+      video.muted = true;
+      draw();
+      timer = setTimeout(finish, 7000);
+      video.play().catch(() => { if (id === run) finish(); });
+    }
+    video.addEventListener('ended', finish, {signal});
+    video.addEventListener('error', finish, {signal});
+    // Инерция трекпада после первого жеста не должна пропускать видео.
+    window.addEventListener('wheel', e => {
+      if (e.defaultPrevented || !e.cancelable || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (!active() && (e.deltaY < 0 || !hero.contains(e.target) || !ready())) return;
+      e.preventDefault();
+      const now = performance.now(), fresh = now - lastWheel > 175;
+      lastWheel = now;
+      if (e.deltaY < 0) back();
+      else if (!active()) start();
+      else if (fresh) skip();
+    }, {passive: false, signal});
+    window.addEventListener('touchstart', e => {
+      touch = e.touches.length === 1 && (active() || (hero.contains(e.target) && ready()))
+        ? {x: e.touches[0].clientX, y: e.touches[0].clientY, used: false} : null;
+    }, {passive: true, signal});
+    window.addEventListener('touchmove', e => {
+      if (!touch || e.touches.length !== 1 || !e.cancelable) return;
+      const dy = touch.y - e.touches[0].clientY, dx = touch.x - e.touches[0].clientX;
+      if (!touch.used && (Math.abs(dx) > Math.abs(dy) || (!active() && dy < 0))) return;
+      e.preventDefault();
+      if (touch.used || Math.abs(dy) < 6) return;
+      touch.used = true;
+      if (dy < 0) back();
+      else if (active()) skip();
+      else start();
+    }, {passive: false, signal});
+    window.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,select,button,[contenteditable]')) return;
+      if (active() && ['Escape','Home','ArrowUp','PageUp'].includes(e.key)) {
+        e.preventDefault();
+        back();
+      } else if (['ArrowDown','PageDown',' '].includes(e.key) && !e.shiftKey && (active() || ready())) {
+        e.preventDefault();
+        if (!e.repeat) active() ? skip() : start();
+      } else if (active()) reset();
+    }, {signal});
+    window.addEventListener('scroll', () => {
+      if (phase === 'playing' && scrollY > 2) reset();
+    }, {passive: true, signal});
+    window.addEventListener('resize', () => { if (phase === 'exiting') skip(); }, {signal});
+    document.addEventListener('visibilitychange', () => { if (document.hidden && active()) reset(); }, {signal});
+    document.addEventListener('click', e => { if (active() && !hero.contains(e.target)) reset(); }, {signal});
+    still.addEventListener('change', reset, {signal});
+    return {start, skip, reset, get active() { return active(); },
+      destroy() { events.abort(); reset(); }};
   }
   onScroll() {
     if (this.raf) return;
@@ -24,13 +179,6 @@ class Component extends PageLogic {
       var MM = window.innerWidth < 768, HH = MM ? 64 : 84;
       if (MM !== !!self.state.M) { self.setState({ M: MM, menu: MM ? self.state.menu : false }); self.onScroll(); return; }
       if (!el) return;
-      var rc = el.getBoundingClientRect();
-      var hp = Math.max(0, Math.min(1, (HH - rc.top) / Math.max(1, rc.height - h + HH)));
-      var v = document.getElementById('etVideo');
-      if (v && v.duration && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        var t = Math.max(0, Math.min(1, (hp - 0.12) / 0.84)) * (v.duration - 0.05);
-        if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
-      }
       var st = document.getElementById('svcStack'), sp = 0;
       if (st) { var rs = st.getBoundingClientRect(); sp = Math.max(0, Math.min(1, (HH - rs.top) / Math.max(1, rs.height - h + HH))); }
       var rl = document.getElementById('abReelSec'), rp = 0;
@@ -42,8 +190,6 @@ class Component extends PageLogic {
       var bg = document.getElementById('whyBentoGrid'); if (bg) { var qb = bg.getBoundingClientRect(); wb = Math.max(0, Math.min(1, (h * 0.95 - qb.top) / (h * 0.7))); }
       var wrs = wr.join(',');
       if (Math.abs(wl - (self.state.wl || 0)) > 0.001 || Math.abs(wk - (self.state.wk || 0)) > 0.001 || Math.abs(wb - (self.state.wb || 0)) > 0.002 || wrs !== (self.state.wrs || '')) self.setState({ wl: wl, wk: wk, wb: wb, wrs: wrs });
-      var xg = document.getElementById('xsGrid'), xp = 0; if (xg) { var qx = xg.getBoundingClientRect(); xp = Math.max(0, Math.min(1, (h * 0.95 - qx.top) / (h * 0.5))); }
-      if (Math.abs(xp - (self.state.xp || 0)) > 0.002) self.setState({ xp: xp });
       var asS = document.getElementById('abSceneSec'), asp = 0;
       if (asS) { var qa = asS.getBoundingClientRect(); asp = Math.max(0, Math.min(1, (HH - qa.top) / Math.max(1, qa.height - h + HH))); }
       if (Math.abs(asp - (self.state.asp || 0)) > 0.001) self.setState({ asp: asp });
@@ -54,11 +200,10 @@ class Component extends PageLogic {
       if (Math.abs(ipp - (self.state.ipp || 0)) > 0.001 || itrs !== (self.state.itrs || '') || Math.abs(icp - (self.state.icp || 0)) > 0.002) self.setState({ ipp: ipp, itrs: itrs, icp: icp });
       var mi = document.getElementById('mission'), mp = 0;
       if (mi) { var rm = mi.getBoundingClientRect(); mp = Math.max(0, Math.min(1, (h * 0.92 - rm.top) / (h * 0.62))); }
-      if (Math.abs(hp - self.state.hp) > 0.0005 || Math.abs(sp - (self.state.sp || 0)) > 0.0005 || Math.abs(mp - (self.state.mp || 0)) > 0.002) self.setState({ hp: hp, sp: sp, mp: mp });
+      if (Math.abs(sp - (self.state.sp || 0)) > 0.0005 || Math.abs(mp - (self.state.mp || 0)) > 0.002) self.setState({ sp: sp, mp: mp });
     });
   }
   renderVals() {
-    // Сцена первого экрана: hp — прогресс закреплённой секции (0…1)
     function clamp(x) { return Math.max(0, Math.min(1, x)); }
     function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function r(n) { return Math.round(n * 1000) / 1000; }
@@ -109,19 +254,15 @@ class Component extends PageLogic {
     var mb = clamp((mp - 0.85) / 0.15);
     svv.mBtn = 'opacity: ' + r(mb) + '; transform: translateY(' + r((1 - mb) * 16) + 'px);';
     // FAQ: аккордеон, первый вопрос открыт
-    var fq = this.state.fq === undefined ? 0 : this.state.fq, selfQ = this;
+    var fq = this.state.fq ?? 0, selfQ = this;
     for (var qi = 0; qi < 5; qi++) (function (i) {
       var on = fq === i;
       svv['fqSel' + i] = on ? 'true' : 'false';
-      svv['fqPick' + i] = function () { var cur = selfQ.state.fq === undefined ? 0 : selfQ.state.fq; selfQ.setState({ fq: cur === i ? -1 : i }); };
+      svv['fqPick' + i] = function () { selfQ.selectQuestion(selfQ.state.fq === i ? -1 : i); };
       svv['fqIco' + i] = 'width: 44px; height: 44px; border-radius: 4px; border: 1px solid ' + (on ? '#F4F3EF' : 'rgba(244,243,239,.4)') + '; display: flex; align-items: center; justify-content: center; justify-self: end; transition: border-color .25s;';
       svv['fqIcoS' + i] = 'display: block; transform: rotate(' + (on ? 45 : 0) + 'deg); transition: transform .35s cubic-bezier(.2,.7,0,1);';
       svv['fqWrap' + i] = 'display: grid; grid-template-rows: ' + (on ? '1fr' : '0fr') + '; opacity: ' + (on ? 1 : 0) + '; transition: grid-template-rows .5s cubic-bezier(.2,.7,0,1), opacity .35s;';
     })(qi);
-    // Кросс-продажи: карточки проявляются по очереди
-    var xp = this.state.xp || 0;
-    for (var xi = 0; xi < 5; xi++) { var xe = ease(clamp(xp * 1.6 - xi * 0.14)); svv['xsC' + xi] = ['grid-column: 1 / span 7; grid-row: 1;', 'grid-column: 8 / span 5; grid-row: 1;', 'grid-column: 1 / span 4; grid-row: 2;', 'grid-column: 5 / span 4; grid-row: 2;', 'grid-column: 9 / span 4; grid-row: 2;'][xi] + ' opacity: ' + r(xe) + '; transform: translateY(' + r((1 - xe) * 36) + 'px);'; }
-    if (M) for (var xm = 0; xm < 5; xm++) svv['xsC' + xm] = svv['xsC' + xm].replace(/grid-column:[^;]*; grid-row:[^;]*;/, '');
     // «О предприятии» — сцена: фото на весь экран сжимается влево, справа выезжают карточки
     var asp = this.state.asp || 0, ae = ease(clamp(asp / 0.32));
     var akA = (this.state.asks || '').split(',').map(Number);
@@ -137,8 +278,6 @@ class Component extends PageLogic {
       for (var am = 0; am < 3; am++) svv['asK' + am] = '';
     }
     svv.abScene = (this.props.about || '') === 'Сцена: фото → карточки';
-    var xsv = this.props.xsell || 'Фото-карточки';
-    svv.xsBento = xsv === 'Бенто (цвет)'; svv.xsPhoto = xsv === 'Фото-карточки'; svv.xsList = xsv === 'Список с фото';
     // Импортозамещение: табло / таблица / карточки
     var imp = this.props.imp || 'Табло на скролле';
     svv.impA = imp === 'Табло на скролле'; svv.impB = imp === 'Таблица замен'; svv.impC = imp === 'Карточки «было → стало»';
@@ -210,20 +349,20 @@ class Component extends PageLogic {
     }
     // Кейсы: переключение по ячейкам предприятий
     var CS = [
-      { name: 'Химическое предприятие', ind: 'Нефтехимия', tag: 'Импортозамещение', title: 'Заменили импортные датчики температуры в реакторе',
-        task: 'Разработать аналог преобразователя термоэлектрического для реактора, где метанол получают частичным окислением метана. Рабочая температура — до +1450 °C.',
-        sol: 'Спроектировали и разработали отечественный аналог со всеми необходимыми характеристиками. Изделие прошло все испытания, получены сертификаты на вид взрывозащиты, модель внесена в Госреестр средств измерений.',
-        res: 'Взрывозащищённый преобразователь ТПП 2101 запущен в производство и измеряет температуру в газовых реакторах в диапазоне 0…+1450 °C.',
+      { name: 'Химическое предприятие', ind: 'Нефтехимия', tag: 'Импортозамещение', title: 'Заменили импортные датчики в реакторе',
+        task: 'Измерять температуру в реакторе, где из метана получают метанол.',
+        sol: 'Разработали и испытали термоэлектрический преобразователь. Получили сертификаты на вид взрывозащиты.',
+        res: 'Запустили в производство ТПП 2101 с диапазоном 0…⁠+1450 °C.',
         m1: 'ТПП 2101', m1t: 'внесён в Госреестр СИ', m2: '+1450 °C', m2t: 'рабочая температура' },
-      { name: 'Судостроительный завод', ind: 'Судостроение', tag: 'Импортозамещение', title: 'Спроектировали линейку импортозамещающих датчиков для морских судов',
-        task: 'Спроектировать и изготовить «с нуля» прямые функциональные аналоги иностранной продукции, строго по индивидуальным параметрам заказчика.',
-        sol: 'Разработали аналоги с нужными диапазонами: датчики воды, воздуха и воздуха газотурбины — −50…+180 °C; смазочного масла на выходе из турбины — −60…+200 °C; выхлопных газов — −40…+800 °C.',
-        res: 'Стабильные показания во всём рабочем диапазоне, датчики перешли в серийную поставку.',
+      { name: 'Судостроительный завод', ind: 'Судостроение', tag: 'Импортозамещение', title: 'Разработали датчики для морских судов',
+        task: 'Изготовить аналоги импортных датчиков по ТЗ завода.',
+        sol: 'Вода и воздух (включая воздух газотурбины) — −50…⁠+180 °C\nМасло на выходе из турбины — −60…⁠+200 °C\nВыхлопные газы — −40…⁠+800 °C',
+        res: 'Показания стабильны во всём диапазоне. Начали серийные поставки.',
         m1: '3 типа', m1t: 'датчиков в линейке', m2: '+800 °C', m2t: 'рабочая температура' },
-      { name: 'Хлебопекарное производство', ind: 'Пищевая отрасль', tag: 'Индивидуальная разработка', title: 'Разработали нестандартный датчик для пищевого производства',
-        task: 'Датчик по индивидуальному техническому решению клиента для месильной ёмкости лабораторной тестомесильной машины: контроль температуры теста в диапазоне +4…+90 °C.',
-        sol: 'КБ спроектировало датчик в форме скобы с чувствительным элементом строго по центру изделия. Испытания прошли в производственных условиях на территории заказчика.',
-        res: 'Датчик подтвердил заявленные характеристики и стабильность измерений во всём диапазоне, успешно интегрирован в процесс лабораторного тестозамеса.',
+      { name: 'Хлебопекарное производство', ind: 'Пищевая отрасль', tag: 'Индивидуальная разработка', title: 'Разработали датчик для лабораторной тестомесильной машины',
+        task: 'Контролировать температуру теста в диапазоне +4…⁠+90 °C.',
+        sol: 'Спроектировали датчик в форме скобы с чувствительным элементом в центре. Испытали его у заказчика.',
+        res: 'При замесе датчик даёт стабильные показания во всём диапазоне.',
         m1: 'с нуля', m1t: 'конструкция по ТЗ заказчика', m2: '+90 °C', m2t: 'рабочая температура' }
     ];
     var cs = this.state.cs || 0, selfK = this;
@@ -231,15 +370,11 @@ class Component extends PageLogic {
       var on = cs === i;
       svv['csName' + i] = c.name; svv['csInd' + i] = c.ind; svv['csSel' + i] = on ? 'true' : 'false';
       svv['csPick' + i] = function () { if ((selfK.state.cs || 0) !== i) selfK.setState({ cs: i }); };
-      svv['csC' + i] = 'position: relative; min-height: ' + (M ? '108px' : 'clamp(120px, 15vh, 170px)') + '; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: ' + (M ? '40px 10px 14px 12px' : '22px 70px 22px 24px') + '; border: 0; border-right: 1px solid #2C2C2E; border-bottom: 1px solid #2C2C2E; background: ' + (on ? 'rgba(244,243,239,.06)' : 'transparent') + '; color: #F4F3EF; font-family: inherit; cursor: pointer; opacity: ' + (on ? 1 : 0.6) + '; transition: background .3s, opacity .3s;';
-      svv['csQ' + i] = 'position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 3px; display: flex; align-items: center; justify-content: center; transition: background .3s, color .3s; ' + (on ? 'background: #F4F3EF; color: #0D0D0E;' : 'border: 1px solid rgba(244,243,239,.45); color: #F4F3EF;');
-      svv['csL' + i] = 'position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #F4F3EF; transform-origin: left; transform: scaleX(' + (on ? 1 : 0) + '); transition: transform .4s cubic-bezier(.2,.7,0,1);';
-      svv['csI' + i] = 'opacity: ' + (on ? 1 : 0) + '; transform: scale(' + (on ? 1 : 1.04) + '); transition: opacity .6s ease, transform 1.2s cubic-bezier(.2,.7,0,1);';
+      svv['csHidden' + i] = String(!on);
     });
     var cc = CS[cs];
     svv.csTag = cc.tag; svv.csIndT = cc.ind; svv.csTitle = cc.title; svv.csTask = cc.task; svv.csSol = cc.sol; svv.csRes = cc.res;
     svv.csM1 = cc.m1; svv.csM1t = cc.m1t; svv.csM2 = cc.m2; svv.csM2t = cc.m2t;
-    svv.csBody = 'display: flex; flex-direction: column; gap: 2.6vh;';
     // «Почему выбирают»: варианты
     var why = this.props.why || 'Список на скролле';
     svv.whyList = why === 'Список на скролле'; svv.whyKin = why === 'Крупно по одному'; svv.whyPain = why === 'Задача → решение'; svv.whyBento = why === 'Бенто со счётчиками'; svv.whyOrig = why === 'Колонки (исходный)';
@@ -282,10 +417,8 @@ class Component extends PageLogic {
     svv.abTrack = 'display: flex; align-items: stretch; gap: 2vw; height: 72vh; padding-left: 4vw; transform: translateX(' + r(-ease(rp) * 130) + 'vw); will-change: transform;';
     svv.svTabs = sv === 'Вкладки'; svv.svAcc = sv === 'Аккордеон'; svv.svCols = sv === 'Три колонки'; svv.svRows = sv === 'Строки (исходный)';
     var ab = this.props.about || 'Мозаика';
-    var hp = this.state.hp, m = ease(clamp(hp / 0.22));
-    // Время видео (8 с) → температура: иней до 4,5 с (−196…0), чистый металл до 5,7 с (0…+525), свечение до конца (+525…+1700)
-    // Видео 15,6 с: шесть сцен от −196 до +1700 °С, между ними 0,6 с перехода
-    var vt = clamp((hp - 0.12) / 0.84) * 15.6;
+    // Таймкоды исходного ролика синхронизируют шкалу и подписи при любой скорости.
+    var vt = this.state.videoTime;
     var KP = [[0, -196], [2.4, -196], [3.0, -40], [4.8, -40], [5.4, 90], [7.2, 90], [7.8, 500], [9.6, 500], [10.2, 1500], [12.0, 1500], [12.6, 1700], [15.6, 1700]];
     var T = -196;
     for (var ki = 1; ki < KP.length; ki++) { if (vt <= KP[ki][0]) { var k0 = KP[ki - 1], k1 = KP[ki], kf = (vt - k0[0]) / Math.max(0.001, k1[0] - k0[0]); T = k0[1] + (k1[1] - k0[1]) * ease(clamp(kf)); break; } T = KP[ki][1]; }
@@ -301,13 +434,10 @@ class Component extends PageLogic {
     var scW = r(Math.max(0, X(T) - X(-196)));
     var scMk = 'transform: translateX(' + r(X(T)) + 'px);';
     var vWrap = 'position: absolute; inset: 0;';
-    var out = clamp(hp / 0.14);
-    var heroTxt = M ? 'position: absolute; left: 16px; right: 16px; bottom: 24px;' : 'position: absolute; left: 4vw; top: 4vh; width: 46vw;';
-    heroTxt += ' display: flex; flex-direction: column; gap: 2.2vh; z-index: 2; opacity: ' + r(1 - out) + '; transform: translateY(' + r(-out * 50) + 'px); pointer-events: ' + (hp < 0.1 ? 'auto' : 'none') + ';';
-    svv.mGrad = 'position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,.25) 45%, rgba(0,0,0,.86) 78%, #000 100%); opacity: ' + r(1 - out) + ';';
-    var show = clamp((hp - 0.14) / 0.08);
-    var rdStyle = 'position: absolute; left: ' + (M ? '16px; top: 20px;' : '4vw; top: 4vh;') + ' display: flex; flex-direction: column; gap: 10px; z-index: 2; opacity: ' + r(show) + '; transform: translateY(' + r((1 - show) * 30) + 'px); pointer-events: none;';
-    var scStyle = 'position: absolute; left: ' + (M ? '16px; right: 16px; bottom: 22px;' : '4vw; right: 4vw; bottom: 3vh;') + ' z-index: 2; opacity: ' + r(show) + ';';
+    var heroTxt = 'display: flex; flex-direction: column; gap: 2.2vh; z-index: 2;';
+    svv.mGrad = 'position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,.25) 45%, rgba(0,0,0,.86) 78%, #000 100%);';
+    var rdStyle = 'position: absolute; left: ' + (M ? '16px; top: 20px;' : '4vw; top: 4vh;') + ' display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none;';
+    var scStyle = 'position: absolute; left: ' + (M ? '16px; right: 16px; bottom: 22px;' : '4vw; right: 4vw; bottom: 3vh;') + ' z-index: 2;';
     // Форма заявки: валидация, экран «отправлено»
     var selfF = this, ferr = this.state.ferr;
     var submitForm = function (e) {

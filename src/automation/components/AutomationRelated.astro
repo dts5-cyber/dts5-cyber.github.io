@@ -2,7 +2,7 @@
 import { ROUTES } from '../../data/routes';
 
 interface Props {
-  current?: 'automation' | 'consulting' | 'qualityControl' | 'metrology' | 'certification';
+  current?: 'automation' | 'consulting' | 'qualityControl' | 'metrology' | 'certification' | 'etalon';
   title?: string;
 }
 
@@ -18,10 +18,19 @@ const standardCards = [
 ];
 const isQualityControl = current === 'qualityControl';
 const isCertification = current === 'certification';
-const withBeams = isQualityControl || current === 'metrology' || isCertification;
-const cards = withBeams ? [
-  { label: 'Цифровизация и AI', title: current === 'metrology' ? 'Нужна цифровая лаборатория?' : 'Хотите внедрить ИИ на предприятии?', href: ROUTES.digital, photo: 'digital_hero.webp', position: '65%' },
-  { label: 'Автоматизация', title: 'Задумались над автоматизацией производства?', href: ROUTES.automation, photo: 'automation-welding.webp', position: '24%', video: 'printing_xs_auto.mp4' },
+const isEtalon = current === 'etalon';
+const withBeams = isQualityControl || current === 'metrology' || isCertification || isEtalon;
+const automationCard = { label: 'Автоматизация', title: 'Задумались над автоматизацией производства?', href: ROUTES.automation, photo: 'automation-welding.webp', position: '24%', video: 'printing_xs_auto.mp4' };
+const digitalCard = { label: 'Цифровизация и AI', title: current === 'metrology' ? 'Нужна цифровая лаборатория?' : 'Хотите внедрить ИИ на предприятии?', href: ROUTES.digital, photo: 'digital_hero.webp', position: '65%' };
+const cards = isEtalon ? [
+  digitalCard,
+  automationCard,
+  standardCards[1],
+  { ...standardCards[4], label: 'Метрологическая служба', title: 'Нужна аттестация испытательного оборудования?' },
+  standardCards[2],
+] : withBeams ? [
+  digitalCard,
+  automationCard,
   standardCards[0],
   isCertification
     ? { label: 'Контроль качества', title: 'Нужно проверить качество продукции у поставщика?', href: ROUTES.qualityControl, photo: 'quality-control/inspection.webp', position: '81%', video: 'automation/services/audit.mp4' }
@@ -43,7 +52,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
     </a>)}
   </div>
   <div class="more"><span class="cap">Ещё направления</span>
-    {withBeams ? (
+    {withBeams && !isEtalon ? (
       <>
         {isQualityControl || isCertification ? (
           standardCards.slice(3).map(card => <a class="pill" href={card.href}>{card.label}</a>)
@@ -57,7 +66,9 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
       </>
     ) : (
       <>
-        <a class="pill" href={ROUTES.digital}>Цифровизация и AI</a>
+        {isEtalon
+          ? <a class="pill" href={ROUTES.printing}>{standardCards[0].label}</a>
+          : <a class="pill" href={ROUTES.digital}>Цифровизация и AI</a>}
         {isConsulting
           ? <a class="pill" href={ROUTES.automation}>Автоматизация</a>
           : <a class="pill" href={ROUTES.consulting}>Консалтинг</a>}

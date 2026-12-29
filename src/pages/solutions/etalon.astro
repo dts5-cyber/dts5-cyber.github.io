@@ -1,5 +1,36 @@
 ---
 import Page from '../../components/Page.astro';
+import Related from '../../automation/components/AutomationRelated.astro';
 import data from '../../generated/Etalon.json';
 ---
-<Page data={data} title="Эталон — датчики и оборудование" name="Etalon" />
+<Page data={data} title="Эталон — датчики и оборудование" name="Etalon">
+  <Related current="etalon" title="Другие направления" />
+</Page>
+
+<style is:global>
+  /* Переменные макета Automation, локальные для блока на странице «Эталона». */
+  #xsell.withBeams {
+    --bg: var(--background);
+    --fg: var(--text);
+    --card-2: #141415;
+    --font: 'Onest', system-ui, sans-serif;
+    --ease-out: cubic-bezier(.2,.7,0,1);
+    --header-h: 84px;
+    scroll-margin-top: var(--header-h);
+  }
+  #xsell.withBeams a { scroll-margin-block: calc(var(--header-h) + 12px) 16px; }
+  #xsell.withBeams .pill { font-weight: 400; }
+  /* При расширении соседней карточки оставляем место под длинное название службы и стрелку. */
+  @container (max-width: 180px) {
+    #xsell.withBeams .label { gap: 6px; font-size: min(13px, (100cqw - 38px) / 9); }
+    #xsell.withBeams .xb-sq { width: 32px; height: 32px; }
+  }
+  @media (max-width: 767px) {
+    #xsell.withBeams { --header-h: 64px; }
+  }
+</style>
+
+<script>
+  import { initDirectionEntrance } from '../../scripts/quality-directions';
+  initDirectionEntrance();
+</script>
