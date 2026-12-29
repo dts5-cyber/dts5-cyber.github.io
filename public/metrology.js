@@ -121,8 +121,10 @@ class Component extends PageLogic {
     typed.className = 'metro-typed';
     typed.setAttribute('aria-hidden', 'true');
     const ink = document.createTextNode('');
+    const accent = document.createElement('span');
+    accent.className = 'cu';
     const rest = document.createElement('i');
-    typed.append(ink, rest);
+    typed.append(ink, accent, rest);
     title.append(typed);
     let frame, enabled = false, lastIndex = -1, lastLength = -1;
     const draw = () => {
@@ -136,7 +138,9 @@ class Component extends PageLogic {
       const fraction = Math.max(0, Math.min(1, phase / .95, (5 - phase) / .32));
       const length = Math.ceil(label.length * fraction);
       if (index !== lastIndex || length !== lastLength) {
-        ink.data = label.slice(0, length);
+        const accentAt = label.indexOf('\n') + 1;
+        ink.data = label.slice(0, Math.min(length, accentAt));
+        accent.textContent = label.slice(accentAt, length);
         rest.textContent = label.slice(length);
         lastIndex = index;
         lastLength = length;
@@ -154,6 +158,7 @@ class Component extends PageLogic {
       if (this.motionPreference.matches) return;
       title.classList.add('is-typing');
       ink.data = '';
+      accent.textContent = '';
       rest.textContent = labels[0];
       lastIndex = -1;
       enabled = true;
