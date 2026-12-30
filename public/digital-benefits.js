@@ -27,8 +27,9 @@ const css = `
 .frSec[data-layout=orbit] .frCol{position:absolute}
 .frSec[data-layout=orbit] .frT{
   position:absolute;text-align:center;left:var(--cx);top:var(--cy);translate:-50% -50%;
-  font-size:calc(var(--radius) * .154);width:calc(var(--radius)*1.52);
+  width:calc(var(--radius)*1.52);
 }
+.frSec[data-layout=orbit]:not([data-arc]) .frT{font-size:calc(var(--radius) * .154)}
 .frSec[data-layout=orbit] .frT .cu{display:block;width:max-content;margin:4px auto 0}
 .frSec[data-layout=orbit] .frList{display:block;padding:0}
 .frSec[data-layout=orbit] .frMsg{
@@ -47,7 +48,6 @@ const css = `
  }
  .frSec[data-arc] .frT{
    top:calc(var(--nav-h) + clamp(22px,4vh,56px));left:0;width:100%;translate:none;
-   font-size:clamp(28px,min(3.2vw,5vh),64px);
  }
  .frSec[data-arc] .frT .cu{display:inline;margin:0}
  .frSec[data-arc][data-layout] .frList .frMsg{--indent:var(--reach)}
@@ -171,7 +171,8 @@ const css = `
 @media(max-width:767px){
   #abSceneSec[data-layout]{--nav-h:64px;--pad:16px}
   #abSceneSec[data-layout=orbit] .frPin{height:max(770px,100svh)!important}
-  .frSec[data-layout=orbit] .frT{top:96px;left:16px;translate:none;text-align:left;width:auto;font-size:clamp(28px,7.4vw,42px)}
+  .frSec[data-layout=orbit] .frT{top:96px;left:16px;translate:none;text-align:left;width:auto}
+  .frSec[data-layout=orbit]:not([data-arc]) .frT{font-size:clamp(28px,7.4vw,42px)}
   .frSec[data-arc] .frT{left:0;width:100%;text-align:center}
   .frSec[data-layout=orbit] .frT .cu{display:inline}
   .frSec[data-layout=orbit] .frMsg{--size:clamp(19px,5vw,25px);--indent:32px}

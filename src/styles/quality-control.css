@@ -235,7 +235,6 @@
   .qc .hero-copy .crumb { font-size:13px; color:var(--fg); }
   .qc .hero-copy .crumb a { color:var(--fg); }
   .qc .hero-copy h1 { font-size:min(8.7vw,34px); }
-  .qc .h2:not(:where(#faq *, #contact *)) { font-size:clamp(30px,8.45vw,34px); }
   .qc-clients ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .qc-clients li { height:clamp(100px,28vw,160px); }
   .qc .qc-block h3 { text-wrap:pretty; }

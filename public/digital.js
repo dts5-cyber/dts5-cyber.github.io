@@ -240,7 +240,8 @@ class Component extends PageLogic {
   // ===== «Ядро»: из сферы через центр экрана в дугу преимуществ =====
   fxInit() {
     var cv = document.getElementById('fxCv'); if (!cv) return;
-    var actions = document.querySelector('#hero .svC1 > div.up');
+    const heading = document.querySelector('#hero .svHeading');
+    const crumbs = heading?.querySelector('.crumb');
     const destination = document.getElementById('advantages');
     var gl = null;
     try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
@@ -511,11 +512,13 @@ class Component extends PageLogic {
       var cen = pass ? sm(.06,.54,pass) : sm(.08,.32,hp), fly = pass ? 0 : cl((hp - 0.28) / 0.62), flyE = fly * fly * (3 - 2 * fly);
       var ox = mob ? 0 : Math.min(1.3, asp * 0.69) * (1 - cen), oy = -0.13 * (1 - cen);
       var scale = mob ? Math.min(0.59, asp * 1.04) : Math.min(0.86, asp * 0.57);
-      if (mob && actions && cen < 1) {
-        // До начала пролёта ядро занимает свободное место под кнопками.
-        var room = Math.max(0, 1 - (actions.offsetTop + actions.offsetHeight) / H);
-        oy = -4.6 * TAN * (1 - room) * (1 - cen);
-        scale += (Math.min(scale, room * 1.05) - scale) * (1 - cen);
+      if (mob && heading && crumbs && cen < 1) {
+        // До пролёта центрируем ядро в просвете между крошками и заголовком.
+        const top = crumbs.offsetTop + crumbs.offsetHeight + 12;
+        const bottom = heading.offsetTop;
+        const room = Math.max(0, bottom - top) / H;
+        oy = 4.6 * TAN * (1 - (top + bottom) / H) * (1 - cen);
+        scale += (Math.min(scale, room) - scale) * (1 - cen);
       }
       scale *= pass ? 1 - .34 * cen : 1 + .15 * cen;
       var camZ = 4.6 - flyE * 13.5;

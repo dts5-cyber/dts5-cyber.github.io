@@ -34,7 +34,7 @@ const styles = `
 #imp.impFx[data-rollout]::after{
   height:18%;inset:0 0 auto;background:linear-gradient(#000,transparent);z-index:-1;
 }
-#imp[data-rollout] .rtH2{font-size:clamp(40px,4vw,74px);text-wrap:balance}
+#imp[data-rollout] .rtH2{text-wrap:balance}
 #imp[data-rollout] .rtH2 span,
 #imp[data-rollout] .roll-pin[aria-pressed=true] :is(.roll-index,.roll-label){
   background:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%);
@@ -131,7 +131,6 @@ const styles = `
 }
 @media(max-width:800px){
  #imp.impFx[data-rollout]{display:flex;flex-direction:column;padding:92px max(16px,4vw) 60px}
- #imp[data-rollout] .rtH2{font-size:clamp(36px,7vw,52px)}
  .roll-map{--model:min(23vw,104px);--rail:min(78vw,370px);width:100%;margin:18px 0 0;height:auto}
  .roll-ground,.roll-map::before{display:none}
  .roll-steps{position:relative}

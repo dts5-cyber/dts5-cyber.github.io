@@ -264,13 +264,13 @@ class Component extends PageLogic {
     var akA = (this.state.asks || '').split(',').map(Number);
     svv.asPanel = 'position: absolute; left: 0; top: 2.4vh; bottom: 3vh; width: calc(' + r(50 + 50 * (1 - ae)) + '% - ' + r(8 * ae) + 'px); border-radius: ' + r(6 + 10 * ae) + 'px; overflow: hidden; background: #141415; pointer-events: auto;';
     svv.asPhoto = 'transform: scale(' + r(1.08 - 0.08 * ae) + '); transform-origin: 50% 50%;';
-    svv.asH = 'margin: 0; font-size: ' + r(6.6 - 3.1 * ae) + 'vw; line-height: .96; font-weight: 500; letter-spacing: -.045em; max-width: ' + r(17 + 1 * ae) + 'ch;';
+    svv.asH = 'margin: 0; font-size: calc(' + r(6.6 * (1 - ae)) + 'vw + var(--section-title-size) * ' + r(ae) + '); line-height: .96; font-weight: 500; letter-spacing: -.045em; max-width: ' + r(17 + 1 * ae) + 'ch;';
     svv.asLead = 'margin: 0; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.5; color: rgba(244,243,239,.78); max-width: 44ch; opacity: ' + r(clamp((ae - 0.6) / 0.4)) + '; transform: translateY(' + r((1 - clamp((ae - 0.6) / 0.4)) * 16) + 'px);';
     for (var ak = 0; ak < 3; ak++) { var kq = ease(clamp((asp - 0.36 - ak * 0.16) / 0.16)); svv['asK' + ak] = 'opacity: ' + r(kq) + '; transform: translateY(' + r((1 - kq) * 40) + 'px);'; }
     if (M) {
       svv.asPanel = 'position: relative; height: 64svh; min-height: 420px; border-radius: 14px; overflow: hidden; background: #141415;';
       svv.asPhoto = '';
-      svv.asH = 'margin: 0; font-size: 32px; line-height: 1; font-weight: 500; letter-spacing: -.04em;';
+      svv.asH = 'margin: 0; font-size: var(--section-title-size); line-height: 1; font-weight: 500; letter-spacing: -.04em;';
       for (var am = 0; am < 3; am++) svv['asK' + am] = '';
     }
     svv.abScene = (this.props.about || '') === 'Сцена: фото → карточки';

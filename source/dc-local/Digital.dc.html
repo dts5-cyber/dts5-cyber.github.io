@@ -214,7 +214,9 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 .svScL{background:linear-gradient(180deg,rgba(8,8,10,.15) 0%,rgba(8,8,10,0) 30%,rgba(8,8,10,.6) 55%,rgba(8,8,10,.95) 100%)}
 .svCh{left:16px;right:16px;width:auto;top:auto;bottom:6vh;--hero-copy-gap:14px;gap:var(--hero-copy-gap)}
 .svH{margin-top:-64px}
-.svC1{--crumb-limit:74px;--crumb-gap:14px;top:0;bottom:0;width:auto}
+.svC1{--crumb-limit:74px;--crumb-gap:14px;top:0;bottom:0;width:auto;
+  padding-bottom:clamp(16px,calc(50svh - 182px),88px);
+  justify-content:flex-end;justify-content:safe flex-end}
 .svC1 .lead{font-size:16px}
 .svH2,.svC1 h1{font-size:34px!important}
 .svRail,.svMeta{display:none}
@@ -251,7 +253,7 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 #imp{padding:24vh 4vw 22vh}
 .rtHead{display:flex;justify-content:space-between;align-items:flex-end;gap:4vw;margin:3vh 0 0}
 .rtHead>div{display:flex;flex-direction:column;gap:2.2vh}
-.rtH2{margin:0;font-size:clamp(40px,4.3vw,72px);line-height:.98;font-weight:500;letter-spacing:-.045em}
+.rtH2{margin:0;line-height:.98;font-weight:500;letter-spacing:-.045em}
 .rtBtn{flex:none;display:inline-flex;align-items:center;gap:16px;height:56px;padding:0 6px 0 26px;border:1px solid rgba(244,243,239,.26);border-radius:999px;background:rgba(244,243,239,.035);color:#F4F3EF;font-size:16px;font-weight:500;white-space:nowrap;transition:border-color .3s,box-shadow .3s,background .3s}
 .rtBtn i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFD190,#F19E65);color:#0B0B0C;box-shadow:0 0 16px rgba(241,158,101,.35)}
 .rtBtn i svg{transition:transform .45s cubic-bezier(.2,.7,0,1)}
@@ -542,8 +544,9 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .fxPin .svScL{z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 30%,rgba(0,0,0,0) 52%)}
 .fxPin .svScB{z-index:1}
 @media (max-width: 767px){
-  .fxGlow{background:radial-gradient(ellipse 40% 38% at 50% 84%,rgba(241,158,101,.05) 0%,rgba(241,158,101,0) 75%)}
-  .fxPin .svScL{background:linear-gradient(180deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.72) 55%,transparent 77%)}
+  .svPin.fxPin{height:100svh}
+  .fxGlow{background:radial-gradient(ellipse 40% 38% at 50% 36%,rgba(241,158,101,.05) 0%,rgba(241,158,101,0) 75%)}
+  .fxPin .svScL{background:linear-gradient(180deg,rgba(0,0,0,.65),transparent 22%,transparent 52%,rgba(0,0,0,.8) 75%)}
   .fxPin .svScB{height:12%}
 }
 @media (prefers-reduced-motion: reduce){
@@ -569,13 +572,14 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 /* Цифровые продукты */
 .hxSec{position:relative;height:376vh}
 #products-to-rollout{position:absolute;bottom:100vh;left:0}
-.hxPin{position:sticky;top:0;height:100svh;overflow:hidden;background:#000;cursor:grab;touch-action:pan-y;user-select:none}
+.hxPin{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;overflow:hidden;background:#000;cursor:grab;touch-action:pan-y;user-select:none}
 .hxPin.drag{cursor:grabbing}
 .hxCv{position:absolute;inset:0;width:100%;height:100%;opacity:.09;pointer-events:none}
-.hxTop{position:absolute;left:5vw;top:max(96px,11.75svh);z-index:2}
-.hxTop .h2{margin:0;font-size:clamp(28px,3vw,52px)!important;line-height:1.08}
+/* Высота шапки учитывает переносы заголовка над каруселью. */
+.hxTop{position:relative;flex:none;min-height:max(158px,19svh);padding:max(96px,11.75svh) 5vw 14px;z-index:2}
+.hxTop .h2{line-height:1.08;text-wrap:balance}
 .hxTop .aida{display:none}
-.hxStage{position:absolute;inset:max(158px,19svh) 5vw max(90px,13svh);overflow:hidden}
+.hxStage{position:relative;min-height:0;flex:1;margin:0 5vw max(90px,13svh);overflow:hidden}
 .hxCard{position:absolute;inset:0 auto 0 0;width:33.333333%;padding:0 7px;box-sizing:border-box}
 .hxGlass{height:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:#0d0d0e;border:1px solid #252526;border-radius:9px;padding:8px;}
 .hxScreen{position:relative;min-height:88px;flex:1;background:#070708;border-radius:5px;overflow:hidden}
@@ -606,34 +610,27 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 @media(max-width:719px){
   .hxSec{height:560vh}
   .hxCard{width:100%;padding:0 2px}
-  .hxTop{top:78px}
-  .hxTop .h2{font-size:clamp(20px,5.55vw,32px)!important}
-  .hxStage{inset:124px 4vw 86px}
   .hxBody p{min-height:0}
 }
 @media(max-height:760px){
-  .hxStage{top:144px;bottom:78px}
-  .hxTop{top:96px}
-  .hxTop .h2{font-size:min(5.55vw,32px)!important}
+  .hxStage{margin-bottom:78px}
+  .hxTop{padding-top:96px;min-height:144px}
   .hxBody{gap:6px;padding-top:10px}
   .hxBody p{font-size:14px;line-height:1.35;min-height:0}
 }
 @media(max-width:1199px){
-  .hxStage{bottom:72px}
+  .hxStage{margin-bottom:72px}
 }
 @media(max-width:719px){
-  .hxTop{top:78px}
-  .hxStage{top:128px;bottom:68px}
-}
-@media(max-width:610px){
-  .hxStage{top:calc(94px + clamp(44px,12vw,70px))}
+  .hxTop{padding-top:78px;min-height:128px}
+  .hxStage{margin:0 4vw 68px}
 }
 @media(prefers-reduced-motion:reduce),(max-height:590px){
   .hxSec{height:auto;margin-top:0!important}
-  .hxPin{position:relative;height:auto;padding:100px 4vw 8vh;visibility:visible!important;cursor:auto;touch-action:auto}
+  .hxPin{position:relative;display:block;height:auto;padding:100px 4vw 8vh;visibility:visible!important;cursor:auto;touch-action:auto}
   .hxCv,.hxCount{display:none}
-  .hxTop{position:static;margin-bottom:32px}
-  .hxStage{position:static;display:grid;grid-template-rows:none;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+  .hxTop{position:static;min-height:0;padding:0;margin-bottom:32px}
+  .hxStage{position:static;margin:0;display:grid;grid-template-rows:none;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
   .hxCard{position:static;grid-column:auto;grid-row:span 2;width:auto;transform:none!important;visibility:visible!important}
   .hxScreen{min-height:210px}
   .hxGlass.ready{animation:none}
@@ -645,7 +642,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 /* Один WebGL-холст проходит из первого экрана в преимущества. */
 .frPin>.fxCv{position:fixed;pointer-events:none;visibility:visible}
 .frCol{position:absolute;inset:84px 0 0;padding:0 4vw;display:flex;flex-direction:column;justify-content:center;gap:5vh}
-.frT{z-index:1;margin:0;font-size:clamp(28px,min(3.2vw,5vh),64px);line-height:1.06;font-weight:500;letter-spacing:-.04em}
+.frT{z-index:1;margin:0;line-height:1.06;font-weight:500;letter-spacing:-.04em}
 .frList{list-style:none;margin:0;padding:0 0 var(--drop,0px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .frMsg{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1.6vh;min-height:clamp(280px,38vh,380px);box-sizing:border-box;padding:clamp(24px,2.2vw,34px);border-radius:20px;border:1px solid #ffffff20;background:linear-gradient(125deg,#1b1b1c,#101011);overflow:hidden}
 .frMsg:nth-child(even){top:var(--drop,0px)}
@@ -672,7 +669,6 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
   .frList{grid-template-columns:repeat(2,minmax(0,1fr))}
   .frMsg svg{width:40px}
   .frH{font-size:22px}
-  .frT{font-size:clamp(25px,7.1vw,38px)}
 }
 @media(max-width:767px){
   .frCol{padding-inline:16px}
@@ -931,7 +927,7 @@ background:radial-gradient(ellipse 64% 130% at 86% 115%,#ed782e52,transparent),l
 <!-- Почему выбирают ТехИкс Диджитал -->
 <section class="abSeam" style="padding: 0 4vw 0;">
 <div id="abSceneSec" class="frSec"><span id="advantages" aria-hidden="true"></span><div class="frPin" style="{{frPin}}"><div class="frCol">
-  <h2 class="frT">Почему выбирают <span class="cu" style="white-space:nowrap">ТехИкс Диджитал</span></h2>
+  <h2 class="frT h2">Почему выбирают <span class="cu" style="white-space:nowrap">ТехИкс Диджитал</span></h2>
   <ul class="frList">
     <li class="frMsg">
       <svg aria-hidden="true" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 18 28 5l24 13-24 13z M4 27l24 13 24-13 M4 36l24 13 24-13"/><path opacity=".5" d="M4 18v18m48-18v18M28 31v18M16 12l24 13m0-13L16 25"/></svg>
@@ -963,7 +959,7 @@ background:radial-gradient(ellipse 64% 130% at 86% 115%,#ed782e52,transparent),l
 
 
 <!-- D · DESIRE: как внедряем -->
-<section id="imp" class="impFx {{rtCls}}"><div class="impBg" aria-hidden="true"><canvas id="impCv"></canvas></div><div class="vWrap"><div class="vHead"><h2 class="rtH2">Как <span>внедряем</span> цифровые продукты</h2></div><ol class="vList" id="rmWrap"><span class="vLine" aria-hidden="true"><i style="{{rmFill}}"></i></span><li class="vS {{rmL0}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><span class="vNo">01</span><div class="vT"><h3>Диагностика</h3><p>Разбираем задачу, источники данных и процессы, которые нужно перевести в цифру.</p></div></li><li class="vS {{rmL1}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="vNo">02</span><div class="vT"><h3>Настройка решения</h3><p>Настраиваем формы, справочники, маршруты согласования и дашборды под вашу структуру.</p></div></li><li class="vS {{rmL2}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 5l9 4-9 4-9-4z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/></svg></span><span class="vNo">03</span><div class="vT"><h3>Обучение аналитиков</h3><p>Обучаем бизнес-аналитика заказчика: дальше он сам меняет формы и правила без программистов.</p></div></li><li class="vS {{rmL3}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="vNo">04</span><div class="vT"><h3>Пилот</h3><p>Запускаем на 1–2 подразделениях и проверяем результат на реальных данных.</p></div></li><li class="vS {{rmL4}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="vNo">05</span><div class="vT"><h3>Масштабирование и поддержка</h3><p>Распространяем решение на всю компанию, сопровождаем и обновляем платформу.</p></div></li></ol></div></section>
+<section id="imp" class="impFx {{rtCls}}"><div class="impBg" aria-hidden="true"><canvas id="impCv"></canvas></div><div class="vWrap"><div class="vHead"><h2 class="rtH2 h2">Как <span>внедряем</span> цифровые продукты</h2></div><ol class="vList" id="rmWrap"><span class="vLine" aria-hidden="true"><i style="{{rmFill}}"></i></span><li class="vS {{rmL0}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><span class="vNo">01</span><div class="vT"><h3>Диагностика</h3><p>Разбираем задачу, источники данных и процессы, которые нужно перевести в цифру.</p></div></li><li class="vS {{rmL1}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="vNo">02</span><div class="vT"><h3>Настройка решения</h3><p>Настраиваем формы, справочники, маршруты согласования и дашборды под вашу структуру.</p></div></li><li class="vS {{rmL2}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 5l9 4-9 4-9-4z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/></svg></span><span class="vNo">03</span><div class="vT"><h3>Обучение аналитиков</h3><p>Обучаем бизнес-аналитика заказчика: дальше он сам меняет формы и правила без программистов.</p></div></li><li class="vS {{rmL3}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="vNo">04</span><div class="vT"><h3>Пилот</h3><p>Запускаем на 1–2 подразделениях и проверяем результат на реальных данных.</p></div></li><li class="vS {{rmL4}}"><span class="vDot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="vNo">05</span><div class="vT"><h3>Масштабирование и поддержка</h3><p>Распространяем решение на всю компанию, сопровождаем и обновляем платформу.</p></div></li></ol></div></section>
 
 <!-- О КОМПАНИИ -->
 <section id="company" class="coSec" style="padding-top: 16vh;"><div class="coCard"><div class="coTop"><div class="coL"><img class="coLogo" src="../../assets/TexX-white-bottom.svg" alt="ТехИкс Диджитал" width="606" height="222"><h2 class="coH">ТехИкс Диджитал</h2></div><p class="coP">АО «РТ-Техприемка» предлагает промышленным предприятиям экосистему цифровых решений. Все продукты базируются на отечественных технологиях. Цифровые продукты развивает дочерняя компания «ТехИкс Диджитал» — резидент Инновационного научно-технологического центра «Сириус».</p></div><div class="coStats"><div class="coS"><b>15+</b><em class="coLb">производственных холдингов используют решения</em></div><div class="coS"><b>5+</b><em class="coLb">лет опыта реализации сложных ИТ-систем</em></div><div class="coS"><b>7</b><em class="coLb">цифровых продуктов в линейке</em></div></div></div></section>
@@ -1301,7 +1297,8 @@ class Component extends DCLogic {
   // ===== «Ядро»: из сферы через центр экрана в дугу преимуществ =====
   fxInit() {
     var cv = document.getElementById('fxCv'); if (!cv) return;
-    var actions = document.querySelector('#hero .svC1 > div.up');
+    const heading = document.querySelector('#hero .svHeading');
+    const crumbs = heading?.querySelector('.crumb');
     const destination = document.getElementById('advantages');
     var gl = null;
     try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
@@ -1572,11 +1569,13 @@ class Component extends DCLogic {
       var cen = pass ? sm(.06,.54,pass) : sm(.08,.32,hp), fly = pass ? 0 : cl((hp - 0.28) / 0.62), flyE = fly * fly * (3 - 2 * fly);
       var ox = mob ? 0 : Math.min(1.3, asp * 0.69) * (1 - cen), oy = -0.13 * (1 - cen);
       var scale = mob ? Math.min(0.59, asp * 1.04) : Math.min(0.86, asp * 0.57);
-      if (mob && actions && cen < 1) {
-        // До начала пролёта ядро занимает свободное место под кнопками.
-        var room = Math.max(0, 1 - (actions.offsetTop + actions.offsetHeight) / H);
-        oy = -4.6 * TAN * (1 - room) * (1 - cen);
-        scale += (Math.min(scale, room * 1.05) - scale) * (1 - cen);
+      if (mob && heading && crumbs && cen < 1) {
+        // До пролёта центрируем ядро в просвете между крошками и заголовком.
+        const top = crumbs.offsetTop + crumbs.offsetHeight + 12;
+        const bottom = heading.offsetTop;
+        const room = Math.max(0, bottom - top) / H;
+        oy = 4.6 * TAN * (1 - (top + bottom) / H) * (1 - cen);
+        scale += (Math.min(scale, room) - scale) * (1 - cen);
       }
       scale *= pass ? 1 - .34 * cen : 1 + .15 * cen;
       var camZ = 4.6 - flyE * 13.5;
