@@ -44,21 +44,29 @@ const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
         && new URLSearchParams(location.search).get('intro');
       const variant = ['A','B'].includes(preview) ? preview : null;
       const key = 'rttec.history.seen';
-      try {
-        if (!variant && sessionStorage.getItem(key)) return;
-        if (!variant) sessionStorage.setItem(key, '1');
-      } catch { return; }
       if (location.hash || motion.matches || document.hidden || net?.saveData ||
           (!variant && (/2g|3g/.test(net?.effectiveType) || net?.downlink < 1.5))) return;
 
+      try {
+        if (!variant && sessionStorage.getItem(key)) return;
+      } catch { return; }
+
       const events = new AbortController();
       const options = { signal: events.signal };
+      let timer;
       function end() {
         delete root.dataset.intro;
         events.abort();
         clearTimeout(timer);
       }
-      const timer = setTimeout(end, 2480);
+      // Count only actual playback. Loading styles must not consume the film's time.
+      document.addEventListener('animationstart', e => {
+        if (e.animationName !== 'settle-film') return;
+        timer = setTimeout(end, 2480);
+        if (!variant) {
+          try { sessionStorage.setItem(key, '1'); } catch { end(); }
+        }
+      }, options);
       addEventListener('keydown', e => {
         if (['Escape','Tab','PageDown','ArrowDown',' ','End'].includes(e.key)) end();
       }, options);
