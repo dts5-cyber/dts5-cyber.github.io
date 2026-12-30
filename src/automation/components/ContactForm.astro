@@ -13,7 +13,7 @@ interface Props {
   policyUrl?: string;
 }
 const {
-  title = 'Подберём решение под вашу задачу',
+  title,
   phone = '+7 495 927-07-55',
   email = 'info@rt-techpriemka.ru',
   text = 'Оставьте контакты — эксперт свяжется с вами, уточнит задачу и предложит решение.',
@@ -33,7 +33,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 <div style="display: flex; flex-direction: column; gap: 5vh; position: sticky; top: 120px;">
 {eyebrow === 'home' && <span class="cap" style="letter-spacing: .12em; text-transform: uppercase;">Заявка</span>}
 <slot name="heading">
-  <h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">{title}</h2>
+  <h2 class="h2">{title ?? <>Подберём решение <span class="cu">под вашу задачу</span></>}</h2>
 </slot>
 <p style="margin: 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; color: rgba(244,243,239,.7); max-width: 38ch;">{text}</p>
 <div style="display: flex; gap: 48px; flex-wrap: wrap;">

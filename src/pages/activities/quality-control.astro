@@ -48,7 +48,7 @@ const mail = 'mailto:' + contacts.email;
       </div>
 
       <section class="qc-block automation-tasks" id="quality-tasks" aria-labelledby="tasks-title">
-        <h2 class="h2" id="tasks-title">Какие задачи решаем</h2>
+        <h2 class="h2" id="tasks-title">Какие <span class="cu">задачи решаем</span></h2>
         <div class="task-grid">
           {tasks.map(([title, text], i) => <article class="task-card" style={`--order:${i}`}>
             <svg class="task-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none"
@@ -105,7 +105,7 @@ const mail = 'mailto:' + contacts.email;
       />
 
       <section id="clients" class="qc-block qc-clients" aria-labelledby="clients-title">
-        <h2 class="h2" id="clients-title">Нам доверяют</h2>
+        <h2 class="h2" id="clients-title">Нам <span class="cu">доверяют</span></h2>
         <ul>
           {clients.map(({ name, logo }, index) => (
             <li title={name}>

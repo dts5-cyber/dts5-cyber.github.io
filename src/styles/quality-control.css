@@ -200,12 +200,8 @@
   display:flex; flex-direction:column; gap:5vh; position:sticky; top:120px;
 }
 .automation.qc #contact { padding:16vh 4vw !important; }
-.qc-contact-copy #contact-title {
-  margin:0; font-size:clamp(40px,4.2vw,76px); font-weight:500; line-height:1; letter-spacing:-.04em;
-}
 .qc-contact-copy .cu {
   display:inline-block; max-width:100%;
-  background-image:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%);
 }
 @media (forced-colors:active) {
   .qc-contact-copy .cu { color:CanvasText; -webkit-text-fill-color:currentColor; }
@@ -219,7 +215,6 @@
 @media (max-width:767px) {
   .automation.qc #contact { padding:64px 16px !important; }
   .qc-contact-copy { gap:24px; }
-  .qc-contact-copy #contact-title { font-size:34px; }
 }
 @media (max-width:1199px) {
   .qc .task-icon { margin-bottom:0; }
@@ -240,7 +235,7 @@
   .qc .hero-copy .crumb { font-size:13px; color:var(--fg); }
   .qc .hero-copy .crumb a { color:var(--fg); }
   .qc .hero-copy h1 { font-size:min(8.7vw,34px); }
-  .qc .h2 { font-size:clamp(30px,8.45vw,34px); }
+  .qc .h2:not(:where(#faq *, #contact *)) { font-size:clamp(30px,8.45vw,34px); }
   .qc-clients ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .qc-clients li { height:clamp(100px,28vw,160px); }
   .qc .qc-block h3 { text-wrap:pretty; }
