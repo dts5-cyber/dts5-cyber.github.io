@@ -533,18 +533,38 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 .prCvC{pointer-events:none;filter:brightness(.9) saturate(1.15);transition:clip-path .55s cubic-bezier(.2,.7,0,1),opacity .45s ease}
 @media (prefers-reduced-motion: reduce){.prCvC{display:none}}
 @media (hover: none){.prCvC{display:none}}
-.prTxt{position:absolute;left:4vw;top:84px;bottom:7vh;width:46vw;display:flex;flex-direction:column;justify-content:center;gap:2.2vh;z-index:2}
+.prTxt{position:absolute;left:4vw;top:84px;bottom:7vh;width:46vw;display:flex;flex-direction:column;justify-content:center;--hero-copy-gap:2.2vh;gap:var(--hero-copy-gap);z-index:2}
+.prTxt .crumb{position:absolute;top:16px;left:0}
+@media(min-width:768px){
+ .prTxt{justify-content:safe center;padding-block:32px}
+ .prTxt::before{content:"";flex:none;height:18px}
+}
 .prTxt h1{margin:0;font-size:min(clamp(40px,4.3vw,72px),7vh);line-height:.98;font-weight:500;letter-spacing:-.045em}
 .prTags{display:flex;gap:10px;flex-wrap:wrap;margin-top:1vh}
 .prTag{height:32px;padding:0 12px;border:1px solid rgba(244,243,239,.4);border-radius:4px;display:inline-flex;align-items:center;font-size:14px;color:rgba(244,243,239,.78);background:rgba(12,12,13,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (max-width: 767px){
  .prH{height:260vh}
- .prTxt{left:16px;right:16px;width:auto;top:auto;bottom:6vh;gap:14px}
+ .prTxt{left:16px;right:16px;width:auto;top:64px;bottom:88px;--hero-copy-gap:14px;gap:var(--hero-copy-gap);justify-content:safe flex-end;padding-top:42px}
+ .prTxt .crumb{top:20px;color:#f4f3ef;text-shadow:0 1px 4px #08080ac9}
  .prTxt h1{font-size:34px}
  .prTxt .lead{font-size:15px}
+ .prTxt .hero-actions .ctaA{letter-spacing:-.02em}
  .prTxt .aida,.prTags{display:none}
  }
 @media (prefers-reduced-motion: reduce){.prH{height:auto}.prPin{position:relative;height:100vh}}
+
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+ .prTxt{top:84px}
+ .prTxt .crumb{top:16px}
+}
+
+/* В низком окне оставляем место для навигации над текстом. */
+@media (orientation:landscape) and (max-height:540px){
+ .prTxt{width:min(92vw,620px);--hero-copy-gap:8px;gap:var(--hero-copy-gap);padding-block:42px 0;bottom:0;justify-content:flex-start}
+ .prTxt::before{display:none}
+ .prTxt .lead{max-width:100%!important}
+ .prPin .svHint{left:auto;right:4vw;transform:none}
+}
 
 /* Какие задачи решаем: три листа — проблема на лицевой стороне, решение на обороте */
 /* блок задач заезжает на закреплённый снимок первого экрана, который к этому моменту стал чёрно-белым */
@@ -701,7 +721,7 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 </header>
 
 <!-- A · ATTENTION: первый экран — оттиск собирается из четырёх красок -->
-<section id="hero" class="prH" aria-label="Полиграфия: первый экран"><div class="prPin"><canvas id="prCv" class="prCv" aria-hidden="true" style="{{prCvS}}"></canvas><canvas id="prCvC" class="prCv prCvC" aria-hidden="true" style="{{prCvCS}}"></canvas><video id="prVid" class="prVid" src="../../assets/printing_hero.mp4" muted="muted" loop="loop" playsinline="playsinline" preload="auto" aria-hidden="true" tabindex="-1"></video><div class="svScL" aria-hidden="true"></div><div class="svScB" aria-hidden="true"></div><div class="prFade" aria-hidden="true" style="{{prFadeS}}"></div><div class="prTxt" style="{{prTxtS}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Полиграфия</nav><p class="prOrg up" style="animation-delay: .2s">АО «Щербинская типография»</p><h1 aria-label="Полиграфическое производство полного цикла"><span class="wd bw"><span style="animation-delay: 0.30s">Полиграфическое</span></span> <span class="wd bw"><span style="animation-delay: 0.36s">производство</span></span> <span class="wd bw"><span style="animation-delay: 0.42s">полного</span></span> <span class="wd bw"><span style="animation-delay: 0.48s">цикла</span></span></h1><p class="lead up" style="max-width: 46ch; animation-delay: 1.05s">Печать, пошив, упаковка и брендирование — на одной площадке в Москве. Выполняем заказы для бизнеса и госзаказчиков под ключ: от макета до доставки.</p><div class="up" style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 1vh; animation-delay: 1.2s;"><a href="#contact" class="btnF">Обсудить проект<span aria-hidden="true">→</span></a> <a href="https://t10.ru/" class="ctaA" target="_blank" rel="noopener">Сайт типографии<span aria-hidden="true">↗</span></a></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
+<section id="hero" class="prH" aria-label="Полиграфия: первый экран"><div class="prPin"><canvas id="prCv" class="prCv" aria-hidden="true" style="{{prCvS}}"></canvas><canvas id="prCvC" class="prCv prCvC" aria-hidden="true" style="{{prCvCS}}"></canvas><video id="prVid" class="prVid" src="../../assets/printing_hero.mp4" muted="muted" loop="loop" playsinline="playsinline" preload="auto" aria-hidden="true" tabindex="-1"></video><div class="svScL" aria-hidden="true"></div><div class="svScB" aria-hidden="true"></div><div class="prFade" aria-hidden="true" style="{{prFadeS}}"></div><div class="prTxt" style="{{prTxtS}}"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / Полиграфия</nav><p class="prOrg up" style="animation-delay: .2s">АО «Щербинская типография»</p><h1 aria-label="Полиграфическое производство полного цикла"><span class="wd bw"><span style="animation-delay: 0.30s">Полиграфическое</span></span> <span class="wd bw"><span style="animation-delay: 0.36s">производство</span></span> <span class="wd bw"><span style="animation-delay: 0.42s">полного</span></span> <span class="wd bw"><span style="animation-delay: 0.48s">цикла</span></span></h1><p class="lead up" style="max-width: 46ch; animation-delay: 1.05s">Печать, пошив, упаковка и брендирование — на одной площадке в Москве. Выполняем заказы для бизнеса и госзаказчиков под ключ: от макета до доставки.</p><div class="up hero-actions" style="animation-delay: 1.2s;"><a href="#contact" class="btnF">Обсудить проект<span aria-hidden="true">→</span></a> <a href="https://t10.ru/" class="ctaA" target="_blank" rel="noopener">Сайт типографии<span aria-hidden="true">↗</span></a></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
 
 <!-- I · INTEREST: почему выбирают нас (на ч/б видео первого экрана) -->
 <section id="tasks" class="{{rvTk}}"><div class="flHead"><div style="display: flex; flex-direction: column; gap: 3vh;"><span class="aida rvI"><b>I</b>Interest · почему мы</span><h2 class="h2 rw"><span style="--i: 0;">Почему</span> <span style="--i: 1;">выбирают</span> <span style="--i: 2;"><span class="cu">нас</span></span></h2></div></div><div class="gGrid rvG rvCards"><article class="gC" onMouseEnter="{{gHov0}}" onMouseLeave="{{gOut0}}"><span class="flNo" aria-hidden="true">01</span><div class="gC__t"><h3>Полный цикл без субподрядчиков</h3><p>От дизайн-макета до отгрузки. Один ответственный за все этапы.</p></div></article><article class="gC" onMouseEnter="{{gHov1}}" onMouseLeave="{{gOut1}}"><span class="flNo" aria-hidden="true">02</span><div class="gC__t"><h3>Опыт сложных корпоративных заказов</h3><p>Более 80 лет работы и опыт взаимодействия с крупными издательствами.</p></div></article><article class="gC" onMouseEnter="{{gHov2}}" onMouseLeave="{{gOut2}}"><span class="flNo" aria-hidden="true">03</span><div class="gC__t"><h3>Технологическая база</h3><p>Собственное оборудование и автоматизация отдельных операций.</p></div></article><article class="gC" onMouseEnter="{{gHov3}}" onMouseLeave="{{gOut3}}"><span class="flNo" aria-hidden="true">04</span><div class="gC__t"><h3>Комплексный подход к бренду</h3><p>Полиграфия, сувениры и мерч могут быть выполнены в единой визуальной концепции.</p></div></article></div></section>

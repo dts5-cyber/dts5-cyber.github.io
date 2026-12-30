@@ -304,11 +304,10 @@
 }
 @media (max-height: 540px) {
   .consulting .automation-intro { height: auto; }
-  .consulting .auto-hero { height: auto; padding-block: 36px; position: relative; top: auto; }
+  .consulting .auto-hero { height: auto; position: relative; top: auto; }
   .consulting #tasks { margin-top: 0; }
 }
 @media (max-width: 370px) {
-  .consulting .hero-actions a { padding: 0 8px; font-size: 12px; }
   .consulting footer a { overflow-wrap: anywhere; }
 }
 

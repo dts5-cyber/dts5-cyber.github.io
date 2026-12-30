@@ -434,7 +434,7 @@ class Component extends PageLogic {
     var scW = r(Math.max(0, X(T) - X(-196)));
     var scMk = 'transform: translateX(' + r(X(T)) + 'px);';
     var vWrap = 'position: absolute; inset: 0;';
-    var heroTxt = 'display: flex; flex-direction: column; gap: 2.2vh; z-index: 2;';
+    var heroTxt = 'display: flex; flex-direction: column; gap: var(--hero-copy-gap); z-index: 2;';
     svv.mGrad = 'position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,.25) 45%, rgba(0,0,0,.86) 78%, #000 100%);';
     var rdStyle = 'position: absolute; left: ' + (M ? '16px; top: 20px;' : '4vw; top: 4vh;') + ' display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none;';
     var scStyle = 'position: absolute; left: ' + (M ? '16px; right: 16px; bottom: 22px;' : '4vw; right: 4vw; bottom: 3vh;') + ' z-index: 2;';

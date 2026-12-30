@@ -27,7 +27,8 @@
 }
 .qc .hero-copy .lead { animation-delay: .12s; }
 .qc .hero-actions { animation-delay: .22s; }
-.qc .crumb a { display:inline-flex; min-height:44px; align-items:center; }
+.qc .hero-copy::before { height:44px; }
+.qc .crumb a { display:inline-flex; min-height:44px; align-items:center; margin-block:-13px; }
 .qc .hero-copy { max-width:100%; }
 .qc .qc-block { padding: var(--section-space) var(--gutter); }
 .qc .qc-block + .qc-block, .qc #contact { border-top:1px solid var(--line); }
@@ -229,16 +230,15 @@
 }
 @media (max-width:767px) {
   .qc { --header-h:64px; --gutter:5vw; }
-  .qc .auto-hero { align-items:end; min-height:calc(100svh - var(--header-h)); padding:36px var(--gutter) 44px; }
+  .qc .auto-hero { align-items:end; min-height:calc(100svh - var(--header-h)); padding:36px var(--gutter) 88px; }
   .qc .auto-hero video, .qc-color canvas { object-position:85% center; }
   .qc #quality-tasks { padding:96px var(--gutter) 64px; justify-content:flex-start; }
   .qc .auto-hero::after { background:linear-gradient(0deg,#08080afa,rgba(8,8,10,.84) 37%,rgba(8,8,10,.12) 78%); }
-  .qc .hero-copy { gap:18px; width:100%; }
+  .qc .hero-copy { --hero-copy-gap:18px; width:100%; }
   .qc .hero-copy .lead { max-width:44ch; text-wrap:pretty; }
-  .qc .hero-copy .crumb { font-size:13px; color:var(--fg); margin-bottom:-8px; }
+  .qc .hero-copy::before { height:36px; }
+  .qc .hero-copy .crumb { font-size:13px; color:var(--fg); }
   .qc .hero-copy .crumb a { color:var(--fg); }
-  .qc .hero-actions { width:100%; }
-  .qc .hero-actions a { justify-content:center; flex:auto; }
   .qc .hero-copy h1 { font-size:min(8.7vw,34px); }
   .qc .h2 { font-size:clamp(30px,8.45vw,34px); }
   .qc-clients ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -256,7 +256,6 @@
   .qc .task-icon { position:absolute; top:19px; right:18px; width:32px; }
 }
 @media (max-width:370px) {
-  .qc .hero-actions a { width:100%; }
   .qc .task-card h3 { padding-right:38px; overflow-wrap:anywhere; }
   .qc footer a { font-size:20px !important; }
 }
@@ -266,9 +265,6 @@
   .qc .auto-hero { position:relative; height:auto; top:auto; }
   .qc #quality-tasks { margin-top:0; min-height:0; }
   .qc-color { display:none; }
-}
-@media (max-height:540px) {
-  .qc .auto-hero { padding-block:36px; }
 }
 @media (max-width:767px) and (max-height:700px) {
   .qc .auto-hero::after { background:linear-gradient(0deg,#08080afa,rgba(8,8,10,.76) 60%,rgba(8,8,10,.2)); }

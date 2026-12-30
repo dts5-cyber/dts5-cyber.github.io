@@ -20,10 +20,25 @@
   background: linear-gradient(90deg, rgba(8,8,10,.95), rgba(8,8,10,.78) 35%, rgba(8,8,10,.08) 78%),
               linear-gradient(0deg, rgba(8,8,10,.9), transparent 25%);
 }
-.hero-copy { display: grid; justify-items: start; gap: clamp(18px, 2.8vh, 32px); }
+.hero-copy { display: grid; justify-items: start; --hero-copy-gap: clamp(18px, 2.8vh, 32px); gap: var(--hero-copy-gap); }
+/* Крошки привязаны к первому экрану. Сохраняем высоту строки в центрированной сетке. */
+.hero-copy::before { content: ""; height: 18px; }
+.hero-copy .crumb { position: absolute; top: 16px; left: var(--gutter); }
 .hero-copy .crumb, .hero-copy .crumb a { color: var(--fg-soft); }
+@media (max-width: 767px) {
+  .hero-copy .crumb, .hero-copy .crumb a { color: var(--fg); text-shadow: 0 1px 4px #08080ac9; }
+}
+/* У закреплённой сцены верхняя граница 66px, у мобильной шапки — 64px. */
+@media (max-width: 767px) and (min-height: 541px) and (prefers-reduced-motion: no-preference) {
+  .automation:not(.qc) .hero-copy .crumb { top: calc(80px - var(--header-h)); }
+}
+@media (max-height: 540px) {
+  .automation .auto-hero .hero-copy { --hero-copy-gap: 10px; }
+  .automation:not(.consulting, .qc) .hero-copy .lead { max-width: 52ch; }
+  .automation:is(.consulting, .qc) .hero-copy .lead { max-width: min(100%, 620px); }
+  .automation .automation-intro .auto-hero { align-items: safe center; padding-block: 12px; }
+}
 .hero-copy .hero-company { margin: 0 0 clamp(10px, 1.6vh, 18px); }
-.auto-hero .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .automation #faq { border-top: 1px solid var(--line); }
 .automation #faq, .automation #contact { padding: var(--section-space) var(--gutter) !important; }
 .automation .aida { display: none; }
@@ -42,8 +57,6 @@
   .automation .auto-hero { align-items: end; padding-bottom: 88px; }
   .auto-hero video { object-position: 53% center; }
   .auto-hero::after { background: linear-gradient(0deg, #08080af5, #08080ac9 47%, #08080a24 100%); }
-  .auto-hero .hero-actions { gap: 8px; }
-  .auto-hero .hero-actions a { height: 48px; gap: 6px; padding: 0 3vw; font-size: clamp(13px, 3.7vw, 17px); }
   .automation #contact form > div:first-child, .automation footer nav, .automation footer nav > div > div { grid-template-columns: 1fr !important; grid-template-rows: auto !important; grid-auto-flow: row !important; }
   .automation footer nav > div { grid-column: auto !important; }
 }
@@ -59,7 +72,8 @@
   filter: grayscale(var(--gray, 0)) contrast(calc(1 + var(--gray, 0) * .1)) brightness(calc(1 - var(--gray, 0) * .3));
   transition: filter .2s linear;
 }
-.automation-intro .hero-copy { opacity: calc(1 - var(--fade, 0)); transform: translateY(calc(-50px * var(--fade, 0))); }
+.automation-intro .hero-copy { opacity: calc(1 - var(--fade, 0)); }
+.automation-intro .hero-copy > * { translate: 0 calc(-50px * var(--fade, 0)); }
 .automation-intro [inert] { pointer-events: none; }
 .automation #tasks {
   position: relative;

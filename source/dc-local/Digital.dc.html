@@ -183,11 +183,12 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 #svCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .svScL{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,10,.92) 0%,rgba(8,8,10,.7) 28%,rgba(8,8,10,.15) 55%,rgba(8,8,10,0) 70%);pointer-events:none}
 .svScB{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(0deg,rgba(8,8,10,.85),rgba(8,8,10,0));pointer-events:none}
-.svCh{position:absolute;left:4vw;top:calc(84px + 9vh);width:min(46vw,760px);display:flex;flex-direction:column;gap:2.4vh;z-index:2;will-change:opacity,transform}
+.svCh{position:absolute;left:4vw;top:calc(84px + 9vh);width:min(46vw,760px);display:flex;flex-direction:column;--hero-copy-gap:2.4vh;gap:var(--hero-copy-gap);z-index:2;will-change:opacity,transform}
 .svC1{--crumb-limit:96px;--crumb-gap:2.2vh;top:0;bottom:0;width:min(40vw,640px);
   padding-block:calc(var(--crumb-limit) + 18px + var(--crumb-gap));justify-content:center;justify-content:safe center}
-.svHeading{position:relative;flex:none}
-.svHeading .crumb{position:absolute;bottom:calc(100% + var(--crumb-gap));left:0;right:0;line-height:18px}
+.svHeading{flex:none}
+.svHeading .crumb{position:absolute;top:100px;left:0;line-height:18px}
+@media(max-width:767px){.svHeading .crumb{top:80px}}
 .svHeading .svAccent{
   background:linear-gradient(100deg,#FFF1E2 0%,#FFD190 45%,#F19E65 100%) left center / 9em 100% no-repeat;
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
@@ -210,7 +211,7 @@ textarea.inp{height:auto;min-height:92px;padding-top:14px;resize:vertical;line-h
 .svH{height:300vh}
 .svStage{background-position:86% 50%}
 .svScL{background:linear-gradient(180deg,rgba(8,8,10,.15) 0%,rgba(8,8,10,0) 30%,rgba(8,8,10,.6) 55%,rgba(8,8,10,.95) 100%)}
-.svCh{left:16px;right:16px;width:auto;top:auto;bottom:6vh;gap:14px}
+.svCh{left:16px;right:16px;width:auto;top:auto;bottom:6vh;--hero-copy-gap:14px;gap:var(--hero-copy-gap)}
 .svH{margin-top:-64px}
 .svC1{--crumb-limit:74px;--crumb-gap:14px;top:0;bottom:0;width:auto}
 .svC1 .lead{font-size:16px}
@@ -552,22 +553,16 @@ footer nav>div[style*="span 2"]{grid-column:1/-1!important}
 }
 
 @media(max-width:767px) and (prefers-reduced-motion:reduce), (max-width:767px) and (max-height:680px){
-  #hero .svC1>div.up{gap:14px!important}
   #hero .svC1 h1{font-size:clamp(29px,9vw,34px)!important}
-}
-@media(min-width:768px) and (max-height:720px){
-  #hero .svC1>div.up{row-gap:14px!important}
 }
 @media(min-width:768px) and (max-height:420px){
   #hero .svC1{--crumb-gap:8px;padding-block:114px}
-  #hero .crumb{font-size:13px;line-height:1.2}
+  #hero .crumb{top:90px;font-size:13px;line-height:1.2}
 }
 @media(orientation:landscape) and (max-height:560px){
-  #hero .svC1{gap:9px;width:min(92vw,490px)}
+  #hero .svC1{--hero-copy-gap:9px;gap:var(--hero-copy-gap);width:min(92vw,490px)}
   #hero .svC1 h1{font-size:clamp(26px,3.4vw,32px)!important}
   #hero .svC1 .lead{font-size:15px;line-height:1.3}
-  #hero .svC1>div.up{gap:12px!important}
-  #hero .svC1>div.up a{padding:0 12px;height:44px;font-size:15px;gap:6px}
   #hero .svHint{bottom:3vh}
 }
 /* Цифровые продукты */
@@ -930,7 +925,7 @@ background:radial-gradient(ellipse 64% 130% at 86% 115%,#ed782e52,transparent),l
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mmenu" aria-label="Меню" style="position: absolute; top: 100%; left: 0; right: 0; height: calc(100svh - 64px); box-sizing: border-box; padding: 16px 16px 28px; background: #0D0D0E; border-top: 1px solid #1E1E20; flex-direction: column; overflow-y: auto;"><a href="Main.dc.html" class="mml" onClick="{{closeMenu}}">РТ-Техприёмка<span aria-hidden="true">→</span></a><a href="Main.dc.html#directions" class="mml" onClick="{{closeMenu}}">Решения<span aria-hidden="true">→</span></a><a href="#" class="mml" onClick="{{closeMenu}}">Карьера<span aria-hidden="true">→</span></a><a href="#" class="mml" onClick="{{closeMenu}}">Пресс-центр<span aria-hidden="true">→</span></a><div style="display: flex; flex-direction: column; gap: 6px; margin-top: 28px;"><span class="cap">Телефон</span><a href="#" style="font-size: 22px; font-weight: 500;">+7 495 927-07-55</a></div><a href="#contact" class="btnF" onClick="{{closeMenu}}" style="margin-top: auto; justify-content: center;">Подобрать решение<span aria-hidden="true">→</span></a></nav></sc-if>
 </header>
 
-<section id="hero" class="svH" aria-label="Цифровизация и ИИ"><div class="svPin fxPin"><div class="svStage dgStage" data-fx-fallback="1" style="{{fxFallback}} background-image: url(../../assets/digital_hero.webp);"></div><div class="fxGlow" aria-hidden="true" style="{{fxGlowS}}"></div><canvas id="fxCv" class="fxCv" aria-hidden="true"></canvas><div class="fxBloom" aria-hidden="true" style="{{fxBloom}}"></div><div class="fxDark" aria-hidden="true" style="{{fxDark}}"></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><div class="svHeading"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / <a href="Main.dc.html#directions">Решения</a> / Цифровизация и ИИ</nav><h1 style="margin: 0; font-size: clamp(40px, 4.3vw, 72px); line-height: .98; font-weight: 500; letter-spacing: -.045em;" aria-label="Цифровые решения для промышленности"><span class="wd"><span class="svAccent" style="animation-delay: 0.30s">Цифровые</span></span> <span class="wd"><span class="svAccent" style="animation-delay: 0.36s">решения</span></span> <span class="wd"><span style="animation-delay: 0.42s">для</span></span> <span class="wd"><span style="animation-delay: 0.48s">промышленности</span></span></h1></div><p class="lead up" style="max-width: 48ch; animation-delay: .85s">Автоматизируем цифровые процессы на вашем предприятии от сбора данных до контроля качества</p><div class="up" style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 1vh; animation-delay: 1s;"><a href="#contact" class="btnF">Запросить демо<span aria-hidden="true">→</span></a><a href="https://texx.digital" class="ctaA" target="_blank" rel="noopener">Перейти на сайт TexX<span aria-hidden="true">→</span></a></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
+<section id="hero" class="svH" aria-label="Цифровизация и ИИ"><div class="svPin fxPin"><div class="svStage dgStage" data-fx-fallback="1" style="{{fxFallback}} background-image: url(../../assets/digital_hero.webp);"></div><div class="fxGlow" aria-hidden="true" style="{{fxGlowS}}"></div><canvas id="fxCv" class="fxCv" aria-hidden="true"></canvas><div class="fxBloom" aria-hidden="true" style="{{fxBloom}}"></div><div class="fxDark" aria-hidden="true" style="{{fxDark}}"></div><div class="svScL" aria-hidden="true" style="{{svMetaS}}"></div><div class="svScB" aria-hidden="true" style="{{svMetaS}}"></div><div class="svCh svC1" style="{{svC1}}"><div class="svHeading"><nav aria-label="Хлебные крошки" class="crumb up" style="animation-delay: .1s"><a href="Main.dc.html">Главная</a> / Цифровизация и ИИ</nav><h1 style="margin: 0; font-size: clamp(40px, 4.3vw, 72px); line-height: .98; font-weight: 500; letter-spacing: -.045em;" aria-label="Цифровые решения для промышленности"><span class="wd"><span class="svAccent" style="animation-delay: 0.30s">Цифровые</span></span> <span class="wd"><span class="svAccent" style="animation-delay: 0.36s">решения</span></span> <span class="wd"><span style="animation-delay: 0.42s">для</span></span> <span class="wd"><span style="animation-delay: 0.48s">промышленности</span></span></h1></div><p class="lead up" style="max-width: 48ch; animation-delay: .85s">Автоматизируем цифровые процессы на вашем предприятии от сбора данных до контроля качества</p><div class="up hero-actions" style="animation-delay: 1s;"><a href="#contact" class="btnF">Запросить демо<span aria-hidden="true">→</span></a><a href="https://texx.digital" class="ctaA" target="_blank" rel="noopener">Перейти на сайт TexX<span aria-hidden="true">→</span></a></div></div><div class="svHint" style="{{svHint}}" aria-hidden="true"><span></span>Прокрутите</div></div></section>
 
 <!-- Почему выбирают ТехИкс Диджитал -->
 <section class="abSeam" style="padding: 0 4vw 0;">

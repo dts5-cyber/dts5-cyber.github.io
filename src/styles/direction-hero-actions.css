@@ -1,0 +1,44 @@
+/* Интервалы и размеры кнопок первого экрана по образцу «Автоматизации». */
+.hero-actions {
+  --action-space: clamp(18px, 2.8vh, 32px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 90vw;
+  /* Учитываем расстояние, уже заданное сеткой или flex-контейнером текста. */
+  margin-top: calc(var(--action-space) - var(--hero-copy-gap, 0px));
+}
+
+.hero-actions > :is(.btnF, .ctaA) {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 222px;
+  height: 56px;
+  padding: 0 6px;
+  gap: 14px;
+  font-size: 17px;
+  line-height: 1.12;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+.hero-actions > .ctaA { width: 205px; }
+.hero-actions > a > span { flex: none; }
+
+@media (max-width: 660px) {
+  .hero-actions { gap: 8px; }
+  .hero-actions > :is(.btnF, .ctaA) {
+    /* Ширина подписей со стрелкой в Onest плюс поля 3vw, интервал и границы. */
+    width: calc(9.05em + 6vw + 8px);
+    height: 48px;
+    padding-inline: 4px;
+    gap: 6px;
+    font-size: clamp(13px, 3.7vw, 17px);
+  }
+  .hero-actions > .ctaA { width: calc(8.08em + 6vw + 8px); }
+}
+
+@media (max-height: 540px) {
+  .hero-actions { --action-space: 10px; }
+}
