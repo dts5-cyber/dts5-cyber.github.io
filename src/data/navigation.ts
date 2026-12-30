@@ -26,7 +26,7 @@ export const footerLinks: {
   company: NavLink; about: NavLink[];
   contacts: NavLink; privacy: NavLink; social: NavLink[];
 } = {
-  company: { label: 'Техприемка' },
+  company: { label: 'Техприемка', href: ROUTES.home },
   about: [
     { label: 'История', href: ROUTES.history },
     qualityManagement,

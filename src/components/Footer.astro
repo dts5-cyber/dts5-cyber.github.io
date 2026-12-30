@@ -12,7 +12,9 @@ const value = 'font-size: 26px; font-weight: 500; letter-spacing: -.01em;';
 <footer style="padding: 10vh 4vw 40px; background: #0A0A0B; border-top: 1px solid #242425; display: flex; flex-direction: column; gap: 9vh;">
   <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; flex-wrap: wrap;">
     <div style="display: flex; flex-direction: column; gap: 20px;">
-      <img src="/assets/logo_white.png" alt="Ростех Техприемка" {...logoSize} style="height: 52px; width: auto; align-self: flex-start;" />
+      <a href={links.company.href} aria-label="Ростех Техприемка, на главную" style="display: block; align-self: flex-start;">
+        <img src="/assets/logo_white.png" alt="Ростех Техприемка" {...logoSize} style="height: 52px; width: auto; display: block;" />
+      </a>
       <span style="font-size: 15px; color: rgba(244,243,239,.62); max-width: 40ch; line-height: 1.5;">АО «РТ-Техприемка» — центр компетенций системы управления качеством, роботизации и автоматизации Государственной корпорации «Ростех».</span>
     </div>
     <div style="display: flex; gap: 48px; align-items: flex-end; flex-wrap: wrap;">
