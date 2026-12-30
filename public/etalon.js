@@ -51,7 +51,7 @@ class Component extends PageLogic {
     const still = matchMedia('(prefers-reduced-motion: reduce), (max-width:767px) and (max-height:550px)');
     const events = new AbortController();
     const { signal } = events;
-    let phase = 'idle', frame, timer, lastWheel = -Infinity, touch, run = 0;
+    let phase = 'idle', frame, timer, touch, run = 0;
     const active = () => phase !== 'idle';
     const ready = () => !still.matches && scrollY <= 1 && !header.querySelector('[aria-expanded="true"]');
     const seek = top => window.scrollTo({top, behavior: 'instant'});
@@ -124,16 +124,13 @@ class Component extends PageLogic {
     }
     video.addEventListener('ended', finish, {signal});
     video.addEventListener('error', finish, {signal});
-    // Инерция трекпада после первого жеста не должна пропускать видео.
+    // Повторные жесты вниз до конца перехода не прерывают сцену.
     window.addEventListener('wheel', e => {
       if (e.defaultPrevented || !e.cancelable || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (!active() && (e.deltaY < 0 || !hero.contains(e.target) || !ready())) return;
       e.preventDefault();
-      const now = performance.now(), fresh = now - lastWheel > 175;
-      lastWheel = now;
       if (e.deltaY < 0) back();
-      else if (!active()) start();
-      else if (fresh) skip();
+      else start();
     }, {passive: false, signal});
     window.addEventListener('touchstart', e => {
       touch = e.touches.length === 1 && (active() || (hero.contains(e.target) && ready()))
@@ -147,7 +144,6 @@ class Component extends PageLogic {
       if (touch.used || Math.abs(dy) < 6) return;
       touch.used = true;
       if (dy < 0) back();
-      else if (active()) skip();
       else start();
     }, {passive: false, signal});
     window.addEventListener('keydown', e => {
