@@ -35,7 +35,6 @@ const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
   <meta property="og:image" content={new URL(cover, canonical)} />
   <link rel="icon" href="/assets/logo_white.png" />
   <script is:inline data-stills={stills.map(s => s.src).join(' ')}>
-    // Decide before first paint. No storage, fragment links or data saving: stay static.
     (() => {
       const root = document.documentElement;
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,52 +42,59 @@ const years = epochs.flatMap(epoch => epoch.events.map(event => event.year));
       const preview = ['localhost', '127.0.0.1'].includes(location.hostname)
         && new URLSearchParams(location.search).get('intro');
       const variant = ['A','B'].includes(preview) ? preview : null;
-      const key = 'rttec.history.seen';
-      if (location.hash || motion.matches || document.hidden || net?.saveData ||
-          (!variant && (/2g|3g/.test(net?.effectiveType) || net?.downlink < 1.5))) return;
+      const stills = document.currentScript.dataset.stills.split(' ');
 
-      try {
-        if (!variant && sessionStorage.getItem(key)) return;
-      } catch { return; }
-
-      const events = new AbortController();
-      const options = { signal: events.signal };
-      let timer;
-      function end() {
-        delete root.dataset.intro;
-        events.abort();
-        clearTimeout(timer);
-      }
-      // Count only actual playback. Loading styles must not consume the film's time.
-      document.addEventListener('animationstart', e => {
-        if (e.animationName !== 'settle-film') return;
-        timer = setTimeout(end, 2480);
-        if (!variant) {
-          try { sessionStorage.setItem(key, '1'); } catch { end(); }
+      function startIntro() {
+        // Keep the reader's position when returning to a specific year.
+        if (root.dataset.intro || location.hash || scrollY > 0 || motion.matches || net?.saveData ||
+            (!variant && (/2g|3g/.test(net?.effectiveType) || net?.downlink < 1.5))) return;
+        if (document.hidden) {
+          document.addEventListener('visibilitychange', startIntro, { once: true });
+          return;
         }
-      }, options);
-      addEventListener('keydown', e => {
-        if (['Escape','Tab','PageDown','ArrowDown',' ','End'].includes(e.key)) end();
-      }, options);
-      addEventListener('scroll', () => { if (scrollY) end(); }, options);
-      addEventListener('pagehide', end, options);
-      document.addEventListener('visibilitychange', end, options);
-      motion.addEventListener('change', end, options);
-      document.addEventListener('click', e => {
-        if (e.target.closest('.skip-film')) end();
-      }, options);
-      document.addEventListener('animationend', e => {
-        if (e.animationName === 'settle-film') end();
-      }, options);
-      root.dataset.intro = variant || 'A';
-      // Decode before swapping, so partial rows never cover the smaller still.
-      document.currentScript.dataset.stills.split(' ').forEach((src, i) => {
-        const image = new Image();
-        image.fetchPriority = 'high';
-        image.src = src;
-        image.decode().then(() => {
-          if (!events.signal.aborted) root.style.setProperty('--history-shot-' + i, 'url(' + src + ')');
-        }).catch(() => { /* Keep the embedded still if the full image fails. */ });
+
+        const events = new AbortController();
+        const options = { signal: events.signal };
+        let timer;
+        function end() {
+          delete root.dataset.intro;
+          events.abort();
+          clearTimeout(timer);
+        }
+        // Start the fallback timer with the animation, after styles load.
+        document.addEventListener('animationstart', e => {
+          if (e.animationName !== 'settle-film') return;
+          timer = setTimeout(end, 2480);
+        }, options);
+        addEventListener('keydown', e => {
+          if (['Escape','Tab','PageDown','ArrowDown',' ','End'].includes(e.key)) end();
+        }, options);
+        addEventListener('scroll', () => { if (scrollY) end(); }, options);
+        addEventListener('pagehide', end, options);
+        document.addEventListener('visibilitychange', end, options);
+        motion.addEventListener('change', end, options);
+        document.addEventListener('click', e => {
+          if (e.target.closest('.skip-film')) end();
+        }, options);
+        document.addEventListener('animationend', e => {
+          if (e.animationName === 'settle-film') end();
+        }, options);
+        root.dataset.intro = variant || 'A';
+        // Decode before swapping, so partial rows never cover the smaller still.
+        stills.forEach((src, i) => {
+          const image = new Image();
+          image.fetchPriority = 'high';
+          image.src = src;
+          image.decode().then(() => {
+            if (!events.signal.aborted) root.style.setProperty('--history-shot-' + i, 'url(' + src + ')');
+          }).catch(() => { /* Keep the embedded still if the full image fails. */ });
+        });
+      }
+
+      startIntro();
+      // A back/forward cache restore does not rerun the page script.
+      addEventListener('pageshow', e => {
+        if (e.persisted) startIntro();
       });
     })();
   </script>
