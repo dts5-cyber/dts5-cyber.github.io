@@ -7,8 +7,7 @@ interface Props {
   email?: string;
   text?: string;
   placeholder?: string;
-  /** home — подпись «Заявка»; aida — метка «A · Action · заявка» на страницах направлений */
-  eyebrow?: 'home' | 'aida';
+  eyebrow?: 'home';
   source?: string;
   demo?: boolean;
   policyUrl?: string;
@@ -19,7 +18,7 @@ const {
   email = 'info@rt-techpriemka.ru',
   text = 'Оставьте контакты — эксперт свяжется с вами, уточнит задачу и предложит решение.',
   placeholder = 'Например: нужна приёмка продукции у поставщиков в двух регионах',
-  eyebrow = 'aida',
+  eyebrow,
   source = 'home',
   demo = false,
   policyUrl = '#',
@@ -32,9 +31,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 <section id="contact" style={sectionStyle}>
 <div style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 6vw; align-items: start;">
 <div style="display: flex; flex-direction: column; gap: 5vh; position: sticky; top: 120px;">
-{eyebrow === 'home'
-  ? <span class="cap" style="letter-spacing: .12em; text-transform: uppercase;">Заявка</span>
-  : <span class="aida"><b>A</b>Action · заявка</span>}
+{eyebrow === 'home' && <span class="cap" style="letter-spacing: .12em; text-transform: uppercase;">Заявка</span>}
 <slot name="heading">
   <h2 style="margin: 0; font-size: clamp(40px, 4.2vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">{title}</h2>
 </slot>

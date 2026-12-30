@@ -1,5 +1,5 @@
 ---
-// A · Action: частые вопросы. Аккордеон, первый вопрос открыт; слева «Задать вопрос».
+// Частые вопросы. Аккордеон, первый вопрос открыт; слева «Задать вопрос».
 import { faqVals } from '../scripts/blocks';
 
 interface Props {
@@ -14,7 +14,6 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" strok
 <section id="faq" data-faq class={accent ? 'faq-accent' : undefined} style="padding: 0 4vw 16vh;">
 <div style="display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 6vw; align-items: start;">
 <div style="display: flex; flex-direction: column; gap: 3vh; position: sticky; top: 120px;">
-<span class="aida"><b>A</b>Action · вопросы</span>
 <slot name="heading"><h2 class="h2">Частые {accent ? <span>вопросы</span> : 'вопросы'}</h2></slot>
 <p class="lead" style="max-width: 32ch;">{lead}</p>
 {accent ? (
